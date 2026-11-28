@@ -113,6 +113,8 @@ static ABI int32_t user_name(int32_t id,char *name,uint64_t size) {
     if (id<USER_ID || id>MAX_USER_ID || !name) return USER_INVALID_ARGUMENT;
     char text[RUNTIME_PROFILE_NAME_SIZE];
     runtime_profile_name(id,text);
+    /* Online, player 1's name is the multiplayer name: the game sends it to Demonware. */
+    if (id==USER_ID && runtime_online_name()) snprintf(text,sizeof(text),"%s",runtime_online_name());
     if (strlen(text)+1>size) return (int32_t)0x8096000a; /* BUFFER_TOO_SHORT */
     strcpy(name,text); return 0;
 }

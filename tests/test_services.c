@@ -30,6 +30,8 @@ void runtime_profile_prompts(void) { ++prompt_calls; }
 void runtime_profile_yield(void) { ++yields; }
 static unsigned addons_ready;
 unsigned runtime_content_addons_ready(void) { return addons_ready; }
+static const char *online_name;
+const char *runtime_online_name(void) { return online_name; }
 static struct { int count; int32_t event[2]; } heard;
 static ABI void heard_event(const int32_t *event, void *arg) {
     assert(arg==&heard);
@@ -158,6 +160,10 @@ int main(void) {
     snprintf(profile_names[2],sizeof profile_names[2],"Leah");
     assert(user_name(USER_ID,name,sizeof name)==0 && !strcmp(name,"Ação Bárbaro"));
     assert(user_name(2,name,sizeof name)==0 && !strcmp(name,"Leah"));
+    online_name="PlayerOne"; /* online: player 1 has the multiplayer name, player 2 keeps theirs */
+    assert(user_name(USER_ID,name,sizeof name)==0 && !strcmp(name,"PlayerOne"));
+    assert(user_name(2,name,sizeof name)==0 && !strcmp(name,"Leah"));
+    online_name=NULL;
     assert(user_name(2,name,4)==(int32_t)0x8096000a);
     pad_users|=(1u<<3)|(1u<<4); /* two more at once: one event each, lowest first */
     assert(user_event(event)==0 && event[0]==0 && event[1]==3);

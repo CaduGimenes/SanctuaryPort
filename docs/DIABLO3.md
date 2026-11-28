@@ -668,3 +668,17 @@ Between machines, each one's firewall must let in UDP 1200 (discovery) and 3074 
 The log stays short (`Net:`): the LAN address, refused addresses, the first contact with each
 destination, failed binds, and anything the game asks for that cannot be answered. To follow a
 join that fails, `SANCTUARY_NET_TRACE=1` also logs every socket call and the first 400 packets.
+
+## Online play on a private server (experimental, `SANCTUARY_ONLINE=1`)
+
+With `SANCTUARY_ONLINE_SERVER=<host>` and `SANCTUARY_ONLINE_NAME=<name>` the game signs in to a private
+PSN master and Demonware server (not part of this repository; the protocol is that of pull request
+122's `online/`) and runs its own matchmaking and co-op. `src/runtime_online.c` answers the 30 PSN,
+HTTP and resolver calls the game was traced making; sockets are `runtime_net.c`'s.
+
+- CUSA00242 01.46 and 01.47; the code patched in memory is checked by hash. Only 01.47 has been played.
+- Without a sign-in at start, the game stays offline.
+- Signed in, the LAN mode's address limit does not apply: the server and other players may be anywhere.
+  No host name is looked up except the server's, and UPnP stays refused.
+- No TLS, invitations or push events: a friend's new game shows after the next start.
+- Server ports: TCP 31313, 31315, 31316 and 3074; UDP 31317 and 31318.

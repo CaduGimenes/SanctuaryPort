@@ -6,6 +6,7 @@
 
 uintptr_t runtime_lookup(const RuntimeExport *table, size_t count, const char *nid) { (void)table; (void)count; (void)nid; return 0; }
 int32_t runtime_guest_errno(int e) { return e; }
+const char *runtime_online_name(void) { return NULL; }
 
 static struct sockaddr_in at(const char *ip, unsigned port) {
     struct sockaddr_in a={0};
