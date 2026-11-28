@@ -55,6 +55,13 @@ uintptr_t runtime_kernel_resolve(const char *name);
 uintptr_t runtime_file_resolve(const char *name);
 uintptr_t runtime_services_resolve(const char *name);
 uintptr_t runtime_net_resolve(const char *name);
+/* Online play on a private server (runtime_online.c, SANCTUARY_ONLINE=1); without it, or without a
+ * sign-in, nothing here resolves and the offline answers stay. */
+int runtime_online_enabled(void);
+const char *runtime_online_name(void);
+void runtime_online_configure(const char *serial, const char *user);
+void runtime_online_patch(uint8_t *image, uint64_t size);
+uintptr_t runtime_online_resolve(const char *name);
 void runtime_file_report(void);
 void runtime_file_configure(const char *app0, const char *user);
 int runtime_file_mount(const char *guest, const char *host);

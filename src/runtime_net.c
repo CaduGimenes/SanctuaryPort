@@ -71,7 +71,7 @@ static __thread int32_t net_errno;
 static int lan_enabled(void) {
     static int v=-1;
     if (v<0) { const char *e=getenv("SANCTUARY_LAN"); v=e && e[0]=='1'; if (v) puts("Net: LAN mode on (SANCTUARY_LAN=1)"); }
-    return v;
+    return v || runtime_online_name()!=NULL;
 }
 
 static int net_trace(void) { static int v=-1; if (v<0) { const char *e=getenv("SANCTUARY_NET_TRACE"); v=e && e[0]=='1'; } return v; }
@@ -114,6 +114,9 @@ static const char *not_local(struct in_addr address) {
 static const char *refused(const struct sockaddr_in *a) {
     /* UPnP/SSDP (DemonWare's router port mapping): never reaches the router. */
     if (ntohs(a->sin_port)==1900) return "UPnP";
+    /* Online, the server and the other players may be anywhere. The game only learns their
+     * addresses from the private server: runtime_online.c resolves no other name. */
+    if (runtime_online_name()) return NULL;
     return not_local(a->sin_addr);
 }
 /* The first contact with each destination is always logged (the traffic log stops at 400). */

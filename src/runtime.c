@@ -239,7 +239,9 @@ uintptr_t runtime_resolve(const char *name, int is_data) {
     if (memory) return memory;
     uintptr_t kernel = runtime_kernel_resolve(name);
     if (kernel) return kernel;
-    uintptr_t net = runtime_net_resolve(name); /* SANCTUARY_LAN=1 only */
+    uintptr_t online = runtime_online_resolve(name); /* signed in with SANCTUARY_ONLINE=1 only */
+    if (online) return online;
+    uintptr_t net = runtime_net_resolve(name); /* SANCTUARY_LAN=1, or online */
     if (net) return net;
     uintptr_t services = runtime_services_resolve(name);
     if (services) return services;
