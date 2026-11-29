@@ -42,6 +42,7 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -112,16 +113,24 @@ static void set_blocking(SOCKET s, int on) {
     const int f=fcntl(s,F_GETFL); fcntl(s,F_SETFL,on ? f&~O_NONBLOCK : f|O_NONBLOCK);
 #endif
 }
+/* Whether the socket is ready for `events` (or failed) in time; -1 on error. Not select(): the game's
+ * open files can push a descriptor past FD_SETSIZE. */
+static int wait_for(SOCKET s, short events, int milliseconds) {
+#ifdef _WIN32
+    WSAPOLLFD p={s,events,0};
+    return WSAPoll(&p,1,milliseconds);
+#else
+    struct pollfd p={s,events,0};
+    return poll(&p,1,milliseconds);
+#endif
+}
 /* The socket timeouts do not bound connect() everywhere: it runs non-blocking, for 5 seconds. */
 static int connect_in_time(SOCKET s, const struct sockaddr_in *a) {
     set_blocking(s,0);
     int ok=connect(s,(const struct sockaddr *)a,sizeof(*a))==0;
     if (!ok) {
-        fd_set writable, failed; FD_ZERO(&writable); FD_ZERO(&failed); FD_SET(s,&writable); FD_SET(s,&failed);
-        struct timeval wait={5,0};
         int error=0; socklen_t n=sizeof(error);
-        ok=select((int)s+1,NULL,&writable,&failed,&wait)>0 &&
-           getsockopt(s,SOL_SOCKET,SO_ERROR,(char *)&error,&n)==0 && !error && FD_ISSET(s,&writable);
+        ok=wait_for(s,POLLOUT,5000)>0 && getsockopt(s,SOL_SOCKET,SO_ERROR,(char *)&error,&n)==0 && !error;
     }
     set_blocking(s,1);
     return ok;
@@ -271,9 +280,7 @@ static void *session_thread(void *arg) {
             s=sign_in(); last=time(NULL);
             continue;
         }
-        fd_set set; FD_ZERO(&set); FD_SET(s,&set);
-        struct timeval wait={5,0};
-        const int ready=select((int)s+1,&set,NULL,NULL,&wait);
+        const int ready=wait_for(s,POLLIN,5000);
         int lost=ready<0;
         if (ready>0) {
             uint8_t kind, body[256]; uint16_t command; size_t size;
@@ -292,9 +299,19 @@ static void *session_thread(void *arg) {
 /* ---- HTTP/1.0: one request per connection, so the reply ends with the connection ---- */
 typedef struct { int status; char *headers; size_t header_size; char *body; size_t body_size, read; } Reply;
 static void free_reply(Reply *r) { free(r->headers); free(r->body); memset(r,0,sizeof(*r)); }
+/* The Content-Length of a reply's headers, or -1: the connection's end then ends the body. */
+static int64_t content_length(const char *headers) {
+    for (const char *line=strchr(headers,'\n');line;line=strchr(line+1,'\n')) {
+        static const char name[]="content-length:";
+        size_t i=0;
+        while (name[i] && tolower((unsigned char)line[1+i])==name[i]) ++i;
+        if (!name[i]) return strtoll(line+1+i,NULL,10);
+    }
+    return -1;
+}
 static int http_exchange(uint16_t port, const char *method, const char *path, const char *headers,
                          const void *data, size_t size, Reply *out) {
-    memset(out,0,sizeof(*out));
+    free_reply(out); /* of an earlier send */
     const size_t capacity=strlen(path)+strlen(headers)+512;
     char *head=malloc(capacity), *raw=NULL;
     if (!head) return -1;
@@ -322,8 +339,10 @@ static int http_exchange(uint16_t port, const char *method, const char *path, co
                 if (out->headers && out->body) {
                     memcpy(out->headers,raw,out->header_size); out->headers[out->header_size]=0;
                     memcpy(out->body,raw+out->header_size,out->body_size);
-                    result=0;
-                } else free_reply(out);
+                    const int64_t length=content_length(out->headers);
+                    result=length<0 || (uint64_t)length==out->body_size ? 0 : -1; /* cut short */
+                }
+                if (result) free_reply(out);
             }
             break;
         }
@@ -341,18 +360,19 @@ typedef struct {
     int sent;
 } Request;
 #define MAX_REQUESTS 64
+#define REQUEST_IDS 0x2000 /* apart from the numbers runtime_services.c gives out */
 static Request requests[MAX_REQUESTS];
 static int new_request(const char *path) {
     for (int i=0;i<MAX_REQUESTS;++i) if (!requests[i].used) {
         memset(&requests[i],0,sizeof(requests[i]));
         requests[i].used=1; requests[i].path=strdup(path); requests[i].headers=strdup("");
-        if (requests[i].path && requests[i].headers) return i+1;
+        if (requests[i].path && requests[i].headers) return REQUEST_IDS+i;
         free(requests[i].path); free(requests[i].headers); requests[i].used=0;
         return 0;
     }
     return 0;
 }
-static Request *find_request(int64_t id) { return id>=1 && id<=MAX_REQUESTS && requests[id-1].used ? &requests[id-1] : NULL; }
+static Request *find_request(int64_t id) { return id>=REQUEST_IDS && id<REQUEST_IDS+MAX_REQUESTS && requests[id-REQUEST_IDS].used ? &requests[id-REQUEST_IDS] : NULL; }
 static void delete_request(Request *r) { free_reply(&r->reply); free(r->path); free(r->headers); memset(r,0,sizeof(*r)); }
 static int add_header(Request *r, const char *name, const char *value) {
     if (strpbrk(name,"\r\n:") || strpbrk(value,"\r\n")) return -1;
