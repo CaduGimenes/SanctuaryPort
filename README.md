@@ -47,6 +47,9 @@ Get the latest build from the [Releases](https://github.com/CaduGimenes/Sanctuar
   `SanctuaryPort` inside; it is portable (everything stays in its `SanctuaryPort-data`).
 - **Windows:** `SanctuaryPort-windows.zip` — extract it and open `SanctuaryPort.exe`
   (instructions in `README-Windows.txt`). Python comes inside the folder.
+- **RecompLauncher:** settings, saves, logs and generated files stay in the game's `recompdata` folder, on Linux and
+  Windows (`--data-dir` still wins). On Linux, to restore an older RecompLauncher backup, copy its
+  `savedata` folder into `recompdata/user/` by hand.
 
 Then follow [Getting your game ready](#getting-your-game-ready) with your own dump.
 

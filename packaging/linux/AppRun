@@ -4,6 +4,7 @@
 # without the window (Steam, shortcuts). Saves, settings and the prepared game go to
 # SANCTUARY_DATA_DIR, chosen in this order:
 #   --data-dir DIR (the launcher reads it), or SANCTUARY_DATA_DIR from the environment;
+#   RecompLauncher's data folder for the game (RECOMPLAUNCHER_DATA, set by RecompLauncher);
 #   a SanctuaryPort-data folder next to the AppImage (portable mode: create the folder to use it);
 #   the tarball keeps everything in its own folder, in SanctuaryPort-data (portable by default);
 #   else ~/.local/share/sanctuaryport (the AppImage's default since 0.1).
@@ -14,7 +15,9 @@ share=$here/usr/share/sanctuary
 
 export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 if [[ -z ${SANCTUARY_DATA_DIR:-} ]]; then
-    if [[ -n ${APPIMAGE:-} ]]; then
+    if [[ -n ${RECOMPLAUNCHER_DATA:-} ]]; then
+        SANCTUARY_DATA_DIR=$RECOMPLAUNCHER_DATA
+    elif [[ -n ${APPIMAGE:-} ]]; then
         beside=$(dirname -- "$APPIMAGE")/SanctuaryPort-data
         if [[ -d $beside ]]; then
             SANCTUARY_DATA_DIR=$beside
