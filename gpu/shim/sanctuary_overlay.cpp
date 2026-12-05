@@ -261,6 +261,8 @@ const char* UpscalerLabel(int upscaler) {
     case SanctuarySettings::UpscalerFsr3: return "FSR 3.1";
     case SanctuarySettings::UpscalerFsr4: return "FSR 4";
     case SanctuarySettings::UpscalerFsr411: return "FSR 4.1.1";
+    case SanctuarySettings::UpscalerFsr412: return "FSR 4.1.2";
+    case SanctuarySettings::UpscalerFsr412Lite: return "FSR 4.1.2 Lite";
     case SanctuarySettings::UpscalerTaa: return "TAA";
     case SanctuarySettings::UpscalerDlss: return "DLSS";
     default: return "";
@@ -338,19 +340,29 @@ void ImageTab() {
         ImGui::EndTable();
     }
     // The same sections as the launcher's Graphics page: Anti-aliasing, then Upscaling.
-    const bool fsr3 = s.upscaler == SanctuarySettings::UpscalerFsr3;
+    const bool temporal_on = s.upscaler != SanctuarySettings::UpscalerOff;
     const int iw = s.image_width, ih = s.image_height, ww = s.window_width, wh = s.window_height;
     ImGui::SeparatorText("Anti-aliasing");
     if (BeginRows("##temporal")) {
-        static const char* const aa_labels[] = {"Off", "FSR 3 (experimental)"};
-        static const int aa_values[] = {SanctuarySettings::UpscalerOff, SanctuarySettings::UpscalerFsr3};
-        ChoiceRow("Temporal anti-aliasing (FSR 3)", s.upscaler, aa_labels, aa_values, 2,
+        static const char* const aa_labels[] = {
+            "Off", "FSR 3 (experimental)", "FSR 4.1.2", "FSR 4.1.2 Lite (Handhelds)"};
+        static const int aa_values[] = {
+            SanctuarySettings::UpscalerOff, SanctuarySettings::UpscalerFsr3,
+            SanctuarySettings::UpscalerFsr412, SanctuarySettings::UpscalerFsr412Lite};
+        ChoiceRow("Temporal anti-aliasing", s.upscaler, aa_labels, aa_values, 4,
                   "Smooths edges using the previous frames: the best quality. Below the window it "
-                  "also enlarges the picture (HUD at full size). Tell us if something smears or flickers.");
-        ImGui::BeginDisabled(fsr3);
+                  "also enlarges the picture (HUD at full size). FSR 4.1.2 uses "
+                  "amd_fidelityfx_loader_vk.dll / newest driver provider (Lite for handhelds/iGPUs).");
+        if (const char* problem = s.fsr4_problem.load()) {
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TableSetColumnIndex(1);
+            ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.35f, 1.0f), "%s", problem);
+        }
+        ImGui::BeginDisabled(temporal_on);
         CheckRow("FXAA", s.fxaa,
-                 fsr3 ? "Not used while FSR 3 is on."
-                      : "Cheap smoothing of the 3D picture (the HUD stays sharp), a little soft.");
+                 temporal_on ? "Not used while temporal AA / upscaling is on."
+                             : "Cheap smoothing of the 3D picture (the HUD stays sharp), a little soft.");
         ImGui::EndDisabled();
         ImGui::EndTable();
     }
@@ -366,10 +378,10 @@ void ImageTab() {
     }
     ImGui::SeparatorText("Upscaling");
     if (BeginRows("##scaling")) {
-        ImGui::BeginDisabled(fsr3);
+        ImGui::BeginDisabled(temporal_on);
         CheckRow("Upscale with FSR 1", s.fsr1,
-                 fsr3 ? "FSR 3 (Anti-aliasing) already enlarges the picture."
-                      : "Used when the Render resolution is below the window: sharper than a plain stretch.");
+                 temporal_on ? "Temporal upscaling already enlarges the picture."
+                             : "Used when the Render resolution is below the window: sharper than a plain stretch.");
         ImGui::EndDisabled();
         CheckRow("Sharpening (RCAS)", s.rcas, "Adds back detail after smoothing or enlarging.");
         ImGui::BeginDisabled(!s.rcas);
