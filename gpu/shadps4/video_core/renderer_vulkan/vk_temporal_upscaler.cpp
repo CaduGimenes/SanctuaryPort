@@ -536,7 +536,7 @@ bool TemporalUpscaler::DisplayUpscaleSize(u32 w, u32 h, u32& ow, u32& oh) const 
 void TemporalUpscaler::RunDisplayUpscale(VideoCore::ImageId frame) {
     d3_display = false;
     if (!frame || !geometry_color || failed || !Active() || Scaled() || done_this_frame ||
-        SanctuarySettings::Get().upscaler != SanctuarySettings::UpscalerFsr3) {
+        (SanctuarySettings::Get().upscaler != SanctuarySettings::UpscalerFsr3 && !UseFsr4())) {
         return;
     }
     auto& color = texture_cache.GetImage(frame);
@@ -723,15 +723,25 @@ void TemporalUpscaler::RunDisplayUpscale(VideoCore::ImageId frame) {
     create_info.maxRenderSize = {w, h};
     create_info.maxOutputSize = {ow, oh};
     done_this_frame = true;
-    if (const u64 issues = ffxVkPortableValidateUpscaleDispatchInfo(&create_info, &info)) {
-        PrintIssues("display dispatch", issues);
-        failed = true;
-        return;
+    const u32 render_w = viewport ? rect[0] : w;
+    const u32 render_h = viewport ? rect[1] : h;
+    bool dispatched = false;
+    if (UseFsr4()) {
+        dispatched = RecordFsr4(cmdbuf, {vk::Image(input_image), *input_view, w, h},
+                                {depth.GetImage(), depth_view, w, h}, render_w, render_h, ow, oh,
+                                frame_ms);
     }
-    if (ffxVkPortableUpscaleContextRecordDispatch(context, &info) != FFX_VK_PORTABLE_OK) {
-        std::printf("Upscaler: FSR 3 display dispatch failed\n");
-        failed = true;
-        return;
+    if (!dispatched) {
+        if (const u64 issues = ffxVkPortableValidateUpscaleDispatchInfo(&create_info, &info)) {
+            PrintIssues("display dispatch", issues);
+            failed = true;
+            return;
+        }
+        if (ffxVkPortableUpscaleContextRecordDispatch(context, &info) != FFX_VK_PORTABLE_OK) {
+            std::printf("Upscaler: FSR 3 display dispatch failed\n");
+            failed = true;
+            return;
+        }
     }
     NoteFrameGenInputs(w, h, frame_ms, info.reset != VK_FALSE);
     reset = false;
@@ -2595,6 +2605,10 @@ namespace Vulkan {
 
 bool TemporalUpscaler::UseFsr4() const {
     const int selected = SanctuarySettings::Get().upscaler;
+    if (selected == SanctuarySettings::UpscalerFsr412 ||
+        selected == SanctuarySettings::UpscalerFsr412Lite) {
+        return !fsr4_failed;
+    }
     const bool supported = selected == SanctuarySettings::UpscalerFsr411
                                ? instance.IsFsr411Supported()
                                : instance.IsFsr4Int8Supported();

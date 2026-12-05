@@ -61,7 +61,15 @@ void Set(Values& v, const std::string& key, const std::string& value) {
     // was saved by every build with FSR 3 as the default while run.py kept it off, so it is not
     // read: only a choice made with this key turns FSR 3 on.
     if (key == "temporal_aa") {
-        v.upscaler = value == "fsr3" ? UpscalerFsr3 : UpscalerOff;
+        if (value == "fsr3") {
+            v.upscaler = UpscalerFsr3;
+        } else if (value == "fsr412") {
+            v.upscaler = UpscalerFsr412;
+        } else if (value == "fsr412_lite") {
+            v.upscaler = UpscalerFsr412Lite;
+        } else {
+            v.upscaler = UpscalerOff;
+        }
     } else if (key == "upscaler") {
         // ignored (see temporal_aa)
     } else if (key == "preset") {
@@ -334,7 +342,11 @@ static void SaveOwnKeys(FILE* file) {
                  "temporal_aa=%s\npreset=%d\nsharpen=%d\nsharpness=%.2f\njitter=%d\n"
                  "reactive=%d\nobject_motion=%d\nframe_generation=%d\nreactive_scale=%.2f\nreactive_threshold=%.2f\nreactive_max=%.2f\n"
                  "debug_view=%d\nshow_fps=%d\nfsr4_auto_exposure=%d\nfsr4_invert_jitter=%d\n",
-                 v.upscaler == UpscalerFsr3 ? "fsr3" : "off", v.preset.load(), int(v.sharpen.load()),
+                 (v.upscaler == UpscalerFsr3 || v.upscaler == UpscalerFsr412 ||
+                  v.upscaler == UpscalerFsr412Lite)
+                     ? UpscalerName(v.upscaler.load())
+                     : "off",
+                 v.preset.load(), int(v.sharpen.load()),
                  v.sharpness.load(), int(v.jitter.load()), int(v.reactive.load()),
                  int(v.object_motion.load()), int(v.frame_generation.load()),
                  v.reactive_scale.load(), v.reactive_threshold.load(), v.reactive_max.load(),
@@ -385,7 +397,8 @@ const char* PresetName(int preset) {
 }
 
 const char* UpscalerName(int upscaler) {
-    static constexpr const char* names[UpscalerCount] = {"off", "fsr3", "fsr4", "fsr411", "taa", "dlss"};
+    static constexpr const char* names[UpscalerCount] = {
+        "off", "fsr3", "fsr4", "fsr411", "taa", "dlss", "fsr412", "fsr412_lite"};
     return names[std::clamp(upscaler, 0, UpscalerCount - 1)];
 }
 
