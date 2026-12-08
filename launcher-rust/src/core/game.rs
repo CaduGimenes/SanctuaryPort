@@ -289,7 +289,17 @@ pub fn has_addons(game_folder: &Path, port_dir: &Path) -> bool {
     if let Some(home) = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")) {
         roots.push(PathBuf::from(home).join("Games").join("PS4").join("addcont"));
     }
-    any_addon(&roots)
+    any_addon(&roots) || inline_addons(game_folder)
+}
+
+/// Whether a dump keeps its add-ons inside the game folder (run.py `game_profiles.inline_addons`):
+/// a folder named by a 16-character entitlement label with its own `sce_sys`.
+fn inline_addons(game_folder: &Path) -> bool {
+    std::fs::read_dir(game_folder).is_ok_and(|entries| {
+        entries.flatten().any(|entry| {
+            entry.file_name().len() == 16 && entry.path().join("sce_sys").is_dir()
+        })
+    })
 }
 
 /// Whether any of `roots` (`addcont` folders) holds a non-empty title folder.
@@ -762,5 +772,19 @@ mod addon_tests {
         let label = dir.path().join("addcont").join("CUSA00433").join("NECROMANCERPACK0");
         std::fs::create_dir_all(&label).unwrap();
         assert!(any_addon(&roots));
+    }
+
+    #[test]
+    fn add_ons_inside_the_game_folder_count_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = dir.path().join("CUSA00433");
+        std::fs::create_dir_all(game.join("sce_sys")).unwrap();
+        std::fs::create_dir_all(game.join("sce_module")).unwrap();
+        assert!(!inline_addons(&game));
+        std::fs::create_dir_all(game.join("NECROMANCERPACK0")).unwrap();
+        assert!(!inline_addons(&game), "a label folder needs its own sce_sys");
+        std::fs::create_dir_all(game.join("NECROMANCERPACK0").join("sce_sys")).unwrap();
+        assert!(inline_addons(&game));
+        assert!(has_addons(&game, &dir.path().join("port")));
     }
 }

@@ -93,6 +93,38 @@ def run_script(name, *args, capture=False, check=True):
     return None
 
 
+def without_bundle_libs(paths, bundle):
+    """A LD_LIBRARY_PATH value without the bundle's folder ('' when nothing is left)."""
+    def same(entry):
+        return entry.rstrip('/') == bundle.rstrip('/')
+    return ':'.join(entry for entry in (paths or '').split(':') if entry and not same(entry))
+
+
+def own_program_env(env):
+    """The environment of the port's own programs (sanctuary-probe). The Linux AppImage and tarball
+    name their bundled libraries in SANCTUARY_BUNDLE_LIBS and keep them out of LD_LIBRARY_PATH for
+    host programs (Python, zenity, xdg-open break on them on newer distros, #148): only the probe
+    gets them, first. None (inherit the environment) everywhere else."""
+    bundle = env.get('SANCTUARY_BUNDLE_LIBS')
+    if WINDOWS or not bundle:
+        return None
+    host = without_bundle_libs(env.get('LD_LIBRARY_PATH'), bundle)
+    return {**env, 'LD_LIBRARY_PATH': f'{bundle}:{host}' if host else bundle}
+
+
+def leave_bundle_libs(env):
+    """Takes the bundled libraries out of this process's LD_LIBRARY_PATH (a restart started by the
+    probe inherits its environment), so the scripts and tools started from here get the host's."""
+    bundle = env.get('SANCTUARY_BUNDLE_LIBS')
+    if WINDOWS or not bundle or 'LD_LIBRARY_PATH' not in env:
+        return
+    host = without_bundle_libs(env['LD_LIBRARY_PATH'], bundle)
+    if host:
+        env['LD_LIBRARY_PATH'] = host
+    else:
+        del env['LD_LIBRARY_PATH']
+
+
 def launch_prefix(env):
     """Linux integrations chosen in the launcher: MangoHud is its Vulkan layer (an environment
     variable), GameMode a command that starts the game."""
@@ -178,7 +210,8 @@ def d3_glyph_atlas(env, probe, game, out):
         pad = ''
         if choice == 'auto':
             pad = subprocess.run([str(probe), '--gamepad'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                 text=True, timeout=15, creationflags=no_console()).stdout
+                                 text=True, timeout=15, env=own_program_env(env),
+                                 creationflags=no_console()).stdout
         style, _faces, name = gamepad.resolve(choice, pad)
     except Exception as error:  # noqa: BLE001  (icons only)
         print(f'Glyphs: {error}; the game keeps its own button icons', flush=True)
@@ -217,6 +250,7 @@ def main():
     # As run.sh: relative paths (SANCTUARY_GAME_DIR, SANCTUARY_DATA_DIR, fsr4_shaders/) are from the port.
     os.chdir(PORT)
     env = os.environ
+    leave_bundle_libs(env)
     caller_env = set(os.environ)  # what the caller set, before sanctuary.ini and profiles add theirs
     data = Path(env.get('SANCTUARY_DATA_DIR', PORT))
     out = data / 'out'
@@ -266,7 +300,7 @@ def main():
     # Instruction sets this CPU lacks (MOVBE, BMI1, LZCNT): the ISA rewrite covers them; exit 20
     # is a set nothing covers.
     features = subprocess.run([str(probe), '--cpu-features'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              text=True, creationflags=no_console())
+                              text=True, env=own_program_env(env), creationflags=no_console())
     if features.returncode == 20:
         print(features.stdout, end='', flush=True)
         sys.exit(20)
@@ -579,7 +613,8 @@ def main():
                    '--user', str(user_dir),
                    '--timeout', env.get('SANCTUARY_TIMEOUT', '0'), *isa_args, *args]
         # No stdin: an inherited pipe (shells such as Git Bash) cost the game its console output.
-        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, creationflags=no_console())
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, env=own_program_env(env),
+                                   creationflags=no_console())
         presence = None
         try:
             try:

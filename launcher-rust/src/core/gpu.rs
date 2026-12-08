@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use indexmap::IndexMap;
 
+use super::desktop::{bundle_library_path, BUNDLE_LIBS_VARIABLE};
 use super::env::Lookup;
 use super::paths::Paths;
 use super::platform::tool::{inherited_env_with, Stderr, ToolCall, Tools, Window};
@@ -130,7 +131,8 @@ pub fn list_gpus(tools: &dyn Tools, paths: &Paths) -> Vec<GpuRow> {
     let Some(tool) = paths.find_tool("sanctuary-gpu-capabilities") else {
         return Vec::new();
     };
-    run(tools, tool, &["--list"], None, Duration::from_secs(5), true)
+    let env = bundle_env(&|key| std::env::var(key).ok());
+    run(tools, tool, &["--list"], env.as_ref(), Duration::from_secs(5), true)
         .map(|out| parse_gpu_list(&out))
         .unwrap_or_default()
 }
@@ -215,7 +217,10 @@ pub fn monitor_selection(displays: &[Display], saved: &str) -> String {
 /// `run.py`: a development build loads the MSYS2 CLANG64 DLLs (SDL3, FFmpeg); without them Windows
 /// would show a missing-DLL dialog, so the probe is not run at all.
 pub fn probe_env(probe: &Path, env: Lookup) -> Option<Option<IndexMap<String, String>>> {
-    if !cfg!(windows) || probe.parent()?.join("SDL3.dll").is_file() {
+    if !cfg!(windows) {
+        return Some(bundle_env(env));
+    }
+    if probe.parent()?.join("SDL3.dll").is_file() {
         return Some(None);
     }
     let root = env("MSYS2_ROOT").unwrap_or_else(|| r"C:\msys64".to_string());
@@ -229,6 +234,15 @@ pub fn probe_env(probe: &Path, env: Lookup) -> Option<Option<IndexMap<String, St
     }
     let path = std::env::join_paths(dirs).ok()?.into_string().ok()?;
     Some(Some(inherited_env_with(&[("PATH", path)])))
+}
+
+/// Linux AppImage and tarball: the port's programs find the bundled libraries, which the launcher
+/// took out of its own environment (`desktop::restore_host_library_path`). `None` elsewhere: the
+/// launcher's environment as it is.
+fn bundle_env(env: Lookup) -> Option<IndexMap<String, String>> {
+    let bundle = env(BUNDLE_LIBS_VARIABLE).filter(|b| !b.is_empty())?;
+    let paths = bundle_library_path(env("LD_LIBRARY_PATH").as_deref(), &bundle);
+    Some(inherited_env_with(&[("LD_LIBRARY_PATH", paths)]))
 }
 
 /// The monitors the game can open on, in the order `sanctuary-probe --displays` numbers them, or

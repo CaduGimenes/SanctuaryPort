@@ -16,8 +16,9 @@ pub const DESKTOP_MARKER: &str = "X-SPARTAN-Integration=true";
 /// The menu entry's file name; it is also the window's application id.
 const ENTRY_FILE: &str = "sanctuaryport.desktop";
 /// The variables of the bundle's own runtime, which programs outside it must not inherit.
-const BUNDLE_VARIABLES: [&str; 5] = [
+const BUNDLE_VARIABLES: [&str; 6] = [
     "LD_LIBRARY_PATH",
+    BUNDLE_LIBS_VARIABLE,
     "PYTHONHOME",
     "PYTHONPATH",
     "TCL_LIBRARY",
@@ -448,6 +449,55 @@ pub fn host_environment() -> IndexMap<String, String> {
             })
             .collect(),
     )
+}
+
+/// The folder of the libraries the Linux AppImage and tarball bundle, which `AppRun` names here.
+/// `AppRun` also puts it in `LD_LIBRARY_PATH` so the launcher starts; the launcher takes it out
+/// again (`restore_host_library_path`) and gives it back only to the port's own programs
+/// (`bundle_library_path`): host programs such as zenity (the folder dialog), xdg-open or Python
+/// break on the bundle's older libraries (#148).
+pub const BUNDLE_LIBS_VARIABLE: &str = "SANCTUARY_BUNDLE_LIBS";
+
+fn same_folder(a: &str, b: &str) -> bool {
+    let trim = |s: &str| s.trim_end_matches('/').to_string();
+    !a.is_empty() && trim(a) == trim(b)
+}
+
+/// `paths` (a `LD_LIBRARY_PATH` value) without `bundle`; `None` when nothing is left.
+pub fn without_bundle_libs(paths: &str, bundle: &str) -> Option<String> {
+    let kept: Vec<&str> = paths
+        .split(':')
+        .filter(|entry| !entry.is_empty() && !same_folder(entry, bundle))
+        .collect();
+    (!kept.is_empty()).then(|| kept.join(":"))
+}
+
+/// The `LD_LIBRARY_PATH` of the port's own programs: `bundle` first, then the host's folders.
+pub fn bundle_library_path(paths: Option<&str>, bundle: &str) -> String {
+    match paths.and_then(|p| without_bundle_libs(p, bundle)) {
+        Some(host) => format!("{bundle}:{host}"),
+        None => bundle.to_string(),
+    }
+}
+
+/// Puts the host's `LD_LIBRARY_PATH` back in this process's environment, so every program the
+/// launcher starts (rfd's zenity included, which takes no environment of its own) gets the host's.
+/// The launcher itself keeps the bundle: the dynamic loader reads `LD_LIBRARY_PATH` once, when the
+/// process starts, `dlopen` included. Call it first in `main`, while no other thread runs.
+pub fn restore_host_library_path() {
+    if cfg!(windows) {
+        return;
+    }
+    let Some(bundle) = std::env::var(BUNDLE_LIBS_VARIABLE).ok().filter(|b| !b.is_empty()) else {
+        return;
+    };
+    match std::env::var("LD_LIBRARY_PATH")
+        .ok()
+        .and_then(|paths| without_bundle_libs(&paths, &bundle))
+    {
+        Some(host) => std::env::set_var("LD_LIBRARY_PATH", host),
+        None => std::env::remove_var("LD_LIBRARY_PATH"),
+    }
 }
 
 /// Hands `target` to the desktop's opener, which keeps running on its own.
@@ -976,6 +1026,7 @@ mod tests {
             ("PYTHONPATH", "/p"),
             ("TCL_LIBRARY", "/t"),
             ("TK_LIBRARY", "/t"),
+            ("SANCTUARY_BUNDLE_LIBS", "/tmp/.mount_x/usr/lib"),
             ("HOME", "/h"),
         ]
         .into_iter()
@@ -983,6 +1034,23 @@ mod tests {
         .collect();
         let kept = without_bundle_variables(env);
         assert_eq!(kept.keys().collect::<Vec<_>>(), ["HOME"]);
+    }
+
+    #[test]
+    fn the_bundle_libraries_leave_the_host_path_and_come_back_first() {
+        let bundle = "/tmp/.mount_x/usr/lib";
+        assert_eq!(without_bundle_libs(bundle, bundle), None);
+        assert_eq!(without_bundle_libs("/tmp/.mount_x/usr/lib/", bundle), None);
+        assert_eq!(
+            without_bundle_libs("/tmp/.mount_x/usr/lib:/opt/mesa::/x", bundle).as_deref(),
+            Some("/opt/mesa:/x")
+        );
+        assert_eq!(bundle_library_path(None, bundle), bundle);
+        assert_eq!(bundle_library_path(Some(""), bundle), bundle);
+        assert_eq!(
+            bundle_library_path(Some("/opt/mesa:/tmp/.mount_x/usr/lib"), bundle),
+            "/tmp/.mount_x/usr/lib:/opt/mesa"
+        );
     }
 
     #[test]
