@@ -248,10 +248,12 @@
             <Line Type="bytes" Address="0x0042e296" Value="6690" Pattern="be 11 00 00 00 48 89 df e8 ?? ?? ?? ?? 85 c0 74 28 41 8b be 38 01 00 00 31 f6 e8 ?? ?? ?? ?? 48 8d bd 00 ff ff ff" At="15"/>
         </PatchList>
     </Metadata>
-    <Metadata Title="Diablo III" Name="Quit Game in More Menu" Note="Main Menu > More gets a Quit entry (GitHub #129): the PS4 demo's own Quit item, labelled with the pause menu's translated &quot;Quit&quot;, with the game's own confirmation. Accepting asks the port to close the game the safe way (it waits for an autosave in progress). Import Save, which needs PlayStation Network and warns that it erases every hero, leaves the menu." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="true">
+    <Metadata Title="Diablo III" Name="Quit Game in Main Menu" Note="The main menu gets a Quit entry below More (GitHub #129): the PS4 demo's own Quit item, labelled with the pause menu's translated &quot;Quit&quot;, with the game's own confirmation. Accepting asks the port to close the game the safe way (it waits for an autosave in progress). Import Save, which needs PlayStation Network and warns that it erases every hero, leaves the menu." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="true">
         <PatchList>
-            <!-- The menu items' visibility switch: Import Save (20) hidden, the demo's Quit (22) shown in More. -->
-            <Line Type="bytes" Address="0x01412930" Value="adcc2effadcc2eff0fcd2eff" Pattern="ba cd 2e ff 0f cd 2e ff de cd 2e ff ad cc 2e ff ad cc 2e ff ad cc 2e ff ad cc 2e ff 0f cd 2e ff 9a cc 2e ff" At="8"/>
+            <!-- The menu items' visibility switch: Import Save (20) hidden; the demo's Quit (22) takes Import
+                 Save's own case, which (next line) now asks for the main menu (0) instead of More (1). -->
+            <Line Type="bytes" Address="0x01412930" Value="adcc2effadcc2effdecd2eff" Pattern="ba cd 2e ff 0f cd 2e ff de cd 2e ff ad cc 2e ff ad cc 2e ff ad cc 2e ff ad cc 2e ff 0f cd 2e ff 9a cc 2e ff" At="8"/>
+            <Line Type="bytes" Address="0x006ff6c1" Value="00" Pattern="c1 e9 cf fe ff ff 41 83 fe 01 0f 94 c1 e9 c3 fe ff ff 31 c9" At="9"/>
             <!-- Its label: ConsolePause:Quit (every language has it) instead of ConsoleDemo:QuitDemo. -->
             <Line Type="bytes" Address="0x006ff4ac" Value="ecd2cd00" Pattern="48 8d 35 c5 36 d1 00 eb 61 48 8d 35 fb 36 d1 00 eb 58 48 8d 35 07 37 d1" At="12"/>
             <!-- The confirmation's accept callback: exit(0x5155) through the game's own exit import (GOT 0x1409a10),

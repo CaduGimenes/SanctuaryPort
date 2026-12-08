@@ -182,7 +182,7 @@ static ABI int guest_memcmp(const void *a, const void *b, size_t size) {
     atomic_fetch_add_explicit(&memory_calls,1,memory_order_relaxed); return memcmp(a, b, size);
 }
 static ABI size_t guest_strlen(const char *text) { return strlen(text); }
-/* exit(RUNTIME_QUIT_STATUS) is the "Quit Game in More Menu" patch's request (GitHub #129): the player
+/* exit(RUNTIME_QUIT_STATUS) is the "Quit Game in Main Menu" patch's request (GitHub #129): the player
  * chose Quit in the game's own menu. It closes the game the way the port's menu and the window do:
  * an autosave in progress finishes first (30 s at most), and nothing of the game is torn down. */
 #define RUNTIME_QUIT_STATUS 0x5155

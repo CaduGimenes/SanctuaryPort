@@ -427,15 +427,16 @@ and `LeftTriggerZoomComponent::Update` switched to the PC slots, `0x3fb`, `0x3fd
 `0x37c`, `0x37f` in 1.00) also brings the PC observers' follow settings, which the console camera
 code does not expect: the view trails the hero, and a teleport leaves it behind for a moment.
 
-## Quit in Main Menu > More (GitHub #129)
+## Quit in the main menu (GitHub #129)
 
-The patch *Quit Game in More Menu* (on by default, 1.47) puts a **Quit** entry in *Main Menu > More*.
+The patch *Quit Game in Main Menu* (on by default, 1.47) puts a **Quit** entry in the main menu, below *More*.
 It reuses what the PS4 demo build left in the eboot:
 
 - The menu item list has 28 entries (label switch at `0x2ff350`, visibility switch at `0x2ff520`,
   selection switch at `0x30572c`). Entry 22 is the demo's *Quit Demo*, hidden in the full game. The
-  patch points its visibility case at the one the other *More* entries use, and hides entry 20,
-  *Import Save*: that needs PlayStation Network and warns that it erases every hero.
+  patch hides entry 20, *Import Save* (it needs PlayStation Network and warns that it erases every
+  hero), and gives entry 22 Import Save's visibility case, changed from "menu 1" (More) to "menu 0"
+  (the main menu): one byte at `0x2ff6c1`.
 - Its label becomes `ConsolePause:Quit` (the pause menu's "Quit", translated in every language)
   instead of `ConsoleDemo:QuitDemo`.
 - Selecting it opens the game's own `H2OLayout:QuitConfirm` dialog (`0x302cf0`). Its accept callback
