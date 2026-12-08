@@ -13,7 +13,12 @@ set -euo pipefail
 here=$(dirname -- "$(readlink -f -- "$0")")
 share=$here/usr/share/sanctuary
 
-export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# The bundled libraries are for the port's own programs only: the launcher starts with them, then
+# takes them out of the environment it passes on (zenity, xdg-open and Python break on them on
+# newer distros, #148) and gives SANCTUARY_BUNDLE_LIBS back to its tools and, through run.py, to
+# the game.
+export SANCTUARY_BUNDLE_LIBS="$here/usr/lib"
+export LD_LIBRARY_PATH="$SANCTUARY_BUNDLE_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # Folders on the command line are made absolute here: the launcher starts in the image's folder.
 args=() custom_dir=0 next_is_dir=0
 for arg in "$@"; do

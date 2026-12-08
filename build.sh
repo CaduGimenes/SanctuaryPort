@@ -108,6 +108,8 @@ if [[ ${1:-} == --test ]]; then
     out/pad-coop-test
     "$CC" -std=c11 -O2 -g -UNDEBUG -Wall -Wextra -Werror -pthread "${includes[@]}" -I. -Isrc tests/test_pad_map.c "${libraries[@]}" -lm -o out/pad-map-test
     out/pad-map-test
+    "$CC" -std=c11 -O2 -g -UNDEBUG -Wall -Wextra -Werror -pthread "${includes[@]}" -I. -Isrc tests/test_audio_downmix.c "${libraries[@]}" -lm -o out/audio-downmix-test
+    out/audio-downmix-test
     "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -I. -Isrc tests/test_runtime.c "${runtime[@]}" "${ngs2[@]}" out/libatrac9.a -lstdc++ -lm "${gpu[@]}" "${libraries[@]}" -o out/runtime-test
     out/runtime-test
     "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -Isrc tests/test_file_mods.c -o out/file-mods-test
@@ -139,6 +141,7 @@ if [[ ${1:-} == --test ]]; then
     out/isa-stub-test tests/data/isa_fixture.bin
     ninja -C out/gpu settings-keep-test >> out/gpu-build.log 2>&1 && (cd out && gpu/settings-keep-test)
     ninja -C out/gpu no-msaa-test >> out/gpu-build.log 2>&1 && out/gpu/no-msaa-test
+    ninja -C out/gpu buffer-formats-test >> out/gpu-build.log 2>&1 && out/gpu/buffer-formats-test
     ninja -C out/gpu gc-marks-test >> out/gpu-build.log 2>&1 && out/gpu/gc-marks-test
     ninja -C out/gpu depth-stencil-state-test >> out/gpu-build.log 2>&1 && out/gpu/depth-stencil-state-test
     ninja -C out/gpu renderer-optimization-test >> out/gpu-build.log 2>&1

@@ -356,11 +356,47 @@ constexpr NumberConversion MapNumberConversion(const NumberFormat num_fmt,
         case DataFormat::Format16_16_16_16:
             return NumberConversion::Sint16ToSnormNz;
         default:
-            UNREACHABLE_MSG("data_fmt = {}", u32(data_fmt));
+            // sanctuary: this runs on every V#/T# a shader can see, including null descriptors
+            // (data format 0), V#s read only by typed tbuffer instructions (which ignore the
+            // descriptor format) and stale descriptors with nonsense formats (47 and 62 in the
+            // field, issues #128 #136 #146). None of them can use a SnormNz conversion, and the
+            // binding code rejects or neutralises the unknown ones: no conversion, no abort.
+            return NumberConversion::None;
         }
     }
     default:
         return NumberConversion::None;
+    }
+}
+
+/// sanctuary: whether the shader recompiler can lower a formatted buffer access with this data
+/// format and (already remapped) number format to raw loads and stores. Anything else, which in
+/// practice is a stale or garbage V#, is read as zeros and not written instead of aborting.
+constexpr bool IsLowerableBufferFormat(const DataFormat data_fmt, const NumberFormat num_fmt) {
+    const bool norm_or_int = num_fmt == NumberFormat::Unorm || num_fmt == NumberFormat::Snorm ||
+                             num_fmt == NumberFormat::Uint || num_fmt == NumberFormat::Sint;
+    switch (data_fmt) {
+    case DataFormat::FormatInvalid:
+        return true;
+    case DataFormat::Format8:
+    case DataFormat::Format8_8:
+    case DataFormat::Format8_8_8_8:
+    case DataFormat::Format2_10_10_10:
+        return norm_or_int;
+    case DataFormat::Format16:
+    case DataFormat::Format16_16:
+    case DataFormat::Format16_16_16_16:
+        return norm_or_int || num_fmt == NumberFormat::Float;
+    case DataFormat::Format10_11_11:
+        return num_fmt == NumberFormat::Float;
+    case DataFormat::Format32:
+    case DataFormat::Format32_32:
+    case DataFormat::Format32_32_32:
+    case DataFormat::Format32_32_32_32:
+        return num_fmt == NumberFormat::Uint || num_fmt == NumberFormat::Sint ||
+               num_fmt == NumberFormat::Float;
+    default:
+        return false;
     }
 }
 

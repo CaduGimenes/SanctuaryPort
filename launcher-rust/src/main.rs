@@ -27,6 +27,8 @@ fn main() {
     // First, so `--version`, the update installer and start-up errors print in a terminal (and
     // `--play`'s output: the Python's `attach_stdio`).
     platform::attach_parent_console();
+    // Linux AppImage and tarball: programs started from here get the host's libraries (#148).
+    sanctuaryport_launcher::core::desktop::restore_host_library_path();
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     // SanctuaryPort: `--install-pkg <file.pkg> <games folder>` installs a game or add-on PKG.
     if args.first().is_some_and(|a| a == "--install-pkg") && args.len() == 3 {

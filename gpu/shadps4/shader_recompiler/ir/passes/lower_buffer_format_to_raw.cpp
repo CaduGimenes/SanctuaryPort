@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2025 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <atomic>
+
 #include "shader_recompiler/info.h"
 #include "shader_recompiler/ir/basic_block.h"
 #include "shader_recompiler/ir/ir_emitter.h"
@@ -196,8 +198,26 @@ static void LowerBufferFormatInst(IR::Block& block, IR::Inst& inst, Info& info) 
     const auto buffer{desc.GetSharp(info)};
 
     const auto is_inst_typed = flags.inst_data_fmt != AmdGpu::DataFormat::FormatInvalid;
-    const auto data_format =
+    auto data_format =
         is_inst_typed ? AmdGpu::RemapDataFormat(flags.inst_data_fmt.Value()) : buffer.GetDataFmt();
+    {
+        // sanctuary: a stale V# (issues #128 #136 #146) can carry a format nothing here can
+        // read (Fmask, Format32_As_8_8, a BC format, an Srgb buffer...). Read it as a null buffer
+        // rather than stopping the game on an assertion further down.
+        const auto num_format =
+            is_inst_typed ? AmdGpu::RemapNumberFormat(flags.inst_num_fmt.Value(), data_format)
+                          : buffer.GetNumberFmt();
+        if (!AmdGpu::IsLowerableBufferFormat(data_format, num_format)) {
+            static std::atomic_bool warned{};
+            if (!warned.exchange(true)) {
+                LOG_WARNING(Render_Recompiler,
+                            "Formatted buffer access with unsupported data_format={} "
+                            "num_format={} (typed={}): read as zeros (further ones not logged)",
+                            u32(data_format), u32(num_format), is_inst_typed);
+            }
+            data_format = AmdGpu::DataFormat::FormatInvalid;
+        }
+    }
     const auto format_info = FormatInfo{
         .data_format = data_format,
         .num_format = is_inst_typed
