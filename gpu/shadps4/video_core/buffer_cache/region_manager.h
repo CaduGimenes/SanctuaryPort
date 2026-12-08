@@ -242,7 +242,6 @@ private:
             if (writeable.Get(page)) {
                 continue; // not protected: no fault
             }
-            SanctuaryStats::tracker_faults.fetch_add(1, std::memory_order_relaxed);
             if (!hot_enabled) {
                 continue;
             }

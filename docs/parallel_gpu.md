@@ -98,6 +98,11 @@ Findings, in the order they were fixed:
    `SANCTUARY_UFFD=1` tracks writes with userfaultfd write-protection instead of mprotect (no
    address-space write lock, no mapping splits); read protection for readbacks still uses
    mprotect. It removes the mprotect time but did not change the stalls measurably; opt-in.
+   (2026-12-08, #105: a fault opened its page, then the rest of the window, often in two runs
+   around the page: up to three protection calls per fault on the game thread, and on Windows
+   each is a VirtualProtect. The window now goes first and covers the page (toggle 1 << 59 for
+   the old order): protection calls per frame 96-112 -> 73-81 in the 6- and 3-core walk, the
+   granting ones about halved, same frames. The frame stats print protect calls/frame now.)
 4. File reads into write-protected guest pages failed with EFAULT (kernel copies do not reach
    the fault handler); reads now touch each destination page first.
 

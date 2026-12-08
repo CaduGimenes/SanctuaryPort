@@ -72,6 +72,9 @@ enum : std::uint64_t {
     /// A texture/storage request for the top rows of a cached image (same address and layout)
     /// uses that image, instead of creating and uploading a new one (texture_cache.cpp).
     PartialHeightViews = 1ull << 58,
+    /// A guest write fault opens its 64 KiB window and the page in one protection change
+    /// (Rasterizer::OnWriteFault) instead of up to three.
+    FaultWindowFirst = 1ull << 59,
     // Bits 20-29 are used as raw debug toggles by the camera/object motion and the upscaler.
 };
 inline bool Disabled(std::uint64_t bit) {
