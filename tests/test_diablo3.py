@@ -889,6 +889,26 @@ class Diablo3PatchTests(unittest.TestCase):
                                                  [(0, 0x400)], image=bytes(0x400), skipped=skipped), [])
         self.assertEqual(skipped, {graphics_options.PC_CAMERA_ZOOM: 'signature not found'})
 
+    def test_far_camera_zoom_is_the_dolly_further_back(self):
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        metas = {m.get('Name'): m for m in ET.parse(xml).getroot().iter('Metadata')
+                 if m.get('Name') in (graphics_options.PC_CAMERA_ZOOM, graphics_options.FAR_CAMERA_ZOOM)}
+        lines = [line.get('Value') for line in metas[graphics_options.FAR_CAMERA_ZOOM].iter('Line')]
+        self.assertTrue(lines[1].endswith(struct.pack('<f', 40.0).hex()))
+        meta = metas[graphics_options.FAR_CAMERA_ZOOM]
+        image = bytearray(0x200)
+        for line in [*meta.iter('Line'), *meta.iter('Target')]:
+            pat = line.get('Pattern')
+            if pat:
+                image += bytes.fromhex(' '.join('5a' if b == '??' else b for b in pat.split())) + bytearray(0x40)
+                break
+        image += bytearray(0x200)
+        skipped = {}
+        writes = patches.compile_patches(xml, [graphics_options.FAR_CAMERA_ZOOM], '01.47',
+                                         [(0, len(image))], image=bytes(image), skipped=skipped)
+        self.assertEqual(skipped, {})
+        self.assertEqual(len(writes), 3)
+
 
 class GamepadTests(unittest.TestCase):
     def test_auto_follows_the_connected_gamepad(self):

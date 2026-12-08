@@ -498,8 +498,8 @@ def main():
             names = graphics_options.render_target_names(
                 names, ini, graphics['render_resolution'], env.get('SANCTUARY_NEO') == '1')
             names = graphics_options.coop_effects_names(names, ini)
-            names = graphics_options.pc_camera_zoom_names(names, ini)
             available = patches.available_patches(patch_xml, profile[2])
+            names = graphics_options.pc_camera_zoom_names(names, ini, available)
             frame_rates = any(n.startswith(graphics_options.FPS_PREFIX) for n in available)
             # Diablo III's 200 FPS: the game's second limiter, which follows the limiter chosen above.
             names = graphics_options.foreground_cap_names(names)

@@ -66,6 +66,9 @@ COOP_EFFECTS = 'Local Co-op Full Effects'
 # Diablo III: sanctuary.ini pc_camera_zoom pulls the camera back to about the PC distance (1.47/1.46: a view
 # dolly; 1.25 and 1.00: the PC version's default, Retro and wide camera observers).
 PC_CAMERA_ZOOM = 'PC Camera Zoom'
+# pc_camera_zoom=far: the dolly pulled further back for a higher overview (#43, 1.47/1.46 only; other builds
+# get the PC zoom).
+FAR_CAMERA_ZOOM = 'Far Camera Zoom'
 
 # Diablo III's parameterised patches (patches/Diablo_III.xml, Params=): one patch per setting whose values
 # come from the choice. Their Presets carry the names of the former one-entry-per-value patches, which
@@ -501,12 +504,17 @@ def coop_effects_names(names, ini):
     return names + [COOP_EFFECTS] if ini.get('coop_full_effects') == '1' else names
 
 
-def pc_camera_zoom_names(names, ini):
-    """The patch list with the PC Camera Zoom patch only for sanctuary.ini pc_camera_zoom=1
-    (a list that names it without the option loses it): without it the console keeps its closer
-    default, Retro and wide camera observers."""
-    names = [n for n in names if n != PC_CAMERA_ZOOM]
-    return names + [PC_CAMERA_ZOOM] if ini.get('pc_camera_zoom') == '1' else names
+def pc_camera_zoom_names(names, ini, available=None):
+    """The patch list with the PC Camera Zoom patch only for sanctuary.ini pc_camera_zoom=1, or the Far
+    Camera Zoom one for pc_camera_zoom=far when `available` (the file's patches for this build) has it, else
+    the PC one; far_camera_zoom=1 (the launcher's switch) is pc_camera_zoom=far (a list that names them
+    without the option loses them): without it the console keeps its
+    closer default, Retro and wide camera observers."""
+    names = [n for n in names if n not in (PC_CAMERA_ZOOM, FAR_CAMERA_ZOOM)]
+    zoom = 'far' if ini.get('far_camera_zoom') == '1' else ini.get('pc_camera_zoom')
+    if zoom == 'far':
+        return names + [FAR_CAMERA_ZOOM if available is None or FAR_CAMERA_ZOOM in available else PC_CAMERA_ZOOM]
+    return names + [PC_CAMERA_ZOOM] if zoom == '1' else names
 
 
 def restrict_to_available(names, available):

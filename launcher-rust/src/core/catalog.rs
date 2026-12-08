@@ -424,6 +424,9 @@ pub static SETTINGS: &[Setting] = &[
     // second the wheel-turn keys turn the left stick while held (runtime_pad.c), also in the
     // in-game menu.
     ini("wheel_turn_speed", Kind::Int, Int(120), true, 62),
+    // SanctuaryPort: Graphics > Effects > Farther camera zoom (GitHub #43): the PC camera zoom pulled
+    // further back (Far Camera Zoom patch, run.py).
+    ini("far_camera_zoom", Flag, Bool(false), true, 63),
     ini("free_camera", Flag, Bool(false), true, 35),
     // The in-game menu's cheats and multipliers (#1135), read by the game from sanctuary.ini.
     ini("cheat_health", Flag, Bool(false), true, 36),
@@ -587,15 +590,15 @@ mod tests {
                 "cheat_very_hard"
             ]
         );
-        assert_eq!(keys.last(), Some(&"wheel_turn_speed"));
+        assert_eq!(keys.last(), Some(&"far_camera_zoom"));
         let shown: Vec<_> = rows.iter().filter(|s| s.written).map(|s| s.key).collect();
         assert_eq!(shown, SHOWN_INI_KEYS.iter().copied().collect::<Vec<_>>());
     }
 
     #[test]
-    fn shown_ini_keys_are_the_59_controls_of_the_window() {
+    fn shown_ini_keys_are_the_60_controls_of_the_window() {
         // Includes GTAO, Game MSAA, the Effects switches and the wheel turn speed.
-        assert_eq!(SHOWN_INI_KEYS.len(), 59);
+        assert_eq!(SHOWN_INI_KEYS.len(), 60);
         for seeded in ["monitor", "hdr", "glyph_style"] {
             assert!(SHOWN_INI_KEYS.contains(&seeded), "{seeded}");
         }
