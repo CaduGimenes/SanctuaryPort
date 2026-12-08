@@ -192,6 +192,9 @@ private:
     void PumpWarmUp();
     void StopWarmUp();
     bool AsyncCompilation() const;
+    /// Whether a background compile may skip this draw (AsyncCompilation, and the draw neither
+    /// tests or writes the stencil nor clears depth/stencil; see vk_pipeline_cache.cpp).
+    bool MaySkipDraw(const AmdGpu::Regs& regs) const;
     bool RefreshGraphicsKey(PipelineSelection& sel);
     bool RefreshGraphicsStages(PipelineSelection& sel);
     bool RefreshComputeKey();

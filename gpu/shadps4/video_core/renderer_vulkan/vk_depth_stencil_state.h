@@ -8,6 +8,16 @@
 
 namespace Vulkan {
 
+/// sanctuary (#78): Diablo III clears its shadow maps only where the previous frame's stencil
+/// boxes marked them; a shadow drawn while its box or its clear was skipped (shader still
+/// compiling in the background) stays on the ground until the area reloads. Draws that use the
+/// stencil or clear depth/stencil are few: the pipeline cache compiles them on the spot and never
+/// skips them.
+[[nodiscard]] constexpr bool DrawUsesStencilOrClears(const AmdGpu::Regs& regs) {
+    return regs.depth_control.stencil_enable || regs.depth_render_control.depth_clear_enable ||
+           regs.depth_render_control.stencil_clear_enable;
+}
+
 struct EffectiveDepthStencilState {
     bool needs_attachment{};
     bool depth_test_enable{};

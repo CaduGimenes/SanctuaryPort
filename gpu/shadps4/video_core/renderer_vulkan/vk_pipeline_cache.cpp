@@ -645,6 +645,28 @@ bool PipelineCache::AsyncCompilation() const {
     return compiler && SanctuarySettings::Get().async_shaders.load(std::memory_order_relaxed);
 }
 
+// SANCTUARY_LOG_SKIPPED=1: prints each draw left out while its shaders or pipeline compile
+// (first 200), to check a picture defect against them.
+static void LogSkippedDraw(const AmdGpu::Regs& regs, const char* why) {
+    static const bool enabled = [] {
+        const char* value = std::getenv("SANCTUARY_LOG_SKIPPED");
+        return value && *value && *value != '0';
+    }();
+    static std::atomic<u32> logged;
+    if (!enabled || logged.fetch_add(1, std::memory_order_relaxed) >= 200) {
+        return;
+    }
+    std::printf("sanctuary: skipped draw (%s): ps %p, stencil %u, depth write %u\n", why,
+                static_cast<const void*>(regs.ps_program.Address<u32*>()),
+                unsigned(regs.depth_control.stencil_enable),
+                unsigned(regs.depth_control.depth_write_enable));
+}
+
+bool PipelineCache::MaySkipDraw(const AmdGpu::Regs& regs) const {
+    return AsyncCompilation() && !regs.stage_enable.hs_en && !EmulatorSettings.IsShaderCollect() &&
+           !DrawUsesStencilOrClears(regs);
+}
+
 void PipelineCache::SeedWorkerCaches() {
     if (!compiler || worker_caches_seeded) {
         return;
@@ -724,10 +746,11 @@ const GraphicsPipeline* PipelineCache::GetGraphicsPipeline(const DrawIndirectPar
     if (!RefreshGraphicsKey(sel)) {
         if (sel.compilation_pending) {
             ++g_sanctuary_pending_draws;
+            LogSkippedDraw(*sel.regs, "shader compiling");
         }
         return nullptr;
     }
-    if (AsyncCompilation() && !sel.regs->stage_enable.hs_en && !EmulatorSettings.IsShaderCollect()) {
+    if (MaySkipDraw(*sel.regs)) {
         const auto found = graphics_pipelines.find(sel.graphics_key);
         if (found != graphics_pipelines.end()) {
             return found->second.get();
@@ -763,6 +786,7 @@ const GraphicsPipeline* PipelineCache::GetGraphicsPipeline(const DrawIndirectPar
             }
         }
         ++g_sanctuary_pending_draws;
+        LogSkippedDraw(*sel.regs, "pipeline compiling");
         return nullptr;
     }
     const auto [it, is_new] = graphics_pipelines.try_emplace(sel.graphics_key);
@@ -1273,9 +1297,7 @@ PipelineCache::Result PipelineCache::GetProgram(PipelineSelection& sel, HwStage 
     }
 
     auto it_pgm = program_cache.find(params.hash); // this thread is the only writer
-    const bool compile_async = AsyncCompilation() && hw_stage != HwStage::Compute &&
-                               !sel.regs->stage_enable.hs_en &&
-                               !EmulatorSettings.IsShaderCollect();
+    const bool compile_async = hw_stage != HwStage::Compute && MaySkipDraw(*sel.regs);
     if (!compile_async && it_pgm != program_cache.end() && it_pgm->second->pending) {
         {
             PhaseTimer waiting{g_sanctuary_compile_wait_ns};

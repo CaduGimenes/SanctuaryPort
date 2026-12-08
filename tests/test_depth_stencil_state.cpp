@@ -81,6 +81,19 @@ int main() {
         regs->depth_render_override.force_z_valid = 1;
         assert(GetEffectiveDepthStencilState(*regs).needs_attachment);
     }
+    // #78: stencil draws and depth/stencil clears are never skipped while shaders compile.
+    {
+        auto regs = DepthRegs();
+        assert(!Vulkan::DrawUsesStencilOrClears(*regs));
+        AddStencil(*regs);
+        assert(Vulkan::DrawUsesStencilOrClears(*regs));
+        regs = DepthRegs();
+        regs->depth_render_control.depth_clear_enable = 1;
+        assert(Vulkan::DrawUsesStencilOrClears(*regs));
+        regs = DepthRegs();
+        regs->depth_render_control.stencil_clear_enable = 1;
+        assert(Vulkan::DrawUsesStencilOrClears(*regs));
+    }
     std::puts("depth-stencil-state-test: OK");
     return 0;
 }
