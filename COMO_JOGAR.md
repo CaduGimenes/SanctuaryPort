@@ -28,9 +28,13 @@ Pegue a versão mais nova em [Releases](https://github.com/CaduGimenes/Sanctuary
 - **Linux:** `SanctuaryPort-linux-x86_64.AppImage`. Dê permissão de execução e abra. Precisa de uma
   distribuição com glibc 2.39 ou mais nova (SteamOS, Ubuntu 24.04+, Debian 13, Fedora 40+...),
   do `python3` e de uma placa de vídeo com Vulkan 1.3. Saves e configurações ficam em
-  `~/.local/share/sanctuaryport`.
+  `~/.local/share/sanctuaryport`, ou, se você criar uma pasta `SanctuaryPort-data` ao lado do
+  AppImage, nessa pasta (modo portátil).
 - **Windows:** `SanctuaryPort-windows.zip`. Extraia e abra o `SanctuaryPort.exe` (instruções
-  no `README-Windows.txt`). O Python já vem dentro da pasta.
+  no `README-Windows.txt`). O Python já vem dentro da pasta. É portátil: saves, configurações e
+  logs ficam na pasta extraída. Para guardá-los separados do programa (mais fácil de copiar ou
+  levar junto), crie uma pasta `SanctuaryPort-data` ao lado do `SanctuaryPort.exe`: tudo passa a
+  ir para lá, e a primeira vez copia os saves e as configurações que você já tinha.
 
 Depois siga **Instalar o jogo** abaixo com a sua cópia.
 

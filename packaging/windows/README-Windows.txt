@@ -37,8 +37,12 @@ Next time
 
 Data
 - Saves, shader cache and the log: user\ next to SanctuaryPort.exe (keep it when updating).
-- Settings: sanctuary.ini next to SanctuaryPort.exe; launcher options in %APPDATA%.
+- Settings: sanctuary.ini and settings.json next to SanctuaryPort.exe.
 - Generated files (prepared game image): out\.
+- Portable data folder: create a folder named SanctuaryPort-data next to SanctuaryPort.exe and
+  all of the above goes there instead (its first start copies your saves and settings into it;
+  the old files stay). Copy that folder to take your saves and settings to another PC.
+  --data-dir DIR on the command line still wins.
 
 Problems
 - The game does not open: check Log in the launcher, and send user\last_run.log with your

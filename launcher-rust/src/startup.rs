@@ -396,6 +396,17 @@ pub fn apply_ini_edits(path: &Path, edits: &IndexMap<String, String>) -> std::io
     crate::core::ini::save_ini(path, edits, &ini.lines)
 }
 
+/// Portable mode (#121): a folder by this name beside the launcher holds the settings, saves, logs
+/// and generated files, as the Linux AppImage's `SanctuaryPort-data` beside it does.
+pub const PORTABLE_DATA_DIR: &str = "SanctuaryPort-data";
+
+/// The portable data folder beside the launcher in `exe_dir`, when the player created it.
+/// `--data-dir`, `SANCTUARY_DATA_DIR` and RecompLauncher's folder come first (`main`).
+pub fn portable_data_dir(exe_dir: &Path) -> Option<PathBuf> {
+    let dir = exe_dir.join(PORTABLE_DATA_DIR);
+    dir.is_dir().then_some(dir)
+}
+
 /// `--data-dir DIR`, made absolute.
 pub fn cli_data_dir<S: AsRef<OsStr>>(args: &[S]) -> Option<PathBuf> {
     let dir = option_value(args, "--data-dir")?;
@@ -424,5 +435,33 @@ mod cli_tests {
         assert!(text.starts_with("# mine\nframe_rate=120\nfxaa=1\n"));
         assert!(text.contains("display_mode=fullscreen") && text.contains("vertical_sync=1"));
         assert_eq!(cli_data_dir(&["--data-dir", "/tmp/x"]), Some(PathBuf::from("/tmp/x")));
+    }
+
+    #[test]
+    fn a_data_folder_beside_the_launcher_makes_it_portable() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(portable_data_dir(dir.path()), None);
+        // A file by that name is not the folder.
+        std::fs::write(dir.path().join(PORTABLE_DATA_DIR), "").unwrap();
+        assert_eq!(portable_data_dir(dir.path()), None);
+        std::fs::remove_file(dir.path().join(PORTABLE_DATA_DIR)).unwrap();
+        let portable = dir.path().join("SanctuaryPort-data");
+        std::fs::create_dir(&portable).unwrap();
+        assert_eq!(portable_data_dir(dir.path()), Some(portable.clone()));
+        // Its first use brings the settings and saves kept beside the launcher until then; the
+        // second finds them there and copies nothing.
+        std::fs::write(dir.path().join("settings.json"), "{}").unwrap();
+        std::fs::write(dir.path().join("sanctuary.ini"), "frame_rate=60\n").unwrap();
+        let slot = dir.path().join("user").join("savedata").join("1").join("slot");
+        std::fs::create_dir_all(&slot).unwrap();
+        std::fs::write(slot.join("hero.dat"), "hero").unwrap();
+        assert!(adopt_old_data(dir.path(), &portable));
+        assert!(portable.join("settings.json").is_file());
+        assert!(portable.join("sanctuary.ini").is_file());
+        assert_eq!(
+            std::fs::read_to_string(portable.join("user/savedata/1/slot/hero.dat")).unwrap(),
+            "hero"
+        );
+        assert!(!adopt_old_data(dir.path(), &portable));
     }
 }

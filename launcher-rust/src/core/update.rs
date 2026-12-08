@@ -419,7 +419,7 @@ pub fn relaunch_appimage(target: &Path, env: &IndexMap<String, String>) -> io::R
 }
 
 /// Names the player owns: an update never copies them over, at any depth.
-pub const USER_FILES: [&str; 12] = [
+pub const USER_FILES: [&str; 13] = [
     "user",
     "out",
     "mods",
@@ -432,6 +432,8 @@ pub const USER_FILES: [&str; 12] = [
     "last_run.log",
     "last_run.jsonl",
     "gamecontrollerdb.txt",
+    // Portable mode's data folder (#121).
+    "SanctuaryPort-data",
 ];
 
 fn is_user_file(name: &std::ffi::OsStr, windows: bool) -> bool {
@@ -1042,6 +1044,7 @@ mod tests {
                 "last_run.log",
                 "last_run.jsonl",
                 "gamecontrollerdb.txt",
+                "SanctuaryPort-data",
             ]
         );
     }

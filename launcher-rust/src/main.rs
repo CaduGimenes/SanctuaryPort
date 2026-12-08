@@ -53,6 +53,12 @@ fn main() {
                 .unwrap_or_else(|| default_port_dir(&exe_dir()));
             startup::adopt_old_data(&old, Path::new(&dir));
             std::env::set_var("SANCTUARY_DATA_DIR", dir);
+        } else if let Some(dir) = startup::portable_data_dir(&exe_dir()) {
+            // Portable mode (#121): a SanctuaryPort-data folder beside SanctuaryPort.exe, as the
+            // AppImage's. Its first start copies the settings and saves kept beside the exe
+            // until then (the old files stay).
+            startup::adopt_old_data(&default_port_dir(&exe_dir()), &dir);
+            std::env::set_var("SANCTUARY_DATA_DIR", dir);
         }
     }
     let ini_edits = match startup::cli_ini_edits(&args) {

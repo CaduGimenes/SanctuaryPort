@@ -46,7 +46,10 @@ Get the latest build from the [Releases](https://github.com/CaduGimenes/Sanctuar
   `SanctuaryPort-linux-x86_64.tar.gz` is the same thing as a plain folder: extract it and run
   `SanctuaryPort` inside; it is portable (everything stays in its `SanctuaryPort-data`).
 - **Windows:** `SanctuaryPort-windows.zip` — extract it and open `SanctuaryPort.exe`
-  (instructions in `README-Windows.txt`). Python comes inside the folder.
+  (instructions in `README-Windows.txt`). Python comes inside the folder. It is portable: saves,
+  settings and logs stay in the extracted folder. To keep them apart from the program (easier to
+  back up or carry along), create a `SanctuaryPort-data` folder next to `SanctuaryPort.exe`:
+  everything goes there from then on, and its first start copies the saves and settings you had.
 - **RecompLauncher:** settings, saves, logs and generated files stay in the game's `recompdata` folder, on Linux and
   Windows (`--data-dir` still wins). Its first start copies the saves and settings of an earlier
   RecompLauncher install there (the old folder stays). On Linux, to restore an older RecompLauncher
