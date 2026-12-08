@@ -379,9 +379,9 @@ static void save_busy_while_mounted_for_writing(void) {
     char root[]="/tmp/sanctuary-savedata-XXXXXX";
     assert(mkdtemp(root));
     runtime_file_configure(root,root);
-    SaveInit init=(SaveInit)runtime_savedata_resolve("sceSaveDataInitialize3");
-    SaveMountFn mount=(SaveMountFn)runtime_savedata_resolve("sceSaveDataMount2");
-    SaveUmountFn umount=(SaveUmountFn)runtime_savedata_resolve("sceSaveDataUmount");
+    SaveInit init=(SaveInit)runtime_savedata_resolve("TywrFKCoLGY#libSceSaveData");
+    SaveMountFn mount=(SaveMountFn)runtime_savedata_resolve("0z45PIH+SNI#libSceSaveData");
+    SaveUmountFn umount=(SaveUmountFn)runtime_savedata_resolve("BMR4F-Uek3E#libSceSaveData");
     assert(init && mount && umount && init(NULL)==0);
     const SaveDirName dir={"autosave"};
     SaveMountResult result;
