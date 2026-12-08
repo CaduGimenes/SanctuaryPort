@@ -568,6 +568,68 @@
             <Line Type="bytes" Address="0x896370" Value="31c0c3" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 81 ec 78 07 00 00 4c 8b 25 ?? ?? ?? ?? 4c 8d 2d ?? ?? ?? ?? 31 db 41 89 f6 41 89 ff 49 8b 04 24 48 89 45 d0 41 f6 45 00 01" At="0"/>
         </PatchList>
     </Metadata>
+    <!-- Infinite resource and infinite health: formula cheats like the movement speed above (the attribute
+         table's formula texts, eboot 0x749xxx-0x76xxxx, each loaded by a lea the patch points at a copy in a
+         cave). Nothing of them is saved: formula attributes are worked out from the saved ones each time.
+         "Pin(TeamID - 1, 0, 1) * Pin(3 - TeamID, 0, 1)" is 1 only for team 2 (heroes, their followers and pets); TeamID#NONE in the formulas that
+         take a parameter (the resource or damage type), whose plain names would read TeamID of that type.
+         Infinite resource: Resource_Cost_Reduction_Percent_Total (lea 0x758851, attribute 0x2e3) is 1 for
+         heroes (skills cost nothing) and Resource_Regen_Total (lea 0x74d519) gets 100000 per second more, so
+         the globe stays full whatever spends it. Infinite health: Armor_Total (lea 0x74aef0) gets 1e9 and
+         Resistance_Total (lea 0x74c073) 1e8 for every damage type: damage taken is cut by armor / (armor +
+         50 * monster level) and the same for resistance with 5 * level, so a hit keeps a few millionths of
+         itself; Hitpoints_Regen_Per_Second_Total (lea 0x74ccb6) gets 1e9 per second, which heals that back
+         at once. The character sheet shows the huge armor, resistances and life per second. -->
+    <Metadata Title="Diablo III" Name="Cheat: Infinite resource" Note="Skills cost no resource (mana, fury, spirit, hatred, discipline, wrath, arcane power, essence) and the resource refills at once." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="utf8" Address="0x177b500" Value="1.0 - ((1.0 - Resource_Cost_Reduction_Percent) * (1.0 - Resource_Cost_Reduction_Percent_All#NONE)) * (1 - Pin(TeamID#NONE - 1, 0, 1) * Pin(3 - TeamID#NONE, 0, 1))" Target="res_cost_formula"/>
+            <Line Type="bytes" Address="0xb58854" Value="{rel:res_cost_formula:0}" Pattern="48 8d 05 ?? ?? ?? ?? c6 05 ?? ?? ?? ?? 88 c7 05 ?? ?? ?? ?? e3 02 00 00" At="3"/>
+            <Line Type="utf8" Address="0x177b600" Value="(Resource_Regen_Stop_Regen ? 0 : Resource_Regen_Per_Second * (1 + Resource_Regen_Bonus_Percent) + (Resource_Regen_Percent_Per_Second * Resource_Max_Total)) + 100000 * Pin(TeamID#NONE - 1, 0, 1) * Pin(3 - TeamID#NONE, 0, 1)" Target="res_regen_formula"/>
+            <Line Type="bytes" Address="0xb4d51c" Value="{rel:res_regen_formula:0}" Pattern="48 89 05 ?? ?? ?? ?? 48 8d 05 5c 13 91 00 c6 05 ?? ?? ?? ?? 88" At="10"/>
+        </PatchList>
+        <Cave Name="res_cost_formula" Size="163"/>
+        <Cave Name="res_regen_formula" Size="223"/>
+    </Metadata>
+    <Metadata Title="Diablo III" Name="Cheat: Infinite health" Note="The hero takes next to no damage and heals at once: huge armor, resistances and life regeneration (they show on the character sheet). Followers and pets too." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="utf8" Address="0x177b700" Value="FLOOR((Armor + Armor_Item_Total + Strength_Total + Dexterity_Total) * (Armor_Bonus_Percent + 1)) + 1000000000 * Pin(TeamID - 1, 0, 1) * Pin(3 - TeamID, 0, 1)" Target="hp_armor_formula"/>
+            <Line Type="bytes" Address="0xb4aef3" Value="{rel:hp_armor_formula:0}" Pattern="48 89 05 ?? ?? ?? ?? 48 8d 05 a6 28 91 00 c6 05" At="10"/>
+            <Line Type="utf8" Address="0x177b800" Value="(Resistance + Resistance_All#NONE + Resistance_From_Intelligence#NONE) * ((Resistance_Percent_All#NONE + Resistance_Percent + 1)) + 100000000 * Pin(TeamID#NONE - 1, 0, 1) * Pin(3 - TeamID#NONE, 0, 1)" Target="hp_resist_formula"/>
+            <Line Type="bytes" Address="0xb4c076" Value="{rel:hp_resist_formula:0}" Pattern="48 8d 0d 3c 1e 91 00 c5 f8 57 c0 48 8d 05" At="3"/>
+            <Line Type="utf8" Address="0x177b900" Value="((Hitpoints_Regen_Per_Second_Subtotal + (Hitpoints_Regen_Per_Second_Bonus_From_Skills * (1 + Hitpoints_Regen_Bonus_Percent))) * Pin(1 - Hitpoints_Regen_Reduction_Percent, 0, 1)) + Hitpoints_Regen_Per_Second_Health_Globe + 1000000000 * Pin(TeamID - 1, 0, 1) * Pin(3 - TeamID, 0, 1)" Target="hp_regen_formula"/>
+            <Line Type="bytes" Address="0xb4ccb9" Value="{rel:hp_regen_formula:0}" Pattern="48 8d 05 b1 17 91 00 c6 05 ?? ?? ?? ?? 00" At="3"/>
+        </PatchList>
+        <Cave Name="hp_armor_formula" Size="158"/>
+        <Cave Name="hp_resist_formula" Size="200"/>
+        <Cave Name="hp_regen_formula" Size="281"/>
+    </Metadata>
+    <!-- No durability loss: 0x5b76f0 answers whether an item loses durability (0 when the hero's
+         Player_All_Items_Indestructible, attribute 1216, is set, or for some items and debug states; else
+         whether attribute 57 is above 9). The durability change 0x58e960 skips a loss when it answers 0, and
+         so do the loss on death (0x974df0) and the client's warning (0x4b1487). The patch makes it answer 0
+         (xor eax,eax; ret): items keep their durability, repairs still work. Nothing new is saved. -->
+    <Metadata Title="Diablo III" Name="Cheat: No durability loss" Note="Equipped items never lose durability, in fights or on death." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Address="0x9b76f0" Value="31c0c3" Pattern="55 48 89 e5 41 56 53 49 89 fe e8 ?? ?? ?? ?? 31 db f6 40 04 40 75 35 bf 15 00 00 00 e8 ?? ?? ?? ?? 85 c0 75 27 be c0 f4 ff ff" At="0"/>
+        </PatchList>
+    </Metadata>
+    <!-- Gold is not spent: every change of a currency goes through 0x4f9f60 (player, rsi = amount, signed;
+         edx = currency, 0 gold; ecx = reason), which refuses a change that would leave less than 0 and then
+         adds the amount (0x58cbd0, rdx = amount). The patch calls a cave in place of the three moves that
+         load 0x58cbd0's arguments (mov rdi,r12; mov esi,r15d; mov rdx,rbx at 0x4f9f95): it does the same
+         and turns rdx into 0 when the currency is gold and the amount is below 0, keeping the flags of the
+         test rbx,rbx before it (pushf/popf), which the setg after it reads. So gold is still needed (the
+         refusal comes first) but never taken: buying, repairs, crafting, gem upgrades and the like cost
+         nothing. Gold only grows the way it always does, so the amount saved never leaves its range (unlike
+         writing a huge number into memory, which broke saves, GitHub #116). Other currencies (blood shards,
+         materials) are spent as usual. -->
+    <Metadata Title="Diablo III" Name="Cheat: Gold is never spent" Note="Buying, repairing, crafting and the like still need the gold but do not take it. Your gold never goes down (and never goes past what the save can hold)." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Address="0x177ba00" Value="4c89e7 4489fe 4889da 9c 4585ff 7507 4885db 7902 31d2 9d c3" Target="gold_cave"/>
+            <Line Type="bytes" Address="0x8f9f95" Value="e8{rel:gold_cave:0} 0f1f4000" Pattern="48 01 d9 48 85 d9 78 37 48 85 db 4c 89 e7 44 89 fe 48 89 da 0f 9f c0" At="11"/>
+        </PatchList>
+        <Cave Name="gold_cave" Size="24"/>
+    </Metadata>
     <!-- Mystic only from Act V (GitHub #79). The Mystic is an artisan the account unlocks (crafter
          type 2; its level in the account's crafter data, 0 = locked, is what IsCrafterUnlocked reads:
          eboot 0x773100, [player + type * 0xa08 + 0x52f4]). In the base game only Act V unlocks her: the
