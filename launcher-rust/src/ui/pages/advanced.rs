@@ -120,7 +120,16 @@ fn check_row(
 /// The check boxes of the Launcher section, the Effects row last.
 pub fn launcher_checks(state: &State, lang: &str) -> Vec<CheckRow> {
     let mut checks = vec![
-        // SanctuaryPort: no Discord Rich Presence (the port has no Discord application yet).
+        check_row(
+            state,
+            "discord_rpc",
+            tr(lang, "Show Discord Rich Presence"),
+            tr(
+                lang,
+                "Shows your class, level, difficulty, and current map on your Discord profile.",
+            ),
+            true,
+        ),
         check_row(
             state,
             "close_on_play",

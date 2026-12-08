@@ -2836,7 +2836,8 @@
    "Quit Game in Main Menu": "Sair do jogo no menu principal",
    "A New Dawn after Act IV": "A New Dawn após o Ato IV",
    "HP Bar First-Frame Shift Fix": "Correção do salto da barra de vida no primeiro quadro",
-   "Permanent Nephalem Glory": "Nephalem Glory permanente"
+   "Permanent Nephalem Glory": "Nephalem Glory permanente",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Mostra sua classe, nível, dificuldade e mapa atual no seu perfil do Discord."
   },
   "es": {
    "The launcher cannot write to {}, so it cannot replace itself there. Open the releases page to download the new version by hand?": "El launcher no puede escribir en {}, así que no puede reemplazarse ahí. ¿Abrir la página de releases para descargar la versión nueva a mano?",
@@ -3471,7 +3472,8 @@
    "Quit Game in Main Menu": "Salir del juego en el menú principal",
    "A New Dawn after Act IV": "A New Dawn tras el Acto IV",
    "HP Bar First-Frame Shift Fix": "Corrección del salto de la barra de vida en el primer fotograma",
-   "Permanent Nephalem Glory": "Nephalem Glory permanente"
+   "Permanent Nephalem Glory": "Nephalem Glory permanente",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Muestra tu clase, nivel, dificultad y mapa actual en tu perfil de Discord."
   },
   "pl": {
    "Polish": "Polski",
@@ -3960,7 +3962,9 @@
    "Quit Game in Main Menu": "Wyjście z gry w menu głównym",
    "A New Dawn after Act IV": "A New Dawn po Akcie IV",
    "HP Bar First-Frame Shift Fix": "Poprawka przesunięcia paska zdrowia w pierwszej klatce",
-   "Permanent Nephalem Glory": "Stała Nephalem Glory"
+   "Permanent Nephalem Glory": "Stała Nephalem Glory",
+   "Show Discord Rich Presence": "Pokaż Discord Rich Presence",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Pokazuje Twoją klasę, poziom, poziom trudności i aktualną mapę na profilu Discord."
   },
   "fr": {
    "Polish": "Polonais",
@@ -4199,7 +4203,9 @@
    "Quit Game in Main Menu": "Quitter le jeu dans le menu principal",
    "A New Dawn after Act IV": "A New Dawn après l’Acte IV",
    "HP Bar First-Frame Shift Fix": "Correction du décalage de la barre de vie à la première image",
-   "Permanent Nephalem Glory": "Nephalem Glory permanente"
+   "Permanent Nephalem Glory": "Nephalem Glory permanente",
+   "Show Discord Rich Presence": "Afficher Discord Rich Presence",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Affiche votre classe, niveau, difficulté et carte actuelle sur votre profil Discord."
   },
   "de": {
    "Polish": "Polnisch",
@@ -4429,7 +4435,9 @@
    "Quit Game in Main Menu": "Spiel beenden im Hauptmenü",
    "A New Dawn after Act IV": "A New Dawn nach Akt IV",
    "HP Bar First-Frame Shift Fix": "Korrektur des Lebensbalken-Sprungs im ersten Frame",
-   "Permanent Nephalem Glory": "Dauerhafte Nephalem Glory"
+   "Permanent Nephalem Glory": "Dauerhafte Nephalem Glory",
+   "Show Discord Rich Presence": "Discord Rich Presence anzeigen",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Zeigt deine Klasse, Stufe, Schwierigkeit und aktuelle Karte in deinem Discord-Profil an."
   },
   "it": {
    "Polish": "Polacco",
@@ -4657,7 +4665,9 @@
    "Quit Game in Main Menu": "Esci dal gioco nel menu principale",
    "A New Dawn after Act IV": "A New Dawn dopo l’Atto IV",
    "HP Bar First-Frame Shift Fix": "Correzione dello spostamento della barra della vita al primo fotogramma",
-   "Permanent Nephalem Glory": "Nephalem Glory permanente"
+   "Permanent Nephalem Glory": "Nephalem Glory permanente",
+   "Show Discord Rich Presence": "Mostra Discord Rich Presence",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Mostra la tua classe, livello, difficoltà e mappa attuale sul tuo profilo Discord."
   },
   "tr": {
    "Polish": "Lehçe",
@@ -4883,7 +4893,9 @@
    "Quit Game in Main Menu": "Ana menüde oyundan çık",
    "A New Dawn after Act IV": "IV. Perde sonrası A New Dawn",
    "HP Bar First-Frame Shift Fix": "Can çubuğunun ilk karede kaymasını düzelt",
-   "Permanent Nephalem Glory": "Kalıcı Nephalem Glory"
+   "Permanent Nephalem Glory": "Kalıcı Nephalem Glory",
+   "Show Discord Rich Presence": "Discord Rich Presence’ı Göster",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord profilinizde sınıfınızı, seviyenizi, zorluk derecenizi ve mevcut haritanızı gösterir."
   },
   "ar": {
    "Polish": "البولندية",
@@ -5108,7 +5120,9 @@
    "Quit Game in Main Menu": "الخروج من اللعبة في القائمة الرئيسية",
    "A New Dawn after Act IV": "A New Dawn بعد الفصل الرابع",
    "HP Bar First-Frame Shift Fix": "إصلاح انزياح شريط الصحة في الإطار الأول",
-   "Permanent Nephalem Glory": "Nephalem Glory دائمة"
+   "Permanent Nephalem Glory": "Nephalem Glory دائمة",
+   "Show Discord Rich Presence": "إظهار حالة Discord Rich Presence",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "يعرض فئتك ومستواك ومستوى الصعوبة والخريطة الحالية في ملفك الشخصي على Discord."
   },
   "zh": {
    "Polish": "波兰语",
@@ -5301,7 +5315,7 @@
    "Shaders": "着色器",
    "Sharper floors and walls seen at an angle, at little cost on most graphics cards.": "斜视地面和墙壁时纹理更清晰，多数显卡的性能开销很小。",
    "Shortcut created:": "已创建快捷方式：",
-   "Show Discord Rich Presence": "显示 Discord 游玩状态",
+   "Show Discord Rich Presence": "显示 Discord Rich Presence",
    "Show performance overlay": "显示性能叠加层",
    "Shows MangoHud (FPS, frame times, temperatures) through its Vulkan layer.": "通过 Vulkan 图层显示 MangoHud（帧率、帧时间、温度）。",
    "Shows only the game name and the time played on your Discord profile.": "仅在 Discord 个人资料中显示游戏名称与游玩时长。",
@@ -5720,7 +5734,8 @@
    "Quit Game in Main Menu": "在主菜单中退出游戏",
    "A New Dawn after Act IV": "第四幕后的 A New Dawn",
    "HP Bar First-Frame Shift Fix": "修复生命条首帧偏移",
-   "Permanent Nephalem Glory": "永久 Nephalem Glory"
+   "Permanent Nephalem Glory": "永久 Nephalem Glory",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "在您的 Discord 个人资料中显示职业、等级、难度和当前地图。"
   },
   "ja": {
    "Polish": "ポーランド語",
@@ -5946,7 +5961,9 @@
    "Quit Game in Main Menu": "メインメニューにゲーム終了を追加",
    "A New Dawn after Act IV": "第4幕後の A New Dawn",
    "HP Bar First-Frame Shift Fix": "体力バーの最初のフレームのずれを修正",
-   "Permanent Nephalem Glory": "Nephalem Glory を永続化"
+   "Permanent Nephalem Glory": "Nephalem Glory を永続化",
+   "Show Discord Rich Presence": "Discord Rich Presence を表示",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord のプロフィールにクラス、レベル、難易度、現在のマップを表示します。"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -6172,7 +6189,9 @@
    "Quit Game in Main Menu": "메인 메뉴에서 게임 종료",
    "A New Dawn after Act IV": "4막 이후 A New Dawn",
    "HP Bar First-Frame Shift Fix": "체력 바 첫 프레임 밀림 수정",
-   "Permanent Nephalem Glory": "영구 Nephalem Glory"
+   "Permanent Nephalem Glory": "영구 Nephalem Glory",
+   "Show Discord Rich Presence": "Discord Rich Presence 표시",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord 프로필에 직업, 레벨, 난이도 및 현재 지도를 표시합니다."
   },
   "id": {
    "Polish": "Polandia",
@@ -6697,7 +6716,8 @@
    "Quit Game in Main Menu": "Keluar dari game di menu utama",
    "A New Dawn after Act IV": "A New Dawn setelah Babak IV",
    "HP Bar First-Frame Shift Fix": "Perbaikan geseran bar nyawa di frame pertama",
-   "Permanent Nephalem Glory": "Nephalem Glory permanen"
+   "Permanent Nephalem Glory": "Nephalem Glory permanen",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Menampilkan kelas, level, tingkat kesulitan, dan peta saat ini di profil Discord Anda."
   },
   "cs": {
    "Trophies": "Trofeje",
@@ -7281,7 +7301,8 @@
    "Quit Game in Main Menu": "Ukončit hru v hlavní nabídce",
    "A New Dawn after Act IV": "A New Dawn po Aktu IV",
    "HP Bar First-Frame Shift Fix": "Oprava posunu ukazatele zdraví v prvním snímku",
-   "Permanent Nephalem Glory": "Trvalá Nephalem Glory"
+   "Permanent Nephalem Glory": "Trvalá Nephalem Glory",
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Zobrazí na vašem profilu na Discordu vaši třídu, úroveň, obtížnost a aktuální mapu."
   }
  },
  "ru": {
@@ -7874,7 +7895,8 @@
   "Quit Game in Main Menu": "Выход из игры в главном меню",
   "A New Dawn after Act IV": "A New Dawn после акта IV",
   "HP Bar First-Frame Shift Fix": "Исправление сдвига полоски здоровья в первом кадре",
-  "Permanent Nephalem Glory": "Постоянная Nephalem Glory"
+  "Permanent Nephalem Glory": "Постоянная Nephalem Glory",
+  "Shows your class, level, difficulty, and current map on your Discord profile.": "Показывает в профиле Discord ваш класс, уровень, сложность и текущую карту."
  },
  "windows_languages": {
   "25": "ru",
