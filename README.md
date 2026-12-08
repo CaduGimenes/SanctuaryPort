@@ -46,7 +46,10 @@ Get the latest build from the [Releases](https://github.com/CaduGimenes/Sanctuar
   `SanctuaryPort-linux-x86_64.tar.gz` is the same thing as a plain folder: extract it and run
   `SanctuaryPort` inside; it is portable (everything stays in its `SanctuaryPort-data`).
 - **Windows:** `SanctuaryPort-windows.zip` — extract it and open `SanctuaryPort.exe`
-  (instructions in `README-Windows.txt`). Python comes inside the folder.
+  (instructions in `README-Windows.txt`). Python comes inside the folder. It is portable: saves,
+  settings and logs stay in the extracted folder. To keep them apart from the program (easier to
+  back up or carry along), create a `SanctuaryPort-data` folder next to `SanctuaryPort.exe`:
+  everything goes there from then on, and its first start copies the saves and settings you had.
 - **RecompLauncher:** settings, saves, logs and generated files stay in the game's `recompdata` folder, on Linux and
   Windows (`--data-dir` still wins). Its first start copies the saves and settings of an earlier
   RecompLauncher install there (the old folder stays). On Linux, to restore an older RecompLauncher
@@ -72,7 +75,7 @@ Then follow [Getting your game ready](#getting-your-game-ready) with your own du
 | 🧪 FSR 3 (experimental) | upscaling to the window with temporal anti-aliasing, the HUD at full size (Graphics > Upscaling) |
 | ✅ FXAA | cheap anti-aliasing of the 3D picture before the HUD (Graphics > More options), when FSR 3 is off |
 | 🧪 GTAO | ambient occlusion in place of the game's SSAO, Low or High (Graphics > GTAO) |
-| ✅ **Frame rate 30 / 60 / 120 / 200** | the game's own frame limiter (Graphics > Frame rate; 200 is the game's own maximum); the game's speed stays the same; at 60 and above each frame is shown as soon as it is done (VRR and gamescope friendly) |
+| ✅ **Frame rate 30 / 60 / 90 / 120 / 200 / 240** | the game's own frame limiter (Graphics > Frame rate; 200 is the game's own maximum, 240 goes past it for 240 Hz screens, with cloth kept at real time); the game's speed stays the same; at 60 and above each frame is shown as soon as it is done (VRR and gamescope friendly) |
 | 🧪 Game MSAA on AMD and Intel (Windows) | off by default there (black lines); On is experimental: its depth is created without compression (Graphics > More options) |
 | 🧪 MSAA 2x / 4x | the game's scene drawn with more samples and averaged into the picture, as on PC; 4x costs about a quarter of the FPS (Graphics > More options > MSAA samples) |
 | ✅ Smooth character motion above 60 FPS | on by default (Graphics, below the frame rate): above 60 FPS the hero and monsters otherwise move every other frame |
@@ -118,7 +121,7 @@ shortcuts.
 --fullscreen | --borderless | --windowed
                        the display mode (saved, as the Graphics page does)
 --set KEY=VALUE        any sanctuary.ini setting, e.g. --set frame_rate=120 (saved; repeatable);
-                       frame_rate takes any rate from 30 to 200 and render_resolution any
+                       frame_rate takes any rate from 30 to 240 and render_resolution any
                        WIDTHxHEIGHT (even numbers, 640x360 to 7680x4320), e.g. 1700x956
 --install-pkg PKG DIR  install a game, update or add-on PKG into the games folder DIR
 --version, --help

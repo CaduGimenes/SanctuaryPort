@@ -129,6 +129,39 @@
         </PatchList>
         <Target Name="limiter" Address="0x0063550d" Pattern="0f 4f cb 8d 81 d0 07 00 00 01 c9 99 f7 f9 89 c3" At="0"/>
     </Metadata>
+    <!-- 240 FPS (Graphics > Frame rate 240, any sanctuary.ini frame_rate from 201 to 240; GitHub #123).
+         The same entry asking the second limiter for 250: (250 + 2000) / 500 = 4 ms, up to 250 FPS,
+         so the Frame Limiter's own wait (4170 us at 240) sets the rate. 223 would do the same; 250
+         names the ceiling. run.py adds it, with the cloth time step below, for rates above 200,
+         and never the 200 entry with it.
+         Cloth time step: 0x37980 (1.47 eboot) keeps the cloth simulation's step at [obj+0x30c]:
+             step = 0.9 * [obj+0x310] + (dt < 0.005 ? 0.0005 : 0.1 * min(dt, 1/60))
+         (0.005 at 0xfcd31c, read by the vcmpltss; 0.0005 at 0xfcd320, loaded into xmm3). A frame
+         shorter than 5 ms still counts as 5, so above 200 FPS cloth (capes, banners) runs faster
+         than real time: 20% at 240. 0x3a1d0 is the same function with its own copy of the
+         constants. The entry points the two loads of each at its own constants, 0.004 and 0.0004
+         (a 4 ms floor: the second limiter above never lets a frame be shorter), so the game's
+         constants stay as they are. The displacements are left open in the signatures; the two
+         copies are told apart by the padding before them (12 nops after a call, 15 after a ret),
+         so the entry is checked for the 1.47 eboot only: elsewhere it is left out and cloth runs
+         a little fast above 200 FPS. -->
+    <Metadata Title="Diablo III" Name="Max Foreground FPS - 250" Note="Graphics &gt; Frame rate above 200 FPS: the game's second frame limiter (the PC game's Max Foreground FPS) is asked for 250, so the Frame Limiter's own rate (240) is what holds." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Address="0x006341fb" Value="b8fa000000" Pattern="e8 ?? ?? ?? ?? 48 89 c7 e8 ?? ?? ?? ?? 85 c0 74 ?? e8 ?? ?? ?? ?? 48 89 c7 e8 ?? ?? ?? ?? 48 8d 3d ?? ?? ?? ?? 89 c6 e8 ?? ?? ?? ??" At="25"/>
+        </PatchList>
+        <Target Name="limiter" Address="0x0063550d" Pattern="0f 4f cb 8d 81 d0 07 00 00 01 c9 99 f7 f9 89 c3" At="0"/>
+    </Metadata>
+    <Metadata Title="Diablo III" Name="Cloth Time Step - 4 ms" Note="Graphics &gt; Frame rate above 200 FPS: cloth (capes, banners) steps by frames as short as 4 ms instead of at least 5 ms, so it keeps real time up to 250 FPS." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Address="0x177b840" Value="6f12833b17b7d139" Target="cloth_floor"/>
+            <Line Type="bytes" Address="0x004379a2" Value="{rel:cloth_add:0}" Pattern="e8 ?? ?? ?? ?? 90 90 90 90 90 90 90 90 90 90 90 90 55 48 89 e5 53 50 48 89 fb e8 ?? ?? ?? ?? c5 fa 10 83 0c 03 00 00 c5 fa 10 15 ?? ?? ?? ?? c5 fa 10 1d ?? ?? ?? ?? c5 fa 10 8b 10 03 00 00 48 8d 7b 18 48 8d b3 98 02 00 00 c5 f2 59 0d ?? ?? ?? ?? c5 ea 5d d0 c5 fa c2 05 ?? ?? ?? ?? 01" At="51"/>
+            <Line Type="bytes" Address="0x004379c9" Value="{rel:cloth_floor:1}" Pattern="e8 ?? ?? ?? ?? 90 90 90 90 90 90 90 90 90 90 90 90 55 48 89 e5 53 50 48 89 fb e8 ?? ?? ?? ?? c5 fa 10 83 0c 03 00 00 c5 fa 10 15 ?? ?? ?? ?? c5 fa 10 1d ?? ?? ?? ?? c5 fa 10 8b 10 03 00 00 48 8d 7b 18 48 8d b3 98 02 00 00 c5 f2 59 0d ?? ?? ?? ?? c5 ea 5d d0 c5 fa c2 05 ?? ?? ?? ?? 01" At="90"/>
+            <Line Type="bytes" Address="0x0043a1f2" Value="{rel:cloth_add:0}" Pattern="c3 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 55 48 89 e5 53 50 48 89 fb e8 ?? ?? ?? ?? c5 fa 10 83 0c 03 00 00 c5 fa 10 15 ?? ?? ?? ?? c5 fa 10 1d ?? ?? ?? ?? c5 fa 10 8b 10 03 00 00 48 8d 7b 18 48 8d b3 98 02 00 00 c5 f2 59 0d ?? ?? ?? ?? c5 ea 5d d0 c5 fa c2 05 ?? ?? ?? ?? 01" At="50"/>
+            <Line Type="bytes" Address="0x0043a219" Value="{rel:cloth_floor:1}" Pattern="c3 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 55 48 89 e5 53 50 48 89 fb e8 ?? ?? ?? ?? c5 fa 10 83 0c 03 00 00 c5 fa 10 15 ?? ?? ?? ?? c5 fa 10 1d ?? ?? ?? ?? c5 fa 10 8b 10 03 00 00 48 8d 7b 18 48 8d b3 98 02 00 00 c5 f2 59 0d ?? ?? ?? ?? c5 ea 5d d0 c5 fa c2 05 ?? ?? ?? ?? 01" At="89"/>
+        </PatchList>
+        <Cave Name="cloth_floor" Size="8"/>
+        <Target Name="cloth_add" Cave="cloth_floor" At="4"/>
+    </Metadata>
     <Metadata Title="Diablo III" Name="Text Size - Layout Size" Note="Text is drawn at the font size its layout measured: the largest one at or below the size asked for (the game drew the next larger one, so at 800 or 900 lines text overflowed its box). Applied by run.py at render resolutions other than 1080 and 2160 lines." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
         <PatchList>
             <Line Type="bytes" Address="0x00601fa3" Value="7414c5fa105054c5f82ec27215c5f82ed173264889c6ffc24883c05839ca72ddeb094885f6480f44f06690" Pattern="66 0f 1f 44 00 00 85 58 20 74 1a c5 fa 10 50 54 c5 f8 2e c2 72 06 c5 f8 2e d1 73 26 48 89 c6 c5 f8 2e d0 73 0c ff c2 48 83 c0 58 39 ca 72 d7 eb 03 48 89 c6 31 c0" At="9"/>

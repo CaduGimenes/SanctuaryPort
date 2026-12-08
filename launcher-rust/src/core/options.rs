@@ -22,6 +22,10 @@ pub const TEXTURE_FIX_PATCH: &str = "Bug Fix - Texture Corruption Fix";
 /// SanctuaryPort: Diablo III's second frame limiter raised to its maximum, which run.py adds for
 /// Graphics > Frame rate 200 FPS.
 pub const FOREGROUND_CAP_PATCH: &str = "Max Foreground FPS - 200";
+/// SanctuaryPort: above 200 FPS (240) run.py adds these instead: the second limiter asked for 250
+/// and the cloth simulation's 4 ms floor (GitHub #123).
+pub const FAST_FOREGROUND_CAP_PATCH: &str = "Max Foreground FPS - 250";
+pub const CLOTH_STEP_PATCH: &str = "Cloth Time Step - 4 ms";
 
 /// One entry of a choice list: the stored value and its labels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,6 +110,9 @@ pub static FRAME_RATES: &[Choice] = &[
     c("90", "90 FPS"),
     c("120", "120 FPS"),
     c("0", "200 FPS (the game's maximum)"),
+    // GitHub #123: 240 Hz screens. Past the game's own maximum: run.py adds the faster second
+    // limiter and the cloth time step (FAST_FOREGROUND_CAP_PATCH, CLOTH_STEP_PATCH).
+    c("240", "240 FPS"),
 ];
 
 /// GUI Scale: Auto by default (the desktop's scale, fitted to the screen), or the absolute zooms

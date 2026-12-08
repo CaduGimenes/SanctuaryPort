@@ -28,9 +28,13 @@ Pegue a versão mais nova em [Releases](https://github.com/CaduGimenes/Sanctuary
 - **Linux:** `SanctuaryPort-linux-x86_64.AppImage`. Dê permissão de execução e abra. Precisa de uma
   distribuição com glibc 2.39 ou mais nova (SteamOS, Ubuntu 24.04+, Debian 13, Fedora 40+...),
   do `python3` e de uma placa de vídeo com Vulkan 1.3. Saves e configurações ficam em
-  `~/.local/share/sanctuaryport`.
+  `~/.local/share/sanctuaryport`, ou, se você criar uma pasta `SanctuaryPort-data` ao lado do
+  AppImage, nessa pasta (modo portátil).
 - **Windows:** `SanctuaryPort-windows.zip`. Extraia e abra o `SanctuaryPort.exe` (instruções
-  no `README-Windows.txt`). O Python já vem dentro da pasta.
+  no `README-Windows.txt`). O Python já vem dentro da pasta. É portátil: saves, configurações e
+  logs ficam na pasta extraída. Para guardá-los separados do programa (mais fácil de copiar ou
+  levar junto), crie uma pasta `SanctuaryPort-data` ao lado do `SanctuaryPort.exe`: tudo passa a
+  ir para lá, e a primeira vez copia os saves e as configurações que você já tinha.
 
 Depois siga **Instalar o jogo** abaixo com a sua cópia.
 
@@ -133,8 +137,8 @@ Nome do jogador (o que o jogo mostra para você, como o nome de usuário do PS4)
 - Idiomas: os que o seu jogo traz. A versão brasileira tem português e espanhol; a americana tem
   inglês, francês e espanhol. Se o idioma escolhido não existir no jogo, o port usa o português
   (ou o primeiro disponível).
-- Taxa de quadros: 30, 60 (padrão do jogo), 120 ou 200 (o máximo do próprio jogo) em
-  **Gráficos › Taxa de quadros**. A velocidade do jogo não muda; acima de 60 depende de o seu PC
+- Taxa de quadros: 30, 60 (padrão do jogo), 90, 120, 200 (o máximo do próprio jogo) ou 240
+  (telas de 240 Hz) em **Gráficos › Taxa de quadros**. A velocidade do jogo não muda; acima de 60 depende de o seu PC
   aguentar. De 60 para cima, cada quadro vai para a tela assim que fica pronto, o que combina com
   telas VRR e com o gamescope. Acima de 60 os personagens podem tremer; a opção
   *Movimento suave acima de 60 FPS*, logo abaixo da taxa de quadros (ligada por padrão), corrige isso.

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cfloat>
 #include <chrono>
 #include <cmath>
@@ -11,6 +12,7 @@
 #include <cstring>
 #include <deque>
 #include <mutex>
+#include <string>
 #include <vector>
 
 #include <SDL3/SDL.h>
@@ -532,6 +534,103 @@ void OverlayTab() {
 }
 
 // Startup options changed since this launch (applied by "Apply and restart").
+// GitHub #129: the menu's "Quit game" and "Close" in the launcher's language (SANCTUARY_UI_LANGUAGE,
+// the 15 of launcher-rust/assets/i18n.json). The overlay font (DejaVu Sans) has the Latin and
+// Cyrillic ones; Chinese, Japanese and Korean use a system font merged in (CjkFontFile), else
+// English, and so does Arabic, which Dear ImGui cannot join or set right to left.
+struct QuitLabels {
+    const char* lang;
+    const char* quit;
+    const char* close;
+};
+constexpr QuitLabels quit_labels[] = {
+    {"en", "Quit game", "Close"},
+    {"pt", "Sair do jogo", "Fechar"},
+    {"es", "Salir del juego", "Cerrar"},
+    {"fr", "Quitter le jeu", "Fermer"},
+    {"de", "Spiel beenden", "Schlie\u00dfen"},
+    {"it", "Esci dal gioco", "Chiudi"},
+    {"pl", "Wyjd\u017a z gry", "Zamknij"},
+    {"cs", "Ukon\u010dit hru", "Zav\u0159\u00edt"},
+    {"tr", "Oyundan \u00e7\u0131k", "Kapat"},
+    {"ru", "\u0412\u044b\u0439\u0442\u0438 \u0438\u0437 \u0438\u0433\u0440\u044b", "\u0417\u0430\u043a\u0440\u044b\u0442\u044c"},
+    {"id", "Keluar dari game", "Tutup"},
+    {"zh", "\u9000\u51fa\u6e38\u620f", "\u5173\u95ed"},
+    {"ja", "\u30b2\u30fc\u30e0\u3092\u7d42\u4e86", "\u9589\u3058\u308b"},
+    {"ko", "\uac8c\uc784 \uc885\ub8cc", "\ub2eb\uae30"},
+};
+
+/// The launcher's language: SANCTUARY_UI_LANGUAGE's first two letters ("pt", "zh"...), "en" without it.
+std::string UiLanguage() {
+    const char* env = std::getenv("SANCTUARY_UI_LANGUAGE");
+    std::string lang = env && env[0] ? std::string(env).substr(0, 2) : "en";
+    for (char& c : lang) {
+        c = char(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return lang;
+}
+
+bool IsCjk(const std::string& lang) {
+    return lang == "zh" || lang == "ja" || lang == "ko";
+}
+
+/// A system font with the Chinese, Japanese or Korean glyphs, or "" (then the labels stay English).
+std::string CjkFontFile(const std::string& lang) {
+    if (!IsCjk(lang)) {
+        return {};
+    }
+#ifdef _WIN32
+    const char* windir = std::getenv("WINDIR");
+    const std::string fonts = std::string(windir && windir[0] ? windir : "C:\\Windows") + "\\Fonts\\";
+    const char* const names[] = {lang == "ja" ? "YuGothM.ttc" : lang == "ko" ? "malgun.ttf" : "msyh.ttc",
+                                 "msyh.ttc", "YuGothM.ttc", "meiryo.ttc", "malgun.ttf", "simsun.ttc"};
+    for (const char* name : names) {
+        const std::string path = fonts + name;
+        if (FILE* f = std::fopen(path.c_str(), "rb")) {
+            std::fclose(f);
+            return path;
+        }
+    }
+#else
+    const char* const paths[] = {
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk-fonts/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/OTF/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    };
+    for (const char* path : paths) {
+        if (FILE* f = std::fopen(path, "rb")) {
+            std::fclose(f);
+            return path;
+        }
+    }
+#endif
+    return {};
+}
+
+bool cjk_font_merged = false;
+
+/// The labels for the launcher's language (English when the glyphs are missing).
+const QuitLabels& Labels() {
+    static const QuitLabels& labels = [] () -> const QuitLabels& {
+        const std::string lang = UiLanguage();
+        if (IsCjk(lang) && !cjk_font_merged) {
+            return quit_labels[0];
+        }
+        for (const QuitLabels& l : quit_labels) {
+            if (lang == l.lang) {
+                return l;
+            }
+        }
+        return quit_labels[0];
+    }();
+    return labels;
+}
+
 int RestartChanges() {
     const auto& s = SanctuarySettings::Get();
     return (s.render_resolution != s.startup_render_resolution) + (s.engine_fps != s.startup_engine_fps) +
@@ -621,20 +720,21 @@ void Menu() {
     } else {
         ImGui::NewLine();
     }
-    const float close_width = ImGui::CalcTextSize("Close").x + ImGui::GetStyle().FramePadding.x * 2;
+    const QuitLabels& labels = Labels();
+    const float close_width = ImGui::CalcTextSize(labels.close).x + ImGui::GetStyle().FramePadding.x * 2;
     // A "Quit game" button, the same as closing the window (no need to go back to the
-    // game's main menu first).
-    const float quit_width = ImGui::CalcTextSize("Quit game").x + ImGui::GetStyle().FramePadding.x * 2;
+    // game's main menu first). The window thread lets a save in progress finish first (#129).
+    const float quit_width = ImGui::CalcTextSize(labels.quit).x + ImGui::GetStyle().FramePadding.x * 2;
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - close_width -
                          quit_width - ImGui::GetStyle().ItemSpacing.x);
-    if (ImGui::Button("Quit game")) {
+    if (ImGui::Button(labels.quit)) {
         SDL_Event quit{};
         quit.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&quit);
         keep_open = false;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Close")) {
+    if (ImGui::Button(labels.close)) {
         keep_open = false;
     }
     ImGui::End();
@@ -863,6 +963,14 @@ void Init(const Vulkan::Instance& instance, vk::Format format, u32 image_count) 
     font_config.FontDataOwnedByAtlas = false;
     io.Fonts->AddFontFromMemoryTTF(const_cast<unsigned char*>(sanctuary_font_ttf),
                                    int(sanctuary_font_ttf_end - sanctuary_font_ttf), 18.0f, &font_config);
+    // The menu's Quit game / Close in Chinese, Japanese or Korean: a system font's glyphs merged
+    // in (the atlas loads the ones drawn); without one the labels stay English (#129).
+    if (const std::string cjk = CjkFontFile(UiLanguage()); !cjk.empty()) {
+        ImFontConfig merge;
+        merge.MergeMode = true;
+        cjk_font_merged = io.Fonts->AddFontFromFileTTF(cjk.c_str(), 18.0f, &merge) != nullptr;
+        std::printf("Overlay: %s for the menu's labels: %s\n", cjk_font_merged ? "font" : "no font", cjk.c_str());
+    }
 
     const vk::Instance vk_instance = instance.GetInstance();
     ImGui_ImplVulkan_LoadFunctions(

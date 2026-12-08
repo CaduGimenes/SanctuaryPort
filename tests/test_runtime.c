@@ -365,6 +365,38 @@ static void rw_timeouts(void) {
     assert(rw_unlock(&f.lock)==0);
     fixture_destroy(&f);
 }
+/* GitHub #129: a quit waits while the game is saving, i.e. while save data is mounted for
+   writing; a read-only mount (the game reading its saves) is not saving. */
+typedef struct { char data[32]; } SaveDirName;
+typedef struct { char data[16]; } SaveMountPoint;
+typedef struct { int32_t user; int32_t pad; const SaveDirName *dir; uint64_t blocks; uint32_t mode;
+                 uint8_t reserved[32]; int32_t pad2; } SaveMount2;
+typedef struct { SaveMountPoint point; uint64_t required_blocks; uint32_t unused, status; uint8_t reserved[28]; int32_t pad; } SaveMountResult;
+typedef int32_t (ABI *SaveInit)(const void *);
+typedef int32_t (ABI *SaveMountFn)(const SaveMount2 *, SaveMountResult *);
+typedef int32_t (ABI *SaveUmountFn)(const SaveMountPoint *);
+static void save_busy_while_mounted_for_writing(void) {
+    char root[]="/tmp/sanctuary-savedata-XXXXXX";
+    assert(mkdtemp(root));
+    runtime_file_configure(root,root);
+    SaveInit init=(SaveInit)runtime_savedata_resolve("TywrFKCoLGY#libSceSaveData");
+    SaveMountFn mount=(SaveMountFn)runtime_savedata_resolve("0z45PIH+SNI#libSceSaveData");
+    SaveUmountFn umount=(SaveUmountFn)runtime_savedata_resolve("BMR4F-Uek3E#libSceSaveData");
+    assert(init && mount && umount && init(NULL)==0);
+    const SaveDirName dir={"autosave"};
+    SaveMountResult result;
+    assert(!runtime_savedata_busy());
+    const SaveMount2 create={.user=1,.dir=&dir,.mode=32|2}; /* CREATE2 | read-write */
+    assert(mount(&create,&result)==0 && runtime_savedata_busy());
+    assert(umount(&result.point)==0 && !runtime_savedata_busy());
+    const SaveMount2 read_only={.user=1,.dir=&dir,.mode=1};
+    assert(mount(&read_only,&result)==0 && !runtime_savedata_busy());
+    assert(umount(&result.point)==0 && !runtime_savedata_busy());
+    char command[64];
+    snprintf(command,sizeof(command),"rm -rf %s",root);
+    assert(system(command)==0);
+}
+
 int main(int argc,char **argv) {
     runtime_start(0); assert(runtime_resolve("bzQExy189ZI#libc",0)==0);
     runtime_start(1);
@@ -398,6 +430,7 @@ int main(int argc,char **argv) {
     libc_support(); posix_mutexes(); wall_time(); exit_handlers(); guards(); mutexes(); direct_memory(); memory_primitives();
     rw_lifecycle(); rw_concurrency(); rw_timeouts();
     many_regions_unmapped_at_once();
+    save_busy_while_mounted_for_writing();
     puts("PASS: callback lifecycle, guard ABI, mutex errors, shared direct memory, memory primitives, resolver scope");
     return 0;
 }

@@ -32,10 +32,12 @@ FPS_PREFIX = 'Frame Rate Patch'
 TEXTURE_FIX = 'Bug Fix - Texture Corruption Fix'
 # Diablo III: sanctuary.ini frame_rate picks the game's own frame limiter (patches/Diablo_III.xml).
 LIMITER_PREFIX = 'Frame Limiter'
-FRAME_RATES = ('30', '60', '90', '120', '0')  # 0 = 200 FPS
-# Any whole frame rate from 30 to 200 can be given in sanctuary.ini (frame_rate=144, or the launcher's
+FRAME_RATES = ('30', '60', '90', '120', '0', '240')  # 0 = 200 FPS
+# Any whole frame rate from 30 to 240 can be given in sanctuary.ini (frame_rate=144, or the launcher's
 # --set frame_rate=144): the Frame Limiter waits frame_wait(rate); the choices above are the presets.
-MIN_FRAME_RATE, MAX_FRAME_RATE = 30, 200
+MIN_FRAME_RATE, MAX_FRAME_RATE = 30, 240
+# The rate stored as 0 (the former Unlimited): the Frame Limiter does not wait.
+TOP_FRAME_RATE = 200
 # Any render size "<width>x<height>" within these limits (even numbers) can be given the same way
 # (render_resolution=1700x956): the Resolution Patch takes its values from resolution_values.
 MIN_RENDER_SIZE, MAX_RENDER_SIZE = (640, 360), (7680, 4320)
@@ -45,6 +47,10 @@ MIN_ASPECT, MAX_ASPECT = 1.0, 4.0
 # game's own second limiter (the PC game's Max Foreground FPS, 150 by default: about 143 FPS) asked
 # for its maximum.
 FOREGROUND_CAP_PATCH = 'Max Foreground FPS - 200'
+# Above 200 FPS (GitHub #123): the second limiter asked for 250 (4 ms, the Frame Limiter's own wait then
+# sets the rate) and the cloth simulation's 5 ms floor lowered to 4 ms, so cloth keeps real time.
+FAST_FOREGROUND_CAP_PATCH = 'Max Foreground FPS - 250'
+CLOTH_STEP_PATCH = 'Cloth Time Step - 4 ms'
 # Diablo III: sanctuary.ini dynamic_resolution=0 picks the game's own fixed 100% scene scale.
 FIXED_SCALE_PATCH = 'Dynamic Resolution - Off'
 # Diablo III: the font sizes for render resolutions the game has no font set of their own for
@@ -247,8 +253,9 @@ def patch_names(names, options, texture_fix_available=True):
 
 
 def frame_rate(ini):
-    """Diablo III's frame rate choice (sanctuary.ini frame_rate): a whole number from 30 to 199 (the
-    launcher offers 30, 60, 90 and 120) or 0 (200 FPS); anything else is the game's own 60."""
+    """Diablo III's frame rate choice (sanctuary.ini frame_rate): a whole number from 30 to 240 other
+    than 200 (the launcher offers 30, 60, 90, 120 and 240) or 0 (200 FPS); anything else is the game's
+    own 60."""
     value = ini.get('frame_rate')
     if value is None and ini.get('fps_limit') == '30':
         return '30'  # the old Frame rate limit row's 30
@@ -257,9 +264,9 @@ def frame_rate(ini):
     if value is None or not value.strip().isdigit():
         return '60'
     rate = int(value)
-    if rate == MAX_FRAME_RATE:
+    if rate == TOP_FRAME_RATE:
         return '0'  # the name the launcher shows (--set frame_rate=200)
-    return str(rate) if MIN_FRAME_RATE <= rate < MAX_FRAME_RATE else '60'
+    return str(rate) if MIN_FRAME_RATE <= rate <= MAX_FRAME_RATE else '60'
 
 
 def limiter_patch(rate):
@@ -365,14 +372,15 @@ def with_values(names, presets):
 
 def free_value_patch(name, presets):
     """The parameterised patch a name no Preset has stands for, when its values can be worked out: a
-    "Frame Limiter - <n> FPS" with n from 30 to 199, a "Resolution Patch - <w>x<h>" custom_resolution
+    "Frame Limiter - <n> FPS" with n from 30 to 240 (not 200), a "Resolution Patch - <w>x<h>" custom_resolution
     accepts or the "PC Render Targets - Reflection <w>x<h>" of such a size, and only when the file has
     that patch (one of its Presets names it). None otherwise."""
     if name in presets:
         return None
     patches = {patch for patch, _values in presets.values()}
     rate = limiter_rate(name)
-    if rate is not None and MIN_FRAME_RATE <= rate < MAX_FRAME_RATE and LIMITER_PATCH in patches:
+    if rate is not None and MIN_FRAME_RATE <= rate <= MAX_FRAME_RATE and rate != TOP_FRAME_RATE \
+            and LIMITER_PATCH in patches:
         return LIMITER_PATCH
     prefix = f'{RESOLUTION_PREFIX} - '
     if name.startswith(prefix) and custom_resolution(name[len(prefix):]) and RESOLUTION_PATCH in patches:
@@ -418,10 +426,14 @@ def text_size_names(names, resolution):
 def foreground_cap_names(names):
     """The patch list with the Max Foreground FPS patch when it holds the Frame Limiter patch that does
     not wait (the 200 FPS choice), and without it otherwise, whatever the list named: at 30, 60 and
-    120 FPS the first limiter waits longer than the second one, so the patch would change nothing."""
-    names = [n for n in names if n != FOREGROUND_CAP_PATCH]
+    120 FPS the first limiter waits longer than the second one, so the patch would change nothing. Above
+    200 FPS (240) the faster cap and the cloth time step instead (GitHub #123)."""
+    names = [n for n in names if n not in (FOREGROUND_CAP_PATCH, FAST_FOREGROUND_CAP_PATCH, CLOTH_STEP_PATCH)]
+    rates = [limiter_rate(n) or 0 for n in names]
+    if any(rate > TOP_FRAME_RATE for rate in rates):
+        names += [FAST_FOREGROUND_CAP_PATCH, CLOTH_STEP_PATCH]
     # A free rate above 120 also passes the second limiter's 150 (about 143 FPS) only with it.
-    if f'{LIMITER_PREFIX} - Unlimited' in names or any((limiter_rate(n) or 0) > 120 for n in names):
+    elif f'{LIMITER_PREFIX} - Unlimited' in names or any(rate > 120 for rate in rates):
         names.append(FOREGROUND_CAP_PATCH)
     return names
 
@@ -437,6 +449,8 @@ def frame_rate_label(applied):
         if FOREGROUND_CAP_PATCH in applied:
             return '200 FPS'
         return f'about 143 FPS ({FOREGROUND_CAP_PATCH} not found in this eboot.bin)'
+    if (limiter_rate(limiter) or 0) > TOP_FRAME_RATE and FAST_FOREGROUND_CAP_PATCH not in applied:
+        return f'about 143 FPS ({FAST_FOREGROUND_CAP_PATCH} not found in this eboot.bin)'
     return limiter.split(' - ')[1]
 
 
