@@ -607,6 +607,16 @@ fn an_update_folder_that_is_not_there_is_left_out() {
 }
 
 #[test]
+fn language_is_set_for_this_start_and_an_unknown_code_is_left_out() {
+    let mut settings = settings_with_saved_folders();
+    apply_game_options(&mut settings, &["--play", "--language", "17"]);
+    assert_eq!(settings.get_str("language"), "17");
+    assert_eq!(settings.get_str("game_dir"), "/saved/game");
+    apply_game_options(&mut settings, &["--play", "--language", "99"]);
+    assert_eq!(settings.get_str("language"), "17");
+}
+
+#[test]
 fn recomplauncher_data_starts_as_a_copy_of_the_old_folder() {
     let dir = tempfile::tempdir().unwrap();
     let (old, new) = (dir.path().join("port"), dir.path().join("recompdata"));

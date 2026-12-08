@@ -75,8 +75,16 @@ pub fn option_value<S: AsRef<OsStr>>(args: &[S], flag: &str) -> Option<String> {
 /// `--game <folder>` (and `--update <folder>`) name the dump for this start only, so another
 /// launcher can pass the player's copy. Nothing is saved. Without `--game` the saved folders stay
 /// as they are. An update folder that is not there is left out: it is optional (the US release
-/// has none).
+/// has none). `--language N` picks the game's language (text and voices) for this start, one of
+/// the Game page's codes (#119); an unknown code is left out.
 pub fn apply_game_options<S: AsRef<OsStr>>(settings: &mut Settings, args: &[S]) {
+    if let Some(code) = option_value(args, "--language") {
+        if crate::core::options::LANGUAGES.iter().any(|choice| choice.value == code) {
+            settings.set("language", Value::String(code));
+        } else {
+            eprintln!("--language {code}: not a game language code, ignored");
+        }
+    }
     let Some(game) = option_value(args, "--game") else {
         return;
     };
@@ -343,6 +351,9 @@ Usage: SanctuaryPort [options]
   --play                 start the game with the saved settings, without the launcher window
   --game DIR             the game folder (with eboot.bin), for this start
   --update DIR           the update folder, for this start
+  --language N           the game's language (text and voices), for this start: 1 English,
+                         2 French, 3 Spanish (Spain), 4 German, 5 Italian, 8 Russian, 16 Polish,
+                         17 Portuguese (Brazil), 18 English (UK), 20 Spanish (Latin America)
   --data-dir DIR         keep settings, saves and generated files in DIR
   --fullscreen | --borderless | --windowed
                          the display mode (saved, as the Graphics page does)

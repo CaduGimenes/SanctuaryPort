@@ -23,6 +23,11 @@
       "id": "main",
       "format": "ini",
       "file": [{ "path": "{data}/sanctuary.ini" }]
+    },
+    {
+      "id": "app",
+      "format": "json",
+      "file": [{ "path": "{data}/settings.json" }]
     }
   ],
   "saves": ["{data}/user/savedata"],
@@ -65,14 +70,33 @@
       "defaults": { "upscaler": "off", "temporal_aa": "off" }
     },
     {
-      "id": "anti_aliasing",
-      "label": "Anti-aliasing",
+      "id": "fxaa",
+      "label": "FXAA",
+      "help": "Smooths edges after the frame is drawn. Not used with an upscaler.",
       "choices": [
-        { "label": "Off", "set": { "anti_aliasing": "off" } },
-        { "label": "FXAA", "set": { "anti_aliasing": "fxaa" } },
-        { "label": "SMAA", "set": { "anti_aliasing": "smaa" } }
+        { "label": "Off", "set": { "fxaa": "0" } },
+        { "label": "On", "set": { "fxaa": "1" } }
       ],
-      "defaults": { "anti_aliasing": "off" }
+      "defaults": { "fxaa": "0" }
+    },
+    {
+      "id": "language",
+      "label": "Game language (text and voices)",
+      "help": "A language your dump doesn't have falls back to one it has.",
+      "in": "app",
+      "choices": [
+        { "label": "English", "set": { "language": "1" } },
+        { "label": "English (UK)", "set": { "language": "18" } },
+        { "label": "French", "set": { "language": "2" } },
+        { "label": "German", "set": { "language": "4" } },
+        { "label": "Italian", "set": { "language": "5" } },
+        { "label": "Polish", "set": { "language": "16" } },
+        { "label": "Portuguese (Brazil)", "set": { "language": "17" } },
+        { "label": "Russian", "set": { "language": "8" } },
+        { "label": "Spanish (Spain)", "set": { "language": "3" } },
+        { "label": "Spanish (Latin America)", "set": { "language": "20" } }
+      ],
+      "defaults": { "language": "1" }
     },
     {
       "id": "vsync",
