@@ -5,9 +5,9 @@
 [![Me pague um café](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/cadugimenek)
 
 Port nativo da versão de PS4 de **Diablo III**: as versões brasileira (CUSA00243), americana
-(CUSA00242) e europeia (CUSA00433/CUSA00434) de *Reaper of Souls – Ultimate Evil Edition*, com a
-atualização 1.46 ou 1.47 (a que a sua versão tiver), que é a
-**Eternal Collection** (com o Necromante). O código original do jogo roda direto no seu processador, um runtime substitui as
+(CUSA00242) e europeia (CUSA00433/CUSA00434) de *Reaper of Souls – Ultimate Evil Edition*. O jogo
+base (1.00) roda sozinho; com a atualização 1.46 ou 1.47 (a que a sua versão tiver), que é a
+**Eternal Collection**, vêm também o Necromante e os complementos. O código original do jogo roda direto no seu processador, um runtime substitui as
 bibliotecas do sistema do PS4, e os gráficos do PS4 são traduzidos para Vulkan. Não há emulação
 de CPU.
 
@@ -19,7 +19,17 @@ de CPU.
 > Para jogar, você precisa da sua própria cópia, tirada de um PS4 seu.
 >
 > Este projeto não tem ligação com a Blizzard nem com a Sony. Diablo é marca registrada da
-> Blizzard Entertainment, Inc.
+> Blizzard Entertainment, Inc. PlayStation e PS4 são marcas da Sony Interactive Entertainment
+> Inc. As trapaças e as temporadas offline só mudam o seu jogo local: nada se conecta aos servidores
+> da Blizzard ou da Sony.
+
+## Requisitos
+
+- **Processador:** x86 de 64 bits (Intel ou AMD) com AVX, SSE4.2 e POPCNT, ou seja, Intel Core de 2ª
+  geração (Sandy Bridge) / AMD FX ou mais novo. Processadores ARM e o macOS não rodam o jogo.
+- **Placa de vídeo:** Vulkan 1.3, com drivers atualizados (NVIDIA, AMD ou Intel).
+- **Sistema:** Windows 10 ou 11, ou Linux com glibc 2.39 ou mais nova e `python3`.
+- **Jogo:** a sua própria cópia, tirada do seu PS4 (veja *Instalar o jogo*).
 
 ## Baixar
 

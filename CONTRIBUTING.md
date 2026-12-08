@@ -34,7 +34,10 @@ launcher's title bar), your system and GPU, the game release (CUSA00243 + 01.47 
    workflows of first-time contributors also wait for approval.
 
 By contributing you agree that your contribution is licensed under the project's
-[GPL-2.0](LICENSE).
+[GPL-2.0-or-later](LICENSE) (the SPDX header of the source files).
+
+Player-facing text lives in two places: README.md (English) and COMO_JOGAR.md (Portuguese player
+guide). A change to what players see or do goes into both.
 
 ## Building and testing
 

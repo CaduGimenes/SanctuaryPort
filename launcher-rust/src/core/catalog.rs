@@ -458,7 +458,7 @@ pub static SETTINGS: &[Setting] = &[
     ini("fsr1", Flag, Bool(false), true, 48),
     ini("rcas", Flag, Bool(true), true, 49),
     ini("rcas_strength", Kind::Int, Int(75), true, 50),
-    // SanctuaryPort: FSR 3 temporal anti-aliasing at the render size (experimental).
+    // SanctuaryPort: FSR 3 temporal anti-aliasing at the render size.
     ini("temporal_aa", Pick(TEMPORAL_AA), Text("off"), true, 51),
     ini("object_motion", Flag, Bool(true), false, 2),
     ini("output_res", Pick(OUTPUTS), Text("1920x1080"), false, 4),

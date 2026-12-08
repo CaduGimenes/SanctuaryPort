@@ -276,7 +276,7 @@ pub fn view(state: &State) -> Element<'_, Message> {
     }
     page = page.push(row(
         state.rtl,
-        &tr(lang, "GTAO (experimental)"),
+        &tr(lang, "GTAO"),
         select("gtao", GTAO_MODES, &ini("gtao"), lang),
         Some(&hint(GTAO_HINT)),
     ));

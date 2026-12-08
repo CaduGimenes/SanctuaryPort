@@ -25,6 +25,20 @@ Both share their saves (the game keeps them under `CUSA00242`); 1.47 upgrades a 
 asking. Update PKGs keep the game's content type (0x1A): the installer tells them apart by
 param.sfo's CATEGORY `gp` and installs them into `<TITLE_ID>-UPDATE`.
 
+## Data folders
+
+Settings, saves (`user/savedata/`, with `user/savedata_backups/`), logs and generated files live in
+one data folder, which the launcher opens with **Advanced → Files → Port folder**:
+
+- **Linux AppImage:** `~/.local/share/sanctuaryport`, or a `SanctuaryPort-data` folder next to the
+  AppImage (portable mode). The tarball keeps everything in its own `SanctuaryPort-data`.
+- **Windows:** the extracted folder, or a `SanctuaryPort-data` folder next to `SanctuaryPort.exe`
+  (its first start copies the saves and settings you had).
+- **RecompLauncher:** the game's `recompdata` folder, on Linux and Windows. Its first start copies the
+  saves and settings of an earlier RecompLauncher install there (the old folder stays). On Linux, to
+  restore an older RecompLauncher backup, copy its `savedata` folder into `recompdata/user/` by hand.
+- `--data-dir DIR` wins over all of these.
+
 ## Game profile
 
 `scripts/game_profiles.py` gives CUSA00242 its own modules (`libc.prx`, `libSceFios2.prx`) and
@@ -156,7 +170,7 @@ measured.
 Below the window, FSR 1 (`fsr1=1`, launcher Graphics > Upscaling, in-game Image) upscales the
 picture and RCAS sharpens it; a render resolution under 1080p then opens a 1080p window.
 
-FSR 3 (experimental, `temporal_aa=fsr3` in sanctuary.ini; launcher Graphics > Temporal
+FSR 3 (`temporal_aa=fsr3` in sanctuary.ini; launcher Graphics > Temporal
 anti-aliasing, in-game Image) runs on the finished frame at its copy to the display buffer:
 
 - Camera: each scene draw's vertex constant block (2384 bytes) holds its object-to-clip matrix at

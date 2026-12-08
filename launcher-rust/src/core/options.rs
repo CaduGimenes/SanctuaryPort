@@ -168,7 +168,7 @@ pub static D3_GLYPH_STYLES: &[Choice] = &[
 /// SanctuaryPort: Diablo III's temporal anti-aliasing (sanctuary.ini `temporal_aa`).
 pub static TEMPORAL_AA: &[Choice] = &[
     c("off", "Off"),
-    c("fsr3", "FSR 3 (experimental)"),
+    c("fsr3", "FSR 3"),
     // PR #144: FSR 4 through AMD's FidelityFX SDK (its loader is Windows only).
     #[cfg(windows)]
     c("fsr412", "FSR 4 (AMD FidelityFX SDK)"),
