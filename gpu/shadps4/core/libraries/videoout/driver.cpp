@@ -518,11 +518,23 @@ void VideoOutDriver::Flip(const Request& req) {
             const double draws_per_frame = frames ? double(all_draws - window_draws) / frames : 0.0;
             window_draws = all_draws;
             window_gpu_us = gpu_us;
+            // Protection changes (all threads: guest write faults and the GPU thread's uploads).
+            static u64 window_pc = 0, window_rc = 0, window_pt = 0;
+            const u64 all_pc = SanctuaryStats::protect_calls.load(),
+                      all_rc = SanctuaryStats::protect_revoke_calls.load(),
+                      all_pt = SanctuaryStats::t_protect.load();
+            const double pc_per_frame = frames ? double(all_pc - window_pc) / frames : 0.0;
+            const double rc_per_frame = frames ? double(all_rc - window_rc) / frames : 0.0;
+            const double pt_per_frame = frames ? double(all_pt - window_pt) / 1e6 / frames : 0.0;
+            window_pc = all_pc;
+            window_rc = all_rc;
+            window_pt = all_pt;
             std::printf("Frame stats: %.1f FPS, worst frame %.1f ms (vblank %u Hz); "
                         "%u shader/pipeline compiles, %.1f ms; async: capture %.1f ms, workers "
                         "%.1f ms, sync wait %.1f ms, snapshots %.1f ms, GPU capture wait %.1f ms, "
                         "%u pending draws; %llu recorder syncs; "
-                        "%.0f write faults/s, %lld hot pages; GPU thread %.2f us/draw, "
+                        "%.0f write faults/s, %lld hot pages; protect %.0f calls/frame (%.0f "
+                        "write-revoking), %.2f ms/frame; GPU thread %.2f us/draw, "
                         "%.0f draws/frame, idle %.1f%%; blocked: recorder %.1f%%, host copies "
                         "%.1f%% (%.0f/frame), copy threads %.1f%%, GPU ticks %.1f%%; "
                         "reduced-size draws %.0f/frame of %.0f in the scene\n",
@@ -531,7 +543,7 @@ void VideoOutDriver::Flip(const Request& req) {
                         pending_draws,
                         static_cast<unsigned long long>(direct),
                         faults / window, static_cast<long long>(SanctuaryStats::hot_pages.load()),
-                        us_per_draw, draws_per_frame,
+                        pc_per_frame, rc_per_frame, pt_per_frame, us_per_draw, draws_per_frame,
                         SanctuaryStats::gpu_idle_ns.exchange(0) / (window * 1e7),
                         SanctuaryStats::sync_recording_ns.exchange(0) / (window * 1e7),
                         SanctuaryStats::host_copies_wait_ns.exchange(0) / (window * 1e7),
