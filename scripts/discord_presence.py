@@ -49,6 +49,76 @@ ROMAN = {0: 'I', 100: 'II', 200: 'III', 300: 'IV', 400: 'V'}
 _CPK_CACHE = {}
 
 
+# What the runtime reads the hero with (runtime_discord_tick in src/probe.c): functions and globals
+# of the game, found by signature (scripts/patches.py) so every build with the same code works,
+# whatever the release or update. Each: name, pattern, offset of the site in it, and for a global or
+# a call target the offset of its rip-relative / rel32 operand (None: the site itself).
+_DIFFICULTY = '55 48 89 e5 48 8d 05 ?? ?? ?? ?? 48 8b 38 e8 ?? ?? ?? ?? 48 8b 00 48 8b 00 8b 40 04'
+SITES = (
+    ('difficulty', _DIFFICULTY, 0, None),
+    ('tls_key', _DIFFICULTY, 4, 3),
+    ('tls_get', _DIFFICULTY, 14, 1),
+    ('actor_id', '55 48 89 e5 e8 ?? ?? ?? ?? 48 89 c1 b8 ff ff ff ff 48 85 c9 74 03 8b 41 04', 0, None),
+    ('area', '55 48 89 e5 53 48 83 ec 28 48 8b 1d ?? ?? ?? ?? 48 8b 03 48 89 45 f0 83 7f 48 00 74 0a '
+             '48 c7 45 d8 ff ff ff ff eb 2c 8b 87 a0 00 00 00 48 8d 75 d8 31 d2 31 c9 89 45 ec 8b 47 60 '
+             '89 45 e0 8b 47 64 89 45 e4 8b 47 68 48 8d 7d e0 89 45 e8 e8 ?? ?? ?? ?? 48 8d 7d d8 '
+             'e8 ?? ?? ?? ?? 48 8b 0b 48 3b 4d f0', 0, None),
+    ('greater_rift', '8b bf b8 00 00 00 be 77 f5 ff ff e9 ?? ?? ?? ?? 55 48 89 e5', 0, None),
+    ('attribute', '48 8b bf 68 01 00 00 e9 ?? ?? ?? ?? 90 90 90 90 48 8b bf 68 01 00 00', 0, None),
+    ('class_index', '55 48 89 e5 53 50 89 fb 83 fb ff 0f 84 ?? ?? ?? ?? 48 8d 05 ?? ?? ?? ?? 48 8b 38 '
+                    'e8 ?? ?? ?? ?? 48 8b 00 48 8b 00 48 8b 80 98 01 00 00 48 85 c0 74 62', 0, None),
+    ('class_gbid', '83 ff 7b 73 0e 48 63 c7 48 8d 0d ?? ?? ?? ?? 8b 04 81 c3', 0, None),
+    ('game', '48 8d 05 ?? ?? ?? ?? 48 8b 40 10 8b 40 54 89 85 10 ff ff ff', 0, 3),
+)
+
+
+def game_sites(image):
+    """SANCTUARY_DISCORD_SITES for this eboot image ("name=0x...,"), or '' when any signature is
+    missing or ambiguous (the presence then shows the game without the hero)."""
+    import patches
+    found = []
+    for name, pattern, at, ref in SITES:
+        hits = patches.find_pattern(image, patches.parse_pattern(pattern))
+        if len(hits) != 1:
+            return ''
+        site = hits[0] + at
+        if ref is not None:
+            operand = site + ref
+            site = operand + 4 + int.from_bytes(image[operand:operand + 4], 'little', signed=True)
+        found.append(f'{name}={site:#x}')
+    return ','.join(found)
+
+
+def _area_names(settings):
+    """LevelArea SNO ids to their names, from the game's CoreTOC.dat (the base game's Common.cpk:
+    the update's copy is encrypted, so areas added by updates fall back to the act)."""
+    if 'areas' in _CPK_CACHE:
+        return _CPK_CACHE['areas']
+    names = {}
+    try:
+        import d3_cpk
+        for folder in (os.environ.get('SANCTUARY_GAME_DIR') or settings.get('game_dir'),
+                       os.environ.get('SANCTUARY_PATCH_DIR') or settings.get('update_dir')):
+            cpk = Path(folder) / 'CPKs' / 'Common.cpk' if folder else None
+            if not cpk or not cpk.is_file():
+                continue
+            toc = d3_cpk.Archive(cpk).read('CoreTOC.dat')
+            counts = struct.unpack_from('<70i', toc, 0)
+            offsets = struct.unpack_from('<70i', toc, 280)
+            group = 22  # LevelArea
+            base = 844 + offsets[group]
+            strings = base + 12 * counts[group]
+            for i in range(counts[group]):
+                _, sno, at = struct.unpack_from('<3i', toc, base + 12 * i)
+                end = toc.index(b'\0', strings + at)
+                names[sno] = toc[strings + at:end].decode('latin-1')
+            break
+    except Exception:
+        names = {}
+    _CPK_CACHE['areas'] = names
+    return names
+
+
 def pack(opcode, payload):
     body = json.dumps(payload, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
     return HEADER.pack(opcode, len(body)) + body
@@ -375,6 +445,8 @@ def activity(started):
             details = f"{details} 💀"
 
         area_name = (live.get('area_name') or '').strip()
+        if not area_name and isinstance(live.get('area_sno'), int):
+            area_name = _area_names(settings).get(live['area_sno'], '')
         areas = strings['areas']
         map_name = ''
         if area_name and areas:

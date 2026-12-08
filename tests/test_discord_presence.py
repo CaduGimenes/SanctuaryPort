@@ -120,7 +120,7 @@ class Activity(unittest.TestCase):
     def test_live_state_names_class_level_and_greater_rift(self):
         (self.user / 'discord_state.json').write_text(json.dumps({
             'in_game': True, 'class_gbid': 0x1D4681B1, 'level': 70, 'paragon': 812, 'difficulty': 4,
-            'gr_tier': 95, 'area_sno': 1, 'area_name': 'X1_LR_Level_01', 'lang': 'enUS'}))
+            'gr_tier': 95, 'area_sno': 1}))
         value = dp.activity(5)
         self.assertIn('Wizard', value['details'])
         self.assertIn('70', value['details'])
@@ -131,6 +131,33 @@ class Activity(unittest.TestCase):
         _, body = decode(dp.set_activity(7))
         self.assertEqual(body['args'], {'pid': 7})
         self.assertEqual(body['cmd'], 'SET_ACTIVITY')
+
+
+class GameSites(unittest.TestCase):
+    @staticmethod
+    def image(skip=None):
+        # Each signature with its wildcards zeroed, apart in a blank image; a rip-relative operand
+        # of 0x100 points 0x100 past the end of its instruction.
+        image = bytearray(0x10000)
+        at = 0x100
+        for name, pattern, _, ref in dp.SITES:
+            if name in (skip, 'tls_key', 'tls_get'):
+                continue
+            code = bytes(0 if b == '??' else int(b, 16) for b in pattern.split())
+            image[at:at + len(code)] = code
+            at += len(code) + 0x40
+        image[0x107:0x10b] = (0x100).to_bytes(4, "little")  # the lea of tls_key
+        return bytes(image)
+
+    def test_every_site_found(self):
+        sites = dict(item.split('=') for item in dp.game_sites(self.image()).split(','))
+        self.assertEqual(list(sites), [name for name, *_ in dp.SITES])
+        self.assertEqual(sites['difficulty'], '0x100')
+        self.assertEqual(sites['tls_key'], hex(0x10b + 0x100))
+        self.assertEqual(sites['tls_get'], hex(0x113))  # rel32 0: the next instruction
+
+    def test_a_missing_site_gives_nothing(self):
+        self.assertEqual(dp.game_sites(self.image(skip='class_gbid')), '')
 
 
 class PresenceLifecycle(unittest.TestCase):

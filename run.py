@@ -631,6 +631,13 @@ def main():
         after = ['--after', str(os.getpid())] if WINDOWS else []
         restart = [sys.executable, *this, *after, *args]
         env['SANCTUARY_RESTART_COMMAND'] = subprocess.list2cmdline(restart) if WINDOWS else shlex.join(restart)
+        if env.get('SANCTUARY_DISCORD') == '1' and discord_presence:
+            # Discord Rich Presence: where this build keeps the hero (discord_presence.SITES).
+            try:
+                sites = discord_presence.game_sites(patches.eboot_image((out / 'eboot.elf').read_bytes()))
+            except (OSError, ValueError):
+                sites = ''
+            env['SANCTUARY_DISCORD_SITES'] = sites
         command = [*launch_prefix(env), str(probe), str(out / 'boot-linked.bin'), '--content-profile', str(out / 'content.bin'),
                    '--patches', str(out / 'patches.bin'), '--app0', str(game),
                    '--user', str(user_dir),
