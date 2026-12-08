@@ -652,6 +652,25 @@
             <Preset Name="Cheat: Monster density x5" density="5"/>
         </Presets>
     </Metadata>
+    <!-- Legendary drop rate (GitHub #116): the loot rolls (eboot 0x9cdc7c and 0x9d5c2d; the debug text of
+         0x9ccd00 calls it "Legendary Magic Find Mult") scale the weight of the legendary and set qualities
+         by what 0x9ccf10 returns for the player: 1 + (its legendary find attributes and the difficulty's
+         bonus) * k. The patch jumps from that function's epilogue (add rsp,8; pop rbx; pop rbp; ret at
+         0x9cd009, where both of its paths end) to a cave that multiplies the result by the chosen factor
+         (vmulss with a float kept after the code) and returns the same way. Only the chance of a drop being
+         legendary changes, not what items are or how many drop; nothing new is saved. -->
+    <Metadata Title="Diablo III" Name="Cheat: Legendary drop rate" Params="factor" Note="Items that drop are legendary (or set) that many times more often." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Address="0x177bc00" Value="c5fa590508000000 4883c408 5b 5d c3 cc {param:factor:f32}" Target="legendary_cave"/>
+            <Line Type="bytes" Address="0xdcd009" Value="e9{rel:legendary_cave:0}" Pattern="c5 fa 58 44 08 08 c5 fa 59 05 ?? ?? ?? ?? c5 fa 58 05 ?? ?? ?? ?? 48 83 c4 08 5b 5d c3" At="22"/>
+        </PatchList>
+        <Cave Name="legendary_cave" Size="20"/>
+        <Presets>
+            <Preset Name="Cheat: Legendary drop rate x2" factor="2"/>
+            <Preset Name="Cheat: Legendary drop rate x5" factor="5"/>
+            <Preset Name="Cheat: Legendary drop rate x10" factor="10"/>
+        </Presets>
+    </Metadata>
     <!-- Mystic only from Act V (GitHub #79). The Mystic is an artisan the account unlocks (crafter
          type 2; its level in the account's crafter data, 0 = locked, is what IsCrafterUnlocked reads:
          eboot 0x773100, [player + type * 0xa08 + 0x52f4]). In the base game only Act V unlocks her: the

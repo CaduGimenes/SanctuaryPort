@@ -32,7 +32,8 @@ class Diablo3PatchTests(unittest.TestCase):
     CHEATS = {'Cheat: Movement speed +25%', 'Cheat: Auto pickup', "Cheat: Kanai's Cube keeps materials",
               'Cheat: Unlock all difficulties', 'Cheat: Infinite resource', 'Cheat: Infinite health',
               'Cheat: No durability loss', 'Cheat: Gold is never spent', 'Cheat: Monster density x2',
-              'Cheat: Monster density x3', 'Cheat: Monster density x5'}
+              'Cheat: Monster density x3', 'Cheat: Monster density x5', 'Cheat: Legendary drop rate x2',
+              'Cheat: Legendary drop rate x5', 'Cheat: Legendary drop rate x10'}
     MYSTIC = 'Mystic only from Act V (story order)'
     # 1.47 native of the Lua QuestRangeValid (0xa83f10): the QuestRange SNO looked up by name, then -1 checked.
     MYSTIC_SITE = bytes.fromhex('554889e55350 4889f8 bf3a000000 4889c6 e84affdbff 89c3 83fbff 7438 beffffffff')
@@ -387,6 +388,28 @@ class Diablo3PatchTests(unittest.TestCase):
             self.assertEqual(site[5:], bytes.fromhex('0f1f440000'))
             self.assertEqual(writes[cave], bytes.fromhex('85c00f95c00fb6c001c341837d000175036bdb') +
                              bytes([int(factor)]) + b'\xc3')
+
+    def test_cheat_legendary_drop_rate(self):
+        # The epilogue of 0x9ccf10 (the legendary find multiplier, 0x9cd009) jumps to a cave that
+        # multiplies xmm0 by the factor (a float after the code) and returns the same way.
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        (meta,) = [m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('Name') == 'Cheat: Legendary drop rate']
+        self.assertEqual(meta.get('isEnabled'), 'false')
+        self.assert_found_by_signature(meta, 'Cheat: Legendary drop rate')
+        presets = {p.get('Name'): p.get('factor') for p in meta.iter('Preset')}
+        self.assertEqual(set(presets.values()), {'2', '5', '10'})
+        for name, factor in presets.items():
+            caves = {}
+            writes = {offset + patches.EBOOT_BASE: data for offset, data in
+                      patches.compile_patches(xml, [name], '01.47', [(0, 0x1800000)], caves=caves)}
+            cave = caves['legendary_cave'] + patches.EBOOT_BASE
+            self.assertEqual(set(writes), {0xdcd009, cave})
+            self.assertEqual(writes[0xdcd009][:1], b'\xe9')
+            self.assertEqual(0xdcd009 + 5 + int.from_bytes(writes[0xdcd009][1:], 'little', signed=True), cave)
+            code = writes[cave]
+            # vmulss xmm0,xmm0,[rip+8] reads the float at +16; then the original epilogue.
+            self.assertEqual(code[:16], bytes.fromhex('c5fa5905080000004883c4085b5dc3cc'))
+            self.assertEqual(struct.unpack('<f', code[16:20])[0], float(factor))
 
     def test_mystic_patch_is_off_and_hides_only_the_act_i_unlock(self):
         # GitHub #79: off by default; the call to the cave replaces the mov ebx,eax / cmp ebx,-1 after
