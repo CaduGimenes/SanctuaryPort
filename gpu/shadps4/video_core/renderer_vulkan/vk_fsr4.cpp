@@ -284,10 +284,10 @@ struct Fsr4Upscaler::Impl {
         }
         Fsr412Upscaler::Frame g;
         g.cmdbuf = f.cmdbuf;
-        g.color = {f.color.image, f.color.view, f.color.width, f.color.height};
-        g.depth = {f.depth.image, f.depth.view, f.depth.width, f.depth.height};
-        g.motion = {f.motion.image, f.motion.view, f.motion.width, f.motion.height};
-        g.output = {f.output.image, f.output.view, f.output.width, f.output.height};
+        g.color = {f.color.image, f.color.view, f.color.width, f.color.height, f.color.format};
+        g.depth = {f.depth.image, f.depth.view, f.depth.width, f.depth.height, f.depth.format};
+        g.motion = {f.motion.image, f.motion.view, f.motion.width, f.motion.height, f.motion.format};
+        g.output = {f.output.image, f.output.view, f.output.width, f.output.height, f.output.format};
         g.render_width = f.render_width;
         g.render_height = f.render_height;
         g.preset = f.preset;

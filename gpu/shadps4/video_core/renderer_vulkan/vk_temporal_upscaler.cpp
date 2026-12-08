@@ -536,7 +536,8 @@ bool TemporalUpscaler::DisplayUpscaleSize(u32 w, u32 h, u32& ow, u32& oh) const 
 void TemporalUpscaler::RunDisplayUpscale(VideoCore::ImageId frame) {
     d3_display = false;
     if (!frame || !geometry_color || failed || !Active() || Scaled() || done_this_frame ||
-        (SanctuarySettings::Get().upscaler != SanctuarySettings::UpscalerFsr3 && !UseFsr4())) {
+        (SanctuarySettings::Get().upscaler != SanctuarySettings::UpscalerFsr3 &&
+         !(SanctuarySettings::IsFsr412(SanctuarySettings::Get().upscaler) && UseFsr4()))) {
         return;
     }
     auto& color = texture_cache.GetImage(frame);
@@ -725,13 +726,21 @@ void TemporalUpscaler::RunDisplayUpscale(VideoCore::ImageId frame) {
     done_this_frame = true;
     const u32 render_w = viewport ? rect[0] : w;
     const u32 render_h = viewport ? rect[1] : h;
-    bool dispatched = false;
     if (UseFsr4()) {
-        dispatched = RecordFsr4(cmdbuf, {vk::Image(input_image), *input_view, w, h},
-                                {depth.GetImage(), depth_view, w, h}, render_w, render_h, ow, oh,
-                                frame_ms);
-    }
-    if (!dispatched) {
+        // FSR 4.1.2 (the gate above lets no other FSR 4 here). When it cannot run (no AMD
+        // loader, no FSR 4 provider, Linux) RecordFsr4 has switched the setting to FSR 3.1,
+        // whose context EnsureResources makes on the next frame: this frame is shown as it
+        // is. There is no FSR 3 context to dispatch now, and `failed` would keep the
+        // upscaler off until the next menu change.
+        if (!RecordFsr4(cmdbuf,
+                        {vk::Image(input_image), *input_view, w, h,
+                         vk::Format::eR16G16B16A16Sfloat},
+                        {depth.GetImage(), depth_view, w, h, depth_format}, render_w, render_h,
+                        ow, oh, frame_ms)) {
+            reset = true;
+            return;
+        }
+    } else {
         if (const u64 issues = ffxVkPortableValidateUpscaleDispatchInfo(&create_info, &info)) {
             PrintIssues("display dispatch", issues);
             failed = true;
@@ -1670,8 +1679,9 @@ void TemporalUpscaler::Run() {
         RecordTaa(cmdbuf, input_color_view, input_depth_view);
         dispatched = true;
     } else if (UseFsr4()) {
-        dispatched = RecordFsr4(cmdbuf, {input_color, input_color_view, w, h},
-                                {input_depth, input_depth_view, w, h}, w, h, ow, oh, frame_ms);
+        dispatched = RecordFsr4(cmdbuf, {input_color, input_color_view, w, h, input_format},
+                                {input_depth, input_depth_view, w, h, depth_format}, w, h, ow, oh,
+                                frame_ms);
     } else if (UseDlss()) {
         dispatched = RecordDlss(
             cmdbuf,
@@ -2605,8 +2615,8 @@ namespace Vulkan {
 
 bool TemporalUpscaler::UseFsr4() const {
     const int selected = SanctuarySettings::Get().upscaler;
-    if (selected == SanctuarySettings::UpscalerFsr412 ||
-        selected == SanctuarySettings::UpscalerFsr412Lite) {
+    if (SanctuarySettings::IsFsr412(selected)) {
+        // No shader-feature gate: the FidelityFX loader picks a provider the GPU can run.
         return !fsr4_failed;
     }
     const bool supported = selected == SanctuarySettings::UpscalerFsr411
@@ -2626,8 +2636,8 @@ bool TemporalUpscaler::RecordFsr4(vk::CommandBuffer cmdbuf, Fsr4Upscaler::Image 
         .cmdbuf = cmdbuf,
         .color = color,
         .depth = depth,
-        .motion = {vk::Image(motion_image), *motion_view, w, h},
-        .output = {vk::Image(output_image), *output_view, ow, oh},
+        .motion = {vk::Image(motion_image), *motion_view, w, h, vk::Format::eR16G16Sfloat},
+        .output = {vk::Image(output_image), *output_view, ow, oh, vk::Format::eR16G16B16A16Sfloat},
         .render_width = w,
         .render_height = h,
         .preset = applied_preset,

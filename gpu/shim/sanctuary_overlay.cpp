@@ -261,8 +261,8 @@ const char* UpscalerLabel(int upscaler) {
     case SanctuarySettings::UpscalerFsr3: return "FSR 3.1";
     case SanctuarySettings::UpscalerFsr4: return "FSR 4";
     case SanctuarySettings::UpscalerFsr411: return "FSR 4.1.1";
-    case SanctuarySettings::UpscalerFsr412: return "FSR 4.1.2";
-    case SanctuarySettings::UpscalerFsr412Lite: return "FSR 4.1.2 Lite";
+    case SanctuarySettings::UpscalerFsr412: return "FSR 4 (FidelityFX SDK)";
+    case SanctuarySettings::UpscalerFsr412Lite: return "FSR 4 Lite (FidelityFX SDK)";
     case SanctuarySettings::UpscalerTaa: return "TAA";
     case SanctuarySettings::UpscalerDlss: return "DLSS";
     default: return "";
@@ -344,15 +344,28 @@ void ImageTab() {
     const int iw = s.image_width, ih = s.image_height, ww = s.window_width, wh = s.window_height;
     ImGui::SeparatorText("Anti-aliasing");
     if (BeginRows("##temporal")) {
-        static const char* const aa_labels[] = {
-            "Off", "FSR 3 (experimental)", "FSR 4.1.2", "FSR 4.1.2 Lite (Handhelds)"};
+        // FSR 4.1.2 needs AMD's FidelityFX loader, which AMD ships for Windows only.
+#ifdef _WIN32
+        static const char* const aa_labels[] = {"Off", "FSR 3 (experimental)",
+                                                "FSR 4 (AMD FidelityFX SDK)",
+                                                "FSR 4 Lite (AMD FidelityFX SDK)"};
         static const int aa_values[] = {
             SanctuarySettings::UpscalerOff, SanctuarySettings::UpscalerFsr3,
             SanctuarySettings::UpscalerFsr412, SanctuarySettings::UpscalerFsr412Lite};
-        ChoiceRow("Temporal anti-aliasing", s.upscaler, aa_labels, aa_values, 4,
-                  "Smooths edges using the previous frames: the best quality. Below the window it "
-                  "also enlarges the picture (HUD at full size). FSR 4.1.2 uses "
-                  "amd_fidelityfx_loader_vk.dll / newest driver provider (Lite for handhelds/iGPUs).");
+        constexpr const char* aa_help =
+            "Smooths edges using the previous frames: the best quality. Below the window it "
+            "also enlarges the picture (HUD at full size). FSR 4 needs amd_fidelityfx_loader_vk.dll "
+            "and amd_fidelityfx_upscaler_vk.dll from AMD's FidelityFX SDK (GPUOpen) next to the "
+            "game, else FSR 3.1 is used. Lite is lighter for handhelds and integrated GPUs.";
+#else
+        static const char* const aa_labels[] = {"Off", "FSR 3 (experimental)"};
+        static const int aa_values[] = {SanctuarySettings::UpscalerOff, SanctuarySettings::UpscalerFsr3};
+        constexpr const char* aa_help =
+            "Smooths edges using the previous frames: the best quality. Below the window it "
+            "also enlarges the picture (HUD at full size). Tell us if something smears or flickers.";
+#endif
+        ChoiceRow("Temporal anti-aliasing", s.upscaler, aa_labels, aa_values,
+                  int(std::size(aa_values)), aa_help);
         if (const char* problem = s.fsr4_problem.load()) {
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);

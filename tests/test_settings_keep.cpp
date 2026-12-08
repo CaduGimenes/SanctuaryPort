@@ -61,6 +61,27 @@ int main() {
     assert(v.gtao == SanctuarySettings::GtaoHigh);
     unsetenv("SANCTUARY_GTAO");
 
+    // FSR 4 through the FidelityFX SDK (PR #144): kept in temporal_aa; whether it can run is
+    // known at the first frame, which falls back to FSR 3.1 itself. Only these two values are
+    // the display path's FSR 4.
+    using SanctuarySettings::IsFsr412;
+    for (const int fsr412 : {int(SanctuarySettings::UpscalerFsr412),
+                             int(SanctuarySettings::UpscalerFsr412Lite)}) {
+        {
+            std::ofstream out(path);
+            out << "temporal_aa=" << SanctuarySettings::UpscalerName(fsr412) << "\n";
+        }
+        SanctuarySettings::Load();
+        assert(v.upscaler == fsr412 && IsFsr412(fsr412) && SanctuarySettings::IsFsr4(fsr412));
+        SanctuarySettings::ConfigureUpscalerSupport(false, false);
+        assert(v.upscaler == fsr412);
+        SanctuarySettings::Save();
+        assert(Read(path).find(std::string("temporal_aa=") + SanctuarySettings::UpscalerName(fsr412) +
+                               "\n") != std::string::npos);
+    }
+    assert(!IsFsr412(SanctuarySettings::UpscalerFsr4) && !IsFsr412(SanctuarySettings::UpscalerFsr411) &&
+           !IsFsr412(SanctuarySettings::UpscalerFsr3));
+
     std::remove(path);
     std::puts("PASS: settings keep the launcher's keys");
 }

@@ -25,6 +25,7 @@ public:
         vk::Image image;
         vk::ImageView view;
         u32 width, height;
+        vk::Format format = vk::Format::eUndefined; ///< the image's real format
     };
 
     struct Frame {

@@ -19,6 +19,10 @@ inline bool IsFsr4(int upscaler) {
     return upscaler == UpscalerFsr4 || upscaler == UpscalerFsr411 ||
            upscaler == UpscalerFsr412 || upscaler == UpscalerFsr412Lite;
 }
+/// FSR 4.1.2 (full or Lite): AMD's FidelityFX SDK loader, Diablo III's display path.
+inline bool IsFsr412(int upscaler) {
+    return upscaler == UpscalerFsr412 || upscaler == UpscalerFsr412Lite;
+}
 enum Preset : int { NativeAA = 0, Quality, Balanced, Performance, UltraPerformance, PresetCount };
 enum GtaoQuality : int { GtaoOff = 0, GtaoLow = 1, GtaoHigh = 2, GtaoCount };
 enum DebugView : int { DebugNone = 0, DebugReactive = 1, DebugMotion = 2, DebugViewCount };

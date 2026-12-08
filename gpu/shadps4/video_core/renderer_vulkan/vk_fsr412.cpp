@@ -20,8 +20,15 @@
 #define _WINDOWS
 #endif
 #include <windows.h>
+#ifndef LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR
+#define LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR 0x00000100
+#endif
+#ifndef LOAD_LIBRARY_SEARCH_SYSTEM32
+#define LOAD_LIBRARY_SEARCH_SYSTEM32 0x00000800
+#endif
 #else
 #include <dlfcn.h>
+#include <unistd.h>
 #endif
 
 #include "ffx_api.h"
@@ -234,28 +241,41 @@ struct Fsr412Upscaler::Impl {
         loader_checked = true;
 
 #ifdef _WIN32
-        const auto try_load = [&](const char* path) -> HMODULE {
-            return (path && path[0]) ? LoadLibraryA(path) : nullptr;
+        // SANCTUARY_FFX_LOADER_VK (a path the player chose), else the executable's folder (or its
+        // bin\ folder). Never the current directory or PATH: the loader's own dependencies
+        // (amd_fidelityfx_upscaler_vk.dll) come from its folder and System32 only.
+        const auto try_load = [&](const std::string& path) -> HMODULE {
+            if (path.empty()) {
+                return nullptr;
+            }
+            return LoadLibraryExA(path.c_str(), nullptr,
+                                  LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
         };
-        loader_mod = try_load(std::getenv("SANCTUARY_FFX_LOADER_VK"));
+        if (const char* env = std::getenv("SANCTUARY_FFX_LOADER_VK"); env && env[0]) {
+            // The search flags need a full path; a relative one is loaded as the player gave it.
+            loader_mod = try_load(env);
+            if (!loader_mod) {
+                loader_mod = LoadLibraryA(env);
+            }
+        }
         if (!loader_mod) {
             char exe_path[MAX_PATH]{};
-            if (GetModuleFileNameA(nullptr, exe_path, MAX_PATH) > 0) {
-                std::string dir(exe_path);
+            const DWORD length = GetModuleFileNameA(nullptr, exe_path, MAX_PATH);
+            if (length > 0 && length < MAX_PATH) {
+                std::string dir(exe_path, length);
                 if (const size_t slash = dir.find_last_of("\\/"); slash != std::string::npos) {
                     dir.resize(slash + 1);
-                    loader_mod = try_load((dir + "amd_fidelityfx_loader_vk.dll").c_str());
+                    loader_mod = try_load(dir + "amd_fidelityfx_loader_vk.dll");
                     if (!loader_mod) {
-                        loader_mod = try_load((dir + "bin\\amd_fidelityfx_loader_vk.dll").c_str());
+                        loader_mod = try_load(dir + "bin\\amd_fidelityfx_loader_vk.dll");
                     }
                 }
             }
         }
         if (!loader_mod) {
-            loader_mod = try_load("amd_fidelityfx_loader_vk.dll");
-        }
-        if (!loader_mod) {
-            Fail("missing amd_fidelityfx_loader_vk.dll (FidelityFX SDK v2.4+)", true);
+            Fail("missing amd_fidelityfx_loader_vk.dll next to the game (AMD FidelityFX SDK "
+                 "2.4+, GPUOpen)",
+                 true);
             return false;
         }
         api.CreateContext =
@@ -267,19 +287,28 @@ struct Fsr412Upscaler::Impl {
         api.Query = reinterpret_cast<PfnFfxQuery>(GetProcAddress(loader_mod, "ffxQuery"));
         api.Dispatch = reinterpret_cast<PfnFfxDispatch>(GetProcAddress(loader_mod, "ffxDispatch"));
 #else
-        const auto try_load = [&](const char* path) -> void* {
-            return (path && path[0]) ? dlopen(path, RTLD_NOW | RTLD_LOCAL) : nullptr;
+        // AMD ships the FidelityFX loader for Windows only: here it is loaded only from a path
+        // the player gives (SANCTUARY_FFX_LOADER_VK) or the executable's folder, never from the
+        // current directory or the library path.
+        const auto try_load = [&](const std::string& path) -> void* {
+            return path.empty() ? nullptr : dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
         };
-        loader_mod = try_load(std::getenv("SANCTUARY_FFX_LOADER_VK"));
-        if (!loader_mod) {
-            loader_mod = try_load("./libamd_fidelityfx_loader_vk.so");
+        if (const char* env = std::getenv("SANCTUARY_FFX_LOADER_VK"); env && env[0]) {
+            loader_mod = try_load(env);
         }
         if (!loader_mod) {
-            loader_mod = try_load("libamd_fidelityfx_loader_vk.so");
+            char exe_path[4096]{};
+            const ssize_t length = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
+            if (length > 0) {
+                std::string dir(exe_path, size_t(length));
+                if (const size_t slash = dir.rfind('/'); slash != std::string::npos) {
+                    dir.resize(slash + 1);
+                    loader_mod = try_load(dir + "libamd_fidelityfx_loader_vk.so");
+                }
+            }
         }
         if (!loader_mod) {
-            Fail("missing libamd_fidelityfx_loader_vk.so (use fsr411 SPIR-V replay on Linux)",
-                 true);
+            Fail("no FidelityFX loader (AMD ships it for Windows only)", true);
             return false;
         }
         api.CreateContext =
@@ -423,14 +452,20 @@ struct Fsr412Upscaler::Impl {
         ffxDispatchDescUpscale d{};
         d.header.type = FFX_API_DISPATCH_DESC_TYPE_UPSCALE;
         d.commandList = reinterpret_cast<void*>(VkCommandBuffer(f.cmdbuf));
-        d.color = MakeVkResource(f.color.image, vk::Format::eR16G16B16A16Sfloat, f.color.width,
-                                 f.color.height, false, false);
-        d.depth = MakeVkResource(f.depth.image, vk::Format::eD32Sfloat, f.depth.width,
-                                 f.depth.height, true, false);
-        d.motionVectors = MakeVkResource(f.motion.image, vk::Format::eR16G16Sfloat, f.motion.width,
-                                         f.motion.height, false, false);
-        d.output = MakeVkResource(f.output.image, vk::Format::eR16G16B16A16Sfloat, f.output.width,
-                                  f.output.height, false, true);
+        // The callers pass each image's real format (the scene depth is often D32S8); the
+        // fallbacks are only for a caller that leaves one out.
+        const auto format_of = [](const Image& image, vk::Format fallback) {
+            return image.format != vk::Format::eUndefined ? image.format : fallback;
+        };
+        d.color = MakeVkResource(f.color.image, format_of(f.color, vk::Format::eR16G16B16A16Sfloat),
+                                 f.color.width, f.color.height, false, false);
+        d.depth = MakeVkResource(f.depth.image, format_of(f.depth, vk::Format::eD32Sfloat),
+                                 f.depth.width, f.depth.height, true, false);
+        d.motionVectors =
+            MakeVkResource(f.motion.image, format_of(f.motion, vk::Format::eR16G16Sfloat),
+                           f.motion.width, f.motion.height, false, false);
+        d.output = MakeVkResource(f.output.image, format_of(f.output, vk::Format::eR16G16B16A16Sfloat),
+                                  f.output.width, f.output.height, false, true);
         d.jitterOffset = {f.jitter[0], f.jitter[1]};
         d.motionVectorScale = {1.0f, 1.0f};
         d.renderSize = {f.render_width, f.render_height};
