@@ -1,7 +1,8 @@
-# Diablo III (CUSA00242) — technical notes
+# Diablo III (PS4) — technical notes
 
-Diablo III on PS4: the Brazilian release CUSA00243 with its 1.47 update (Eternal Collection, client
-2.7.7) and the US Reaper of Souls – Ultimate Evil Edition 1.00 (CUSA00242). This file covers what
+Diablo III on PS4, *Reaper of Souls – Ultimate Evil Edition*: developed on the Brazilian release
+CUSA00243 with its 1.47 update (Eternal Collection, client 2.7.7) and the US 1.00 (CUSA00242); the
+European releases (CUSA00433 / CUSA00434) use the same patches, found by signature. This file covers what
 the port adds on top of the shared runtime (`src/`), GPU core (`gpu/`) and launcher
 (`launcher-rust/`).
 
@@ -480,7 +481,7 @@ Act V intro goes through `0x309767`, not this call. 1.00: play `0x723a0` called 
 `0x429d60`, outro `0x72a20`. With the patch on, both builds enter and play games normally and other
 cinematics pass through the cave unchanged; the Diablo fight itself has not been played with it.
 
-## Xbox button icons
+## Button icons (Xbox, keyboard & mouse)
 
 The PS4 game ships Blizzard's Xbox One art unused in `CPKs/ClientCommon.cpk`: the button atlas
 `Textures\2DUIFontIcons_XB1.tex` (1024x256 BC3; the PS4 one is `2DUIFontIcons_PS4.tex`, 256x1024)
@@ -518,6 +519,12 @@ its data row by row: BC blocks for a block-compressed format (sizes multiples of
 
 The atlas was found with the frame capture: `SANCTUARY_CAPTURE_DISPLAY_PASSES=8` lists the UI passes,
 and `SANCTUARY_DIAG_IMAGES=1 SANCTUARY_CAPTURE_PS=<pixel shader hash>` dumps the textures a shader samples.
+
+**Keyboard & mouse keys** (`glyph_style = keyboard`, GitHub #114): `scripts/d3_keys.py` draws a keycap
+with the label of the key each PS4 button is on (the runtime's defaults in `src/runtime_pad.c` plus
+the launcher's changes, `SANCTUARY_KEY_MAP`), and a small mouse for mouse buttons, into the same cells
+of the PS4 atlas and over the in-world prompt, as `.spg` files keyed by the CRC32 of the two textures. Everything is drawn from scratch with the port's own 5x7 pixel font; a changed key shows
+from the next start.
 
 ## PKG installer
 

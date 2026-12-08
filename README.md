@@ -5,8 +5,7 @@
 <h1 align="center">SanctuaryPort</h1>
 
 <p align="center">
-  <b>A native PC port of Diablo III: Reaper of Souls – Ultimate Evil Edition (PS4)</b><br>
-  English · <a href="COMO_JOGAR.md">Guia do jogador em português</a>
+  <b>A native PC port of Diablo III: Reaper of Souls – Ultimate Evil Edition (PS4)</b>
 </p>
 
 <p align="center">

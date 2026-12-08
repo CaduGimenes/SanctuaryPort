@@ -7,7 +7,7 @@ The game normally downloads the Challenge Rift definitions from Blizzard's serve
 game's packages, so SanctuaryPort does not ship them (no game data is distributed with the project).
 
 To play Challenge Rifts offline, put your own copies of those files in `user/data/pubfiles/` in your
-SanctuaryPort folder (create the folders if they do not exist) and tick "Event: Challenge Rifts" in the
+SanctuaryPort data folder (the launcher opens it with Advanced → Files → Port folder) (create the folders if they do not exist) and tick "Event: Challenge Rifts" in the
 launcher. The patch then makes the game read them from there instead of asking the server. The challenge
 number is the current week (it changes every Thursday at 00:00 UTC), the challenge runs from that
 Thursday to the next whatever dates the files carry, and the game loads

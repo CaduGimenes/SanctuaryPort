@@ -4,7 +4,7 @@
 
 ## How it was tested
 
-<!-- Tests run, system, GPU, game release (CUSA00243 + 01.47 / CUSA00242). -->
+<!-- Tests run, system, GPU, game release and version (e.g. CUSA00243 + 01.47, CUSA00242 1.00). -->
 
 ## Checklist
 

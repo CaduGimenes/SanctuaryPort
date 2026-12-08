@@ -21,8 +21,8 @@ reads game data must do it at run time, from the player's own dump.
 ## Reporting problems
 
 Use the issue forms (bug, game won't launch, feature request). Include the port version (the
-launcher's title bar), your system and GPU, the game release (CUSA00243 + 01.47 or CUSA00242) and
-`user/last_run.log`.
+launcher's title bar), your system and GPU, the game release and version (for example CUSA00243 +
+01.47, CUSA00242 1.00) and `user/last_run.log`.
 
 ## Pull requests
 
@@ -36,8 +36,7 @@ launcher's title bar), your system and GPU, the game release (CUSA00243 + 01.47 
 By contributing you agree that your contribution is licensed under the project's
 [GPL-2.0-or-later](LICENSE) (the SPDX header of the source files).
 
-Player-facing text lives in two places: README.md (English) and COMO_JOGAR.md (Portuguese player
-guide). A change to what players see or do goes into both.
+A change to what players see or do also updates README.md.
 
 ## Building and testing
 
@@ -71,6 +70,6 @@ changes stay behind `_WIN32` / `cfg(windows)` or in `packaging/windows/`.
 | `gpu/` | the GPU core (Vulkan, derived from shadPS4) and the in-game menu |
 | `launcher-rust/` | the launcher |
 | `scripts/`, `run.py`, `run.sh` | game preparation and start |
-| `patches/` | eboot patches (render resolution) |
+| `patches/` | game patches: fixes, graphics options, seasons and events, cheats (`Diablo_III.xml`) |
 | `docs/` | technical notes; Diablo III specifics in `docs/DIABLO3.md` |
 | `packaging/` | AppImage and Windows package |

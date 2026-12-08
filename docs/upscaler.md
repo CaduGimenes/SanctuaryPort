@@ -1,9 +1,10 @@
 # Temporal upscaling and frame generation: historical research
 
 > **Status:** historical research from the code base's first game. In SanctuaryPort, FSR 1 with
-> RCAS sharpening is available, and FSR 3 (experimental, `temporal_aa=fsr3`) as anti-aliasing or
-> upscaling to the window: how Diablo III's camera, depth and frame were mapped is in
-> [DIABLO3.md](DIABLO3.md). FSR 4, TAA, DLSS and frame generation are not offered for it.
+> RCAS sharpening is available, FSR 3 (`temporal_aa=fsr3`) as anti-aliasing or upscaling to the
+> window, and on Windows FSR 4 / FSR 4 Lite through AMD's FidelityFX SDK (experimental, PR #144):
+> how Diablo III's camera, depth and frame were mapped is in [DIABLO3.md](DIABLO3.md). TAA, DLSS and
+> frame generation are not offered in the launcher.
 > Descriptions below of selectors, switches and measurements are not instructions for the current
 > release. Player instructions: the [README](../README.md).
 

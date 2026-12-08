@@ -70,7 +70,7 @@ cp launcher/sanctuaryport.png launcher/sanctuary.png launcher/sanctuary.ico laun
 cp launcher-rust/assets/OFL-AlegreyaSC.txt launcher-rust/assets/OFL-AlegreyaSans.txt "$dest/launcher/"
 cp -r assets/glyphs assets/trophies assets/cosmetics "$dest/assets/"
 cp -r scripts patches "$dest/"
-cp run.py LICENSE README.md COMO_JOGAR.md packaging/windows/README-Windows.txt "$dest/"
+cp run.py LICENSE README.md packaging/windows/README-Windows.txt "$dest/"
 # RecompLauncher reads this next to the executable.
 cp recomplauncher.json "$dest/"
 find "$dest" -name __pycache__ -prune -exec rm -r {} +

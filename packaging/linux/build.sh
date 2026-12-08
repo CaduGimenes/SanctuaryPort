@@ -20,7 +20,7 @@ install -m755 out/gpu/libsanctuarygpu.so "$share/bin/gpu/"
 install -m755 launcher-rust/target/release/sanctuaryport-launcher "$share/sanctuaryport-launcher"
 strip "$share/sanctuaryport-launcher"
 install -m755 run.sh "$share/run.sh"
-cp run.py LICENSE README.md COMO_JOGAR.md "$share/"
+cp run.py LICENSE README.md "$share/"
 cp -r scripts patches "$share/"
 cp -r assets/glyphs assets/trophies assets/cosmetics "$share/assets/"
 # launcher/sanctuaryport.png marks the port folder for the launcher (paths::default_port_dir).
