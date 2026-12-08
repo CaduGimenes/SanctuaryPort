@@ -384,11 +384,14 @@ def main():
         # Also where the launcher installs add-on PKGs (Games/PS4/addcont in the home folder; on
         # Windows older launchers resolved it against their own folder, GitHub #13): add-ons
         # installed there were checked in the launcher but never reached the game.
+        # GitHub #87: the launcher's PKG install folder (SANCTUARY_PKG_DIR) holds addcont/ too.
         addcont_roots = []
-        for root in (Path(base_game).resolve().parent / 'addcont',
+        pkg_dir = env.get('SANCTUARY_PKG_DIR', '').strip()
+        for root in ([Path(pkg_dir) / 'addcont'] if pkg_dir else []) + [
+                     Path(base_game).resolve().parent / 'addcont',
                      Path.home() / 'Games' / 'PS4' / 'addcont',
                      PORT / 'Games' / 'PS4' / 'addcont',
-                     Path.cwd() / 'Games' / 'PS4' / 'addcont'):
+                     Path.cwd() / 'Games' / 'PS4' / 'addcont']:
             if root.is_dir() and root.resolve() not in [r.resolve() for r in addcont_roots]:
                 addcont_roots.append(root)
         titles = [title] if title else []

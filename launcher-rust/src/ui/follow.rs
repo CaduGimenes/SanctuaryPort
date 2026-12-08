@@ -64,7 +64,7 @@ const TABLE: [Row; 7] = [
     row(View::Installation, &["game_dir", "update_dir"], true, true),
     row(
         View::Home,
-        &["game_dir", "update_dir", "user_dir"],
+        &["game_dir", "update_dir", "user_dir", "pkg_dir"],
         true,
         true,
     ),

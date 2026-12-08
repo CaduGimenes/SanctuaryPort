@@ -569,6 +569,35 @@ pub fn target_dir(info: &PkgInfo, games_dir: &Path) -> PathBuf {
     }
 }
 
+/// Where the launcher's PKG installs go (GitHub #87): games into `games_dir/<TITLE_ID>` as
+/// `target_dir`, add-ons into `<addcont>/<TITLE_ID>/<label>`.
+/// A chosen install folder (`chosen`, the `pkg_dir` setting) holds both. Without one, add-ons go
+/// beside the game folder (`<game folder>/../addcont`, where run.py looks first) so they stay on
+/// the game's drive, and only without a game folder into `default_games/addcont`.
+pub fn install_dirs(chosen: &str, game_folder: Option<&Path>, default_games: &Path) -> (PathBuf, PathBuf) {
+    let chosen = chosen.trim();
+    if !chosen.is_empty() {
+        let games = PathBuf::from(chosen);
+        return (games.clone(), games.join("addcont"));
+    }
+    let beside = game_folder
+        .filter(|game| !game.as_os_str().is_empty())
+        .and_then(Path::parent)
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .map(|parent| parent.join("addcont"));
+    let addcont = beside.unwrap_or_else(|| default_games.join("addcont"));
+    (default_games.to_path_buf(), addcont)
+}
+
+/// `target_dir` with add-ons under `addcont` (from `install_dirs`).
+pub fn target_in(info: &PkgInfo, games_dir: &Path, addcont: &Path) -> PathBuf {
+    if info.is_game() {
+        target_dir(info, games_dir)
+    } else {
+        addcont.join(&info.title_id).join(&info.label)
+    }
+}
+
 /// Installs `pkg` into `target`: the PFS files (`uroot/` at the top) and the plain `sce_sys`
 /// entries. Returns the number of bytes written.
 pub fn install(pkg: &Path, target: &Path, progress: &mut dyn Progress) -> Result<u64> {
@@ -751,6 +780,41 @@ mod tests {
         info.category = "gd".into();
         assert!(!info.is_patch());
         assert_eq!(target_dir(&info, games), games.join("CUSA00243"));
+    }
+
+    #[test]
+    fn add_ons_follow_the_chosen_folder_or_the_game_folder() {
+        let home = Path::new("/home/p/Games/PS4");
+        // A chosen folder holds the games and the add-ons.
+        let (games, addcont) = install_dirs(" /mnt/h/PS4 ", Some(Path::new("/x/CUSA00243")), home);
+        assert_eq!(games, Path::new("/mnt/h/PS4"));
+        assert_eq!(addcont, Path::new("/mnt/h/PS4/addcont"));
+        // None chosen: add-ons beside the game folder, the game PKG in the home folder's.
+        let (games, addcont) = install_dirs("", Some(Path::new("/mnt/h/D3/CUSA00243")), home);
+        assert_eq!(games, home);
+        assert_eq!(addcont, Path::new("/mnt/h/D3/addcont"));
+        // No game folder yet.
+        let (_, addcont) = install_dirs("", Some(Path::new("")), home);
+        assert_eq!(addcont, home.join("addcont"));
+        let (_, addcont) = install_dirs("", None, home);
+        assert_eq!(addcont, home.join("addcont"));
+        let mut info = PkgInfo {
+            content_id: "UP0002-CUSA00243_00-D3NECROMANCER000".into(),
+            title_id: "CUSA00243".into(),
+            label: "D3NECROMANCER000".into(),
+            content_type: 0x1B,
+            pfs_offset: 0,
+            pfs_size: 0,
+            pfs_flags: 0,
+            category: "ac".into(),
+            entries: Vec::new(),
+        };
+        let addcont = Path::new("/mnt/h/D3/addcont");
+        assert!(!info.is_game());
+        assert_eq!(target_in(&info, home, addcont), addcont.join("CUSA00243").join("D3NECROMANCER000"));
+        info.category = "gd".into();
+        info.content_type = 0x1A;
+        assert_eq!(target_in(&info, home, addcont), home.join("CUSA00243"));
     }
 
     #[test]

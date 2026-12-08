@@ -104,6 +104,7 @@ pub fn browse_prompt(key: &str) -> &'static str {
         "user_dir" => "Choose the saves folder",
         "mods_dir" => "Choose the mods folder",
         "patches_dir" => "Choose the patches folder",
+        "pkg_dir" => "Choose where PKGs are installed",
         _ => "Choose the folder with eboot.bin",
     }
 }
@@ -1257,6 +1258,13 @@ pub fn pkg_games_dir() -> std::path::PathBuf {
         .join("PS4")
 }
 
+/// Where the next PKG install puts games and add-ons (GitHub #87): the PKG install folder if one
+/// is chosen, else the home folder's for games and beside the game folder for add-ons.
+pub fn pkg_install_dirs(state: &State) -> (PathBuf, PathBuf) {
+    let game = PathBuf::from(state.store.text("game_dir"));
+    crate::core::pkg_install::install_dirs(&state.store.text("pkg_dir"), Some(&game), &pkg_games_dir())
+}
+
 /// Installs `files` one after the other in a thread: games first, then add-ons.
 pub fn start_pkg_install(state: &mut State, files: Vec<std::path::PathBuf>) {
     use crate::core::pkg_install;
@@ -1273,8 +1281,9 @@ pub fn start_pkg_install(state: &mut State, files: Vec<std::path::PathBuf>) {
     }
     let lang = state.lang.clone();
     let current_version = state.installation.info().map(|info| info.version.clone());
+    let chosen = state.store.text("pkg_dir");
+    let current_game = state.store.text("game_dir");
     std::thread::spawn(move || {
-        let games = pkg_games_dir();
         let mut jobs: Vec<_> = files
             .into_iter()
             .filter_map(|f| pkg_install::read_info(&f).ok().map(|i| (f, i)))
@@ -1287,7 +1296,10 @@ pub fn start_pkg_install(state: &mut State, files: Vec<std::path::PathBuf>) {
         let mut update_dir = None;
         let mut addons = false;
         for (n, (file, info)) in jobs.into_iter().enumerate() {
-            let target = pkg_install::target_dir(&info, &games);
+            // GitHub #87: add-ons beside the game just installed, else the game folder set.
+            let game_folder = game_dir.clone().unwrap_or_else(|| PathBuf::from(&current_game));
+            let (games, addcont) = pkg_install::install_dirs(&chosen, Some(&game_folder), &pkg_games_dir());
+            let target = pkg_install::target_in(&info, &games, &addcont);
             let name = info.content_id.clone();
             let shared = status.clone();
             let mut progress = |done: u64, total: u64, current: &str| {
@@ -1355,14 +1367,28 @@ pub fn install_row<'a>(state: &'a State, label: &str) -> Element<'a, Message> {
         .unwrap_or_default();
     let mut button = iced::widget::button(iced::widget::text(tr(lang, "Install from PKG…")))
         .style(theme::button_flat);
+    // GitHub #87: the folder the PKGs install into (games, and add-ons in its addcont), e.g. on
+    // another drive; the note below says where they go.
+    let mut folder = iced::widget::button(iced::widget::text(tr(lang, "Install folder…")))
+        .style(theme::button_flat);
+    let chosen = !state.store.text("pkg_dir").is_empty();
+    let mut default = iced::widget::button(iced::widget::text(tr(lang, "Default folder")))
+        .style(theme::button_flat);
     if !running {
         button = button.on_press(Message::InstallPkg);
+        folder = folder.on_press(Message::Browse("pkg_dir".into()));
+        default = default.on_press(Message::Browsed("pkg_dir".into(), Some(PathBuf::new())));
+    }
+    let mut controls = layout![button, folder].spacing(6).align_y(Center);
+    if chosen {
+        controls = controls.push(default);
     }
     let note = if text.is_empty() {
+        let (games, addcont) = pkg_install_dirs(state);
         let mut note = tr_fmt(
             lang,
-            "Your own game and add-on PKG files: they are installed into {} and the game folder is set.",
-            &[&pkg_games_dir().display().to_string()],
+            "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.",
+            &[&games.display().to_string(), &addcont.display().to_string()],
         );
         // GitHub #133: the Necromancer is an add-on; without its PKG the class stays locked.
         if state.installation.info().is_some() && state.installation.patchable() && !state.home.addons {
@@ -1373,7 +1399,7 @@ pub fn install_row<'a>(state: &'a State, label: &str) -> Element<'a, Message> {
     } else {
         text
     };
-    row(state.rtl, label, button.into(), Some(&note))
+    row(state.rtl, label, controls.into(), Some(&note))
 }
 
 #[cfg(test)]

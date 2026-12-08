@@ -280,9 +280,13 @@ pub fn addons_need_update(version: &str) -> bool {
 }
 
 /// Whether add-ons are installed where the game looks for them (run.py: `addcont` beside the game
-/// folder, and `Games/PS4/addcont` in the home and port folders): any folder inside.
-pub fn has_addons(game_folder: &Path, port_dir: &Path) -> bool {
+/// folder, in the PKG install folder `pkg_dir` (GitHub #87), and `Games/PS4/addcont` in the home
+/// and port folders): any folder inside.
+pub fn has_addons(game_folder: &Path, port_dir: &Path, pkg_dir: &str) -> bool {
     let mut roots = vec![port_dir.join("Games").join("PS4").join("addcont")];
+    if !pkg_dir.trim().is_empty() {
+        roots.push(PathBuf::from(pkg_dir.trim()).join("addcont"));
+    }
     if let Some(parent) = game_folder.parent() {
         roots.push(parent.join("addcont"));
     }
@@ -785,6 +789,18 @@ mod addon_tests {
         assert!(!inline_addons(&game), "a label folder needs its own sce_sys");
         std::fs::create_dir_all(game.join("NECROMANCERPACK0").join("sce_sys")).unwrap();
         assert!(inline_addons(&game));
-        assert!(has_addons(&game, &dir.path().join("port")));
+        assert!(has_addons(&game, &dir.path().join("port"), ""));
+    }
+
+    #[test]
+    fn add_ons_in_the_pkg_install_folder_count() {
+        // GitHub #87: the game elsewhere, the add-ons in the chosen PKG install folder.
+        let dir = tempfile::tempdir().unwrap();
+        let game = dir.path().join("elsewhere").join("CUSA00433");
+        std::fs::create_dir_all(&game).unwrap();
+        let chosen = dir.path().join("h");
+        std::fs::create_dir_all(chosen.join("addcont").join("CUSA00433").join("NECROMANCERPACK0")).unwrap();
+        let port = dir.path().join("port");
+        assert!(has_addons(&game, &port, &chosen.display().to_string()));
     }
 }

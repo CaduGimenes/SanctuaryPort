@@ -160,6 +160,18 @@ pub static SETTINGS: &[Setting] = &[
         Text(""),
         env("SANCTUARY_PATCH_DIR", ""),
     ),
+    // GitHub #87: where PKGs install (games in `<TITLE_ID>`, add-ons in `addcont/`); empty: the
+    // home folder's `Games/PS4`, add-ons beside the game folder. run.py reads add-ons there too.
+    // Not written into a new settings.json (the file stays the Python launcher's).
+    Setting {
+        written: false,
+        ..app(
+            "pkg_dir",
+            Kind::Text,
+            Text(""),
+            env("SANCTUARY_PKG_DIR", ""),
+        )
+    },
     app("video_backend", Pick(VIDEO_BACKENDS), Text("auto"), None),
     app("gamemode", Flag, Bool(false), env("SANCTUARY_GAMEMODE", "")),
     app("mangohud", Flag, Bool(false), env("SANCTUARY_MANGOHUD", "")),

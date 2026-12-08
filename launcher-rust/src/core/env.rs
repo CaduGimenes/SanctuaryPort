@@ -126,6 +126,12 @@ pub fn environment(
         env.insert("SANCTUARY_PATCHES".into(), names.join(";"));
         env.insert("SANCTUARY_PATCHES_ONLY".into(), "1".into());
     }
+    // GitHub #87: run.py also looks for add-ons in `<pkg_dir>/addcont`.
+    env.shift_remove(var("pkg_dir"));
+    let pkg_dir = settings.get_str("pkg_dir");
+    if !pkg_dir.is_empty() {
+        env.insert(var("pkg_dir").into(), pkg_dir);
+    }
     let user_dir = settings.get_str("user_dir");
     if !user_dir.is_empty() {
         env.insert(var("user_dir").into(), user_dir);

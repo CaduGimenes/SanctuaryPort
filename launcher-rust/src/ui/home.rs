@@ -154,6 +154,7 @@ pub(crate) fn read_facts(state: &mut State) {
         addons: crate::core::game::has_addons(
             state.installation.game_folder(),
             &state.paths.port_dir,
+            &state.store.text("pkg_dir"),
         ),
     };
 }
