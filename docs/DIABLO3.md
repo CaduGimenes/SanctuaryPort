@@ -678,7 +678,9 @@ a private server (experimental), with the server and the online name below it; t
 the three variables, and the two fields only while the switch is on. `src/runtime_online.c` answers the 30 PSN,
 HTTP and resolver calls the game was traced making; sockets are `runtime_net.c`'s.
 
-- CUSA00242 01.46 and 01.47; the code patched in memory is checked by hash. Only 01.47 has been played.
+- CUSA00242 and CUSA00243, 01.46 and 01.47; the code patched in memory is checked by hash (CUSA00243
+  01.47 has the same bytes as CUSA00242 01.47). Only 01.47 has been played. 1.00 is not supported: it
+  has no `X-Signature` title-auth check for the server's answer to replace.
 - Without a sign-in at start, the game stays offline.
 - Only player 1 signs in to the server. Local co-op players 2 to 4 are not signed in: they play in
   player 1's game as local players, as in LAN play, and the game asks them to sign in to PSN for

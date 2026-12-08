@@ -702,7 +702,9 @@ static ABI int32_t verify_answer(uint8_t *auth) {
     return difference==0;
 }
 void runtime_online_patch(uint8_t *image, uint64_t size) {
-    if (!signed_in_once || strcmp(serial,"CUSA00242")) return;
+    /* CUSA00242 and CUSA00243 share these builds: 01.47's verifier and discovery code are the same
+     * bytes in both (the hash below decides). 1.00 has no X-Signature check at all: not supported. */
+    if (!signed_in_once || (strcmp(serial,"CUSA00242") && strcmp(serial,"CUSA00243"))) return;
     /* By the code alone: some dumps' param.sfo still names the version before the update. */
     for (size_t i=0;i<sizeof(known)/sizeof(*known);++i) {
         uint8_t digest[32]; char text[65];
