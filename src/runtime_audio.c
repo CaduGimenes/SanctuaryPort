@@ -32,6 +32,7 @@
 
 typedef struct {
     int used, type, channels, is_float, frames, sample_bytes, std_layout, downmix;
+    float width;                    /* downmix: SANCTUARY_STEREO_WIDTH */
     int32_t volume[8];
     SDL_AudioStream *stream;
     uint64_t next_deadline_ns; /* next return of sceAudioOutOutput */
@@ -81,11 +82,21 @@ static int port_range(int type, int *first, int *last) {
     default: return 0;
     }
 }
+/* SANCTUARY_STEREO_WIDTH: 0..100 percent of the stereo fold's width (default 100, unchanged).
+   Values out of range or unreadable keep 100. */
+static float stereo_width(const char *text) {
+    if (!text || !*text) return 1.0f;
+    char *end; long v=strtol(text,&end,10);
+    if (*end || v<0 || v>100) return 1.0f;
+    return (float)v/100.0f;
+}
 /* SDL's 7.1-to-stereo matrix keeps only ~0.21 of the front channels (-13.5 dB), so the game
    was far too quiet on stereo outputs. Folds SDL-ordered FL FR C LFE BL BR SL SR frames to
-   stereo in place: fronts at full level, center and surrounds at -3 dB, LFE dropped, clamped.
-   Returns the stereo byte count. */
-static size_t downmix_stereo(unsigned char *buf, size_t frames, int is_float) {
+   stereo in place: fronts at full level, center and surrounds at -3 dB (ITU-R BS.775), LFE
+   dropped, clamped. `width` then scales the difference between the two sides (1 keeps the fold
+   as it is, 0 is mono): the game pans for 7.1 speakers, so a sound at a front or side speaker's
+   angle lands in one ear only on headphones (GitHub #137). Returns the stereo byte count. */
+static size_t downmix_stereo(unsigned char *buf, size_t frames, int is_float, float width) {
     const float k=0.70710678f;
     for (size_t f=0;f<frames;++f) {
         float s[8], lr[2];
@@ -94,6 +105,10 @@ static size_t downmix_stereo(unsigned char *buf, size_t frames, int is_float) {
             else { int16_t v; memcpy(&v,buf+(f*8+(size_t)c)*2,2); s[c]=(float)v/32768.0f; }
         }
         lr[0]=s[0]+k*(s[2]+s[4]+s[6]); lr[1]=s[1]+k*(s[2]+s[5]+s[7]);
+        if (width<1.0f) {
+            float mid=0.5f*(lr[0]+lr[1]), side=0.5f*width*(lr[0]-lr[1]);
+            lr[0]=mid+side; lr[1]=mid-side;
+        }
         for (int c=0;c<2;++c) {
             float v=lr[c]<-1.0f ? -1.0f : lr[c]>1.0f ? 1.0f : lr[c];
             if (is_float) memcpy(buf+(f*2+(size_t)c)*4,&v,4);
@@ -140,6 +155,7 @@ static ABI int32_t audio_open(int32_t user, int32_t type, int32_t index, uint32_
         SDL_AudioSpec device; int device_frames;
         p->downmix=p->channels==8 && SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&device,&device_frames)
                    && device.channels==2;
+        p->width=stereo_width(getenv("SANCTUARY_STEREO_WIDTH"));
         SDL_AudioSpec spec={p->is_float ? SDL_AUDIO_F32 : SDL_AUDIO_S16, p->downmix ? 2 : p->channels, 48000};
         p->stream=SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&spec,NULL,NULL);
         if (p->stream) SDL_ResumeAudioStreamDevice(p->stream);
@@ -155,7 +171,7 @@ static ABI int32_t audio_open(int32_t user, int32_t type, int32_t index, uint32_
     ++ports_opened;
     pthread_mutex_unlock(&table_lock);
     printf("Runtime: audio port %d opened (type %d, %d ch, %s, %u frames%s)\n",id,type,p->channels,p->is_float ? "float" : "s16",length,
-           p->downmix ? ", downmixed to stereo" : "");
+           p->downmix ? (p->width<1.0f ? ", downmixed to narrowed stereo" : ", downmixed to stereo") : "");
     return (type<<16) | id | 0x20000000;
 }
 static ABI int32_t audio_close(int32_t handle) {
@@ -194,7 +210,7 @@ static int32_t output_port(int32_t handle, const void *data, int pace) {
             if (p->is_float) { float v; memcpy(&v,(const char *)data+from*4,4); v*=gain; memcpy(converted+to*4,&v,4); }
             else { int16_t v; memcpy(&v,(const char *)data+from*2,2); v=(int16_t)((float)v*gain); memcpy(converted+to*2,&v,2); }
         }
-        if (p->downmix) bytes=downmix_stereo(converted,(size_t)p->frames,p->is_float);
+        if (p->downmix) bytes=downmix_stereo(converted,(size_t)p->frames,p->is_float,p->width);
         if (p->dump) fwrite(converted,1,bytes,p->dump);
         if (p->stats) {
             uint64_t now=now_ns();
