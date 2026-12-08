@@ -135,6 +135,18 @@ unless it says so):
 | Interface animation, input repeat, camera smoothing, audio | not read | not known | not known |
 | Work: 40% more frames than at 143 FPS | | more CPU and GPU load, heat and power | without any limiter the title screen alone took 3.6 CPU cores (measured) |
 
+Frame rate 240 FPS (GitHub #123, 240 Hz screens; `frame_rate=240`, or any free rate from 201 to
+240): the Frame Limiter waits 4170 us, and run.py adds two other entries instead of "Max Foreground
+FPS - 200". "Max Foreground FPS - 250" is the same write with 250: `(250 + 2000) / 500` = 4 ms, so the
+second limiter lets up to 250 through and the first one sets the rate. "Cloth Time Step - 4 ms" lowers
+the cloth floor of the table's first row from 5 to 4 ms, so cloth keeps real time at 240 (no frame is
+shorter than the second limiter's 4 whole ms). It is in two copies, 0x37980 and 0x3a1d0, each with its
+own constants (`dt < 0.005 ? 0.0005 : 0.1 * min(dt, 1/60)`); the entry points the two loads of each at
+0.004 and 0.0004 of its own and leaves the game's constants alone. Its signatures tell the copies apart
+by the padding before them, so it is checked for the 1.47 executable only: elsewhere it is skipped and
+cloth runs 1.2 times fast at 240. The other rows hold as written, one step further (stiffer cloth,
+more load).
+
 None of these is a fault of the game's logic, which runs in 60 Hz ticks from the clock. With
 V-Sync on, the game's wait for the GPU after each frame includes the display's vsync (the note on
 `SANCTUARY_VSYNC` in `scripts/game_profiles.py`), so the display sets the pace and 200 can only

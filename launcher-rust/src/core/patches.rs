@@ -200,6 +200,8 @@ pub fn selectable(metas: &[PatchMeta]) -> Vec<PatchMeta> {
         .filter(|m| {
             // Diablo III's raised second frame limiter follows the 200 FPS frame rate (run.py).
             !(m.name == crate::core::options::FOREGROUND_CAP_PATCH
+                || m.name == crate::core::options::FAST_FOREGROUND_CAP_PATCH
+                || m.name == crate::core::options::CLOTH_STEP_PATCH
                 || m.name.starts_with(RESOLUTION_PATCH_PREFIX)
                 || m.name.starts_with(FRAME_RATE_PATCH_PREFIX)
                 || m.name.starts_with(FRAME_LIMITER_PATCH_PREFIX)
@@ -262,6 +264,14 @@ mod tests {
         let cap = crate::core::options::FOREGROUND_CAP_PATCH;
         assert!(metas.iter().any(|meta| meta.name == cap));
         assert!(offered.iter().all(|meta| meta.name != cap));
+        // So do the faster cap and the cloth time step, with 240 FPS (GitHub #123).
+        for name in [
+            crate::core::options::FAST_FOREGROUND_CAP_PATCH,
+            crate::core::options::CLOTH_STEP_PATCH,
+        ] {
+            assert!(metas.iter().any(|meta| meta.name == name), "{name}");
+            assert!(offered.iter().all(|meta| meta.name != name), "{name}");
+        }
         assert!(game_patch_metas(&diablo_xml(), "01.00").unwrap().is_empty());
     }
 

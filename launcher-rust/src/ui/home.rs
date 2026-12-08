@@ -601,7 +601,7 @@ pub fn quick_segments(state: &State) -> Vec<(String, bool)> {
     let fps = match stored.as_str() {
         // The game's maximum, stored as the former Unlimited's 0.
         "0" | "200" => "200 FPS".to_string(),
-        // The choices and any rate from 30 to 199 given in sanctuary.ini or with --set.
+        // The choices and any rate from 30 to 240 given in sanctuary.ini or with --set.
         _ => match crate::ui::pages::performance::free_frame_rate(&stored) {
             Some(rate) => format!("{rate} FPS"),
             None => "60 FPS".to_string(),

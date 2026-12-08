@@ -287,9 +287,36 @@ class FrameLimiterTest(unittest.TestCase):
         for ini in ({'frame_rate': '0'}, {'frame_rate': '200'}):
             self.assertEqual(g.frame_rate(ini), '0', ini)
             self.assertEqual(g.foreground_cap_names([g.limiter_patch(g.frame_rate(ini))]), [top[1], cap], ini)
-        self.assertEqual(g.frame_rate({'frame_rate': '201'}), '60')  # not a choice: the default
+        self.assertEqual(g.frame_rate({'frame_rate': '241'}), '60')  # not a choice: the default
         xml = (Path(__file__).resolve().parent.parent / 'patches' / 'Diablo_III.xml').read_text(encoding='utf-8')
         self.assertEqual(xml.count(f'Name="{cap}"'), 1)
+
+    def test_240_fps_takes_the_faster_cap_and_the_cloth_step(self):
+        # GitHub #123: 240 Hz screens. A choice of its own and any free rate from 201 to 240.
+        fast = [g.FAST_FOREGROUND_CAP_PATCH, g.CLOTH_STEP_PATCH]
+        self.assertIn('240', g.FRAME_RATES)
+        for value, rate in (('240', '240'), ('201', '201'), ('230', '230')):
+            self.assertEqual(g.frame_rate({'frame_rate': value}), rate)
+            limiter = g.limiter_patch(rate)
+            self.assertEqual(limiter, f'Frame Limiter - {rate} FPS')
+            # Whatever the list named: never the 200 cap with them.
+            self.assertEqual(g.foreground_cap_names([limiter, g.FOREGROUND_CAP_PATCH]), [limiter] + fast)
+            self.assertEqual(g.limiter_environment([limiter]),
+                             {'SANCTUARY_VBLANK_HZ': '0', 'SANCTUARY_FPS_LIMIT': rate})
+        self.assertEqual(g.frame_rate({'frame_rate': '241'}), '60')
+        # 200 and below keep what they had.
+        self.assertEqual(g.foreground_cap_names([g.limiter_patch('0')] + fast),
+                         [g.limiter_patch('0'), g.FOREGROUND_CAP_PATCH])
+        self.assertEqual(g.foreground_cap_names(['Frame Limiter - 120 FPS'] + fast), ['Frame Limiter - 120 FPS'])
+        self.assertEqual(g.frame_wait(240), 4170)
+        self.assertEqual(g.frame_rate_label(['Frame Limiter - 240 FPS'] + fast), '240 FPS')
+        self.assertEqual(g.frame_rate_label(['Frame Limiter - 240 FPS']),
+                         f'about 143 FPS ({g.FAST_FOREGROUND_CAP_PATCH} not found in this eboot.bin)')
+        # No Preset of its own: the free rate's formula, as 144.
+        presets = patches.preset_choices(FreeValuesTest.XML, '01.47')
+        self.assertEqual(g.free_value_names(['Frame Limiter - 240 FPS', 'Frame Limiter - 200 FPS'], presets),
+                         {'Frame Limiter - 240 FPS'})
+        self.assertEqual(g.with_values(['Frame Limiter - 240 FPS'], presets)[1], {'frame_wait': '4170'})
 
     def test_the_log_and_the_menu_name_the_rate_that_was_applied(self):
         cap = g.FOREGROUND_CAP_PATCH

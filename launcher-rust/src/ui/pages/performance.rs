@@ -88,9 +88,12 @@ pub fn frame_rate_pairs(state: &State, lang: &str) -> Vec<(String, String)> {
     pairs
 }
 
-/// A stored frame rate run.py takes as it is: a whole number from 30 to 199.
+/// A stored frame rate run.py takes as it is: a whole number from 30 to 240 but 200 (stored as 0).
 pub fn free_frame_rate(stored: &str) -> Option<u32> {
-    stored.parse::<u32>().ok().filter(|rate| (30..200).contains(rate))
+    stored
+        .parse::<u32>()
+        .ok()
+        .filter(|rate| (30..=240).contains(rate) && *rate != 200)
 }
 
 fn resolution_values(state: &State) -> Vec<String> {

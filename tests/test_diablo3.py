@@ -567,7 +567,8 @@ class Diablo3PatchTests(unittest.TestCase):
             'Reflection 960x600', 'Reflection 1280x800')}
         expected |= self.OFFLINE_NAMES | self.CHEATS | {
             self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
-            graphics_options.FOREGROUND_CAP_PATCH, graphics_options.COOP_EFFECTS,
+            graphics_options.FOREGROUND_CAP_PATCH, graphics_options.FAST_FOREGROUND_CAP_PATCH,
+            graphics_options.CLOTH_STEP_PATCH, graphics_options.COOP_EFFECTS,
             graphics_options.PC_CAMERA_ZOOM, *self.TEXT_PATCHES,
             'Disable target outline', 'Disable hit flash'}  # Graphics > More (PR #124)
         self.assertEqual(names, expected)
@@ -578,7 +579,8 @@ class Diablo3PatchTests(unittest.TestCase):
         for meta in entries:
             if (meta.get('Name') in self.OFFLINE_NAMES | self.CHEATS
                     | {self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
-                       graphics_options.FOREGROUND_CAP_PATCH, *self.TEXT_PATCHES}
+                       graphics_options.FOREGROUND_CAP_PATCH, graphics_options.FAST_FOREGROUND_CAP_PATCH,
+                       graphics_options.CLOTH_STEP_PATCH, *self.TEXT_PATCHES}
                     or meta.get('Name').startswith(graphics_options.MSAA_PREFIX)):
                 continue
             if meta.get('Name') in ('Disable target outline', 'Disable hit flash'):
@@ -729,6 +731,31 @@ class Diablo3PatchTests(unittest.TestCase):
                              resolution)
         # Whatever the list named: a stale choice from another resolution is dropped.
         self.assertEqual(graphics_options.text_size_names(both, 'native'), [])
+
+    def test_240_fps_asks_the_second_limiter_for_250_and_lowers_the_cloth_floor(self):
+        # GitHub #123: the faster cap is the 200 entry's write with 250 ((250 + 2000) / 500 = 4 ms).
+        root = ET.parse(ROOT / 'patches' / 'Diablo_III.xml').getroot()
+        slow = root.find(f"Metadata[@Name='{graphics_options.FOREGROUND_CAP_PATCH}']")
+        fast = root.find(f"Metadata[@Name='{graphics_options.FAST_FOREGROUND_CAP_PATCH}']")
+        (slow_line,), (fast_line,) = slow.iter('Line'), fast.iter('Line')
+        self.assertEqual(fast_line.get('Pattern'), slow_line.get('Pattern'))
+        self.assertEqual(fast_line.get('Value'), 'b8' + (250).to_bytes(4, 'little').hex())
+        self.assertEqual((250 + 2000) // (2 * 250), 4)
+        # The cloth floor: each of the two copies of the step has its comparison (0.005) and its
+        # floor step (0.0005) pointed at the entry's 0.004 and 0.0004, in a cave of its own.
+        cloth = root.find(f"Metadata[@Name='{graphics_options.CLOTH_STEP_PATCH}']")
+        cave_line, *loads = cloth.iter('Line')
+        self.assertEqual(struct.unpack('<2f', bytes.fromhex(cave_line.get('Value'))),
+                         struct.unpack('<2f', struct.pack('<2f', 0.004, 0.0004)))
+        self.assertEqual([l.get('Value') for l in loads], ['{rel:cloth_add:0}', '{rel:cloth_floor:1}'] * 2)
+        for line in loads:
+            pattern, at = line.get('Pattern').split(), int(line.get('At'))
+            self.assertEqual(pattern[at:at + 4], ['??'] * 4)
+            # vmovss xmm3, [rip+d] (the floor step) / vcmpltss xmm0, [rip+d], imm 1 (the floor)
+            before = pattern[at - 4:at] if line.get('Value').endswith(':0}') else pattern[at - 4:at]
+            self.assertIn(before, (['c5', 'fa', '10', '1d'], ['c5', 'fa', 'c2', '05']))
+            if before[2] == 'c2':
+                self.assertEqual(pattern[at + 4], '01')
 
     def test_the_fps_cap_patch_asks_the_second_limiter_for_200(self):
         # The game's second limiter waits (n + 2000) / (2 * n) whole ms for the setting n (150: 7 ms,
