@@ -366,7 +366,8 @@ class Diablo3PatchTests(unittest.TestCase):
         self.assertEqual(20 + 2, code.index(b'\x9d'))
     def test_cheat_monster_density(self):
         # The spawn of a population item calls a cave in place of the end of its count (0xa9725c,
-        # 10 bytes): the same four instructions, then imul ebx,ebx,density for monster items ([r13] = 1).
+        # 10 bytes): the same four instructions, then imul ebx,ebx,density for monster items ([r13] = 1)
+        # of ordinary monsters ([r15+0x80] = 0; rares are 2, GitHub #145).
         xml = ROOT / 'patches' / 'Diablo_III.xml'
         (meta,) = [m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('Name') == 'Cheat: Monster density']
         self.assertEqual(meta.get('isEnabled'), 'false')
@@ -385,7 +386,7 @@ class Diablo3PatchTests(unittest.TestCase):
             self.assertEqual(site[:1], b'\xe8')
             self.assertEqual(0xe9725c + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
             self.assertEqual(site[5:], bytes.fromhex('0f1f440000'))
-            self.assertEqual(writes[cave], bytes.fromhex('85c00f95c00fb6c001c341837d000175036bdb') +
+            self.assertEqual(writes[cave], bytes.fromhex('85c00f95c00fb6c001c341837d0001750d4183bf800000000075036bdb') +
                              bytes([int(factor)]) + b'\xc3')
 
     def test_cheat_legendary_drop_rate(self):
@@ -446,18 +447,24 @@ class Diablo3PatchTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
     def test_density_cave_runs(self):
-        # The wrapper: eax = the bonus flag, ebx = count, r13 = the spawn item (its type first).
+        # The wrapper: eax = the bonus flag, ebx = count, r13 = the spawn item (its type first),
+        # r15 = the monster's data (its rank at +0x80).
         import ctypes
-        wrapper = bytes.fromhex('53 4155 89f0 89fb 4989d5 e8') + (0x40 - 0x0f).to_bytes(4, 'little', signed=True) + \
-            bytes.fromhex('89d8 415d 5b c3')
+        wrapper = bytes.fromhex('53 4155 4157 89f0 89fb 4989d5 4989cf e8') + \
+            (0x40 - 0x14).to_bytes(4, 'little', signed=True) + bytes.fromhex('89d8 415f 415d 5b c3')
         run, memory = self.run_cave('Cheat: Monster density x3', 'density_cave', wrapper,
-                                    ctypes.c_int, [ctypes.c_int, ctypes.c_int, ctypes.c_void_p])
+                                    ctypes.c_int, [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p])
         monster, other = ctypes.c_int(1), ctypes.c_int(2)
-        self.assertEqual(run(4, 0, ctypes.addressof(monster)), 12)
-        self.assertEqual(run(4, 1, ctypes.addressof(monster)), 15)  # the +1 comes first
-        self.assertEqual(run(4, 0, ctypes.addressof(other)), 4)
-        self.assertEqual(run(4, 1, ctypes.addressof(other)), 5)
-        self.assertEqual(run(0, 0, ctypes.addressof(monster)), 0)
+        ordinary, rare = (ctypes.c_int * 33)(), (ctypes.c_int * 33)()
+        rare[32] = 2
+        m, o, n, r = (ctypes.addressof(x) for x in (monster, other, ordinary, rare))
+        self.assertEqual(run(4, 0, m, n), 12)
+        self.assertEqual(run(4, 1, m, n), 15)  # the +1 comes first
+        self.assertEqual(run(4, 0, o, n), 4)
+        self.assertEqual(run(4, 1, o, n), 5)
+        self.assertEqual(run(0, 0, m, n), 0)
+        self.assertEqual(run(1, 0, m, r), 1)   # a rare keeps its number (GitHub #145)
+        self.assertEqual(run(1, 1, m, r), 2)
         del run
         memory.close()
 

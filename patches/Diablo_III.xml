@@ -732,15 +732,18 @@
          a time in a loop (0x9afdf0, ebx times, from 0xa97270). The patch calls a cave in place of the
          instructions that finish the count (test eax,eax; setne al; movzx eax,al; add ebx,eax at 0xa9725c):
          it does the same and, for a monster item ([r13] = 1), multiplies the count by the chosen factor
-         (imul ebx,ebx,density). Champion and rare packs have their own spawn (sSpawnChampionPack) and keep
-         their number; the monsters of a pack still come with it. Nothing is saved: the areas are made again
-         for each game. -->
+         (imul ebx,ebx,density), but only when the monster is an ordinary one: the third argument (r15, the
+         monster's data) holds its rank at +0x80, 0 for ordinary monsters (seen in game), 2 for rares (the
+         check at 0xa971dc: "Only 1 rare monster allowed per spawn group"). Rares, keywardens and other
+         ranked monsters placed by population items were doubled too before (GitHub #145). Champion packs
+         have their own spawn (sSpawnChampionPack) and keep their number. Nothing is saved: the areas are
+         made again for each game. -->
     <Metadata Title="Diablo III" Name="Cheat: Monster density" Params="density" Note="More monsters in every area: each group of ordinary monsters is placed several times." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
         <PatchList>
-            <Line Type="bytes" Address="0x177bb00" Value="85c0 0f95c0 0fb6c0 01c3 41837d0001 7503 6bdb{param:density:u8} c3" Target="density_cave"/>
+            <Line Type="bytes" Address="0x177bb00" Value="85c0 0f95c0 0fb6c0 01c3 41837d0001 750d 4183bf8000000000 7503 6bdb{param:density:u8} c3" Target="density_cave"/>
             <Line Type="bytes" Address="0xe9725c" Value="e8{rel:density_cave:0} 0f1f440000" Pattern="41 8b 7f 04 e8 ?? ?? ?? ?? 83 f8 01 89 d9 83 d9 ff 85 c9 7e 23 85 c0 0f 95 c0 0f b6 c0 01 c3" At="21"/>
         </PatchList>
-        <Cave Name="density_cave" Size="21"/>
+        <Cave Name="density_cave" Size="31"/>
         <Presets>
             <Preset Name="Cheat: Monster density x2" density="2"/>
             <Preset Name="Cheat: Monster density x3" density="3"/>
