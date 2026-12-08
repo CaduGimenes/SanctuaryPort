@@ -982,7 +982,7 @@
             <Line Type="bytes" Address="0x007cf9b9" Value="7f030000" Pattern="c5 fa 10 83 d8 00 00 00 c5 fa 11 45 d8 c5 fa 10 83 dc 00 00 00 c5 fa 11 45 dc c5 fa 10 83 e0 00 00 00 c5 fa 11 45 e0 bf 81 03 00 00 e8 ?? ?? ?? ?? 48" At="40"/>
         </PatchList>
     </Metadata>
-    <!-- HP Bar First-Frame Shift Fix (PR): UpdateSingleHPBar (eboot 0x38dff0) centers HPBar_Wrapper_%d
+    <!-- HP Bar First-Frame Shift Fix (PR #149): UpdateSingleHPBar (eboot 0x38dff0) centers HPBar_Wrapper_%d
          by calling Move(screen_x - (rect.left + 0.5 * rect.width), screen_y - (rect.top + 0.5 * rect.height))
          before the wrapper is shown/laid out. When a fresh or previously unused slot has rect=[0,0,0,0]
          (e.g. when a monster takes slot 0 and bumps the player to slot 1), width and height are 0 on that

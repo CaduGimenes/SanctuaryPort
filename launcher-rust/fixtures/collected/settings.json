@@ -43,7 +43,8 @@
     "CUSA00243": [
       "Skip Intro",
       "High FPS Wall Seam Fix",
-      "Experimental: Smooth character motion above 60 FPS"
+      "Experimental: Smooth character motion above 60 FPS",
+      "HP Bar First-Frame Shift Fix"
     ]
   },
   "season_mode": "manual",
@@ -66,6 +67,7 @@
   "glyph_style": "off",
   "patches_offered": [
     "High FPS Wall Seam Fix",
-    "Experimental: Smooth character motion above 60 FPS"
+    "Experimental: Smooth character motion above 60 FPS",
+    "HP Bar First-Frame Shift Fix"
   ]
 }
