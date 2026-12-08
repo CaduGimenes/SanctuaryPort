@@ -124,6 +124,11 @@ mudar no launcher, em **Controles**):
 | Insert | menu do port (gráficos etc.; não muda) |
 | F12 | captura de tela (`user/screenshots/`) |
 
+Sair do jogo pelo menu do próprio jogo: **Menu principal → Mais → Sair**. O jogo pergunta antes, e um
+salvamento em andamento termina antes de fechar (ajuste *Quit Game in More Menu*, ligado por padrão,
+só na atualização 1.47). Ele fica no lugar de *Importar jogo salvo*, que precisa da PlayStation Network
+e apagaria todos os heróis.
+
 Nome do herói: ao criar, digite no teclado e aperte Enter (ou ✕ / A no controle).
 
 Nome do jogador (o que o jogo mostra para você, como o nome de usuário do PS4): no launcher, em

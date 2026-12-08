@@ -427,6 +427,23 @@ and `LeftTriggerZoomComponent::Update` switched to the PC slots, `0x3fb`, `0x3fd
 `0x37c`, `0x37f` in 1.00) also brings the PC observers' follow settings, which the console camera
 code does not expect: the view trails the hero, and a teleport leaves it behind for a moment.
 
+## Quit in Main Menu > More (GitHub #129)
+
+The patch *Quit Game in More Menu* (on by default, 1.47) puts a **Quit** entry in *Main Menu > More*.
+It reuses what the PS4 demo build left in the eboot:
+
+- The menu item list has 28 entries (label switch at `0x2ff350`, visibility switch at `0x2ff520`,
+  selection switch at `0x30572c`). Entry 22 is the demo's *Quit Demo*, hidden in the full game. The
+  patch points its visibility case at the one the other *More* entries use, and hides entry 20,
+  *Import Save*: that needs PlayStation Network and warns that it erases every hero.
+- Its label becomes `ConsolePause:Quit` (the pause menu's "Quit", translated in every language)
+  instead of `ConsoleDemo:QuitDemo`.
+- Selecting it opens the game's own `H2OLayout:QuitConfirm` dialog (`0x302cf0`). Its accept callback
+  (`0x3082e0`) posted the demo's event `0x1d`, which faults in the full game. It now calls the game's
+  own `exit` import with status `0x5155`. The runtime's `exit` (`src/runtime.c`, `RUNTIME_QUIT_STATUS`)
+  turns that status into the port's safe quit: it waits up to 30 s for an autosave in progress, then
+  writes the run report and closes.
+
 ## Xbox button icons
 
 The PS4 game ships Blizzard's Xbox One art unused in `CPKs/ClientCommon.cpk`: the button atlas

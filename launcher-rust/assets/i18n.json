@@ -2833,7 +2833,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Precisa das DLLs do FidelityFX SDK da AMD junto ao jogo; sem elas, usa o FSR 3.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Um FSR 4 mais leve para portáteis; precisa das mesmas DLLs.",
    "Now: FSR 4 smooths edges.": "Agora: o FSR 4 suaviza as bordas.",
-   "Not used with FSR 4, which smooths edges itself.": "Não é usado com FSR 4, que já suaviza as bordas."
+   "Not used with FSR 4, which smooths edges itself.": "Não é usado com FSR 4, que já suaviza as bordas.",
+   "Quit Game in More Menu": "Sair do jogo no menu Mais"
   },
   "es": {
    "The launcher cannot write to {}, so it cannot replace itself there. Open the releases page to download the new version by hand?": "El launcher no puede escribir en {}, así que no puede reemplazarse ahí. ¿Abrir la página de releases para descargar la versión nueva a mano?",
@@ -3465,7 +3466,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Necesita las DLL del FidelityFX SDK de AMD junto al juego; sin ellas se usa FSR 3.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Un FSR 4 más ligero para portátiles; necesita las mismas DLL.",
    "Now: FSR 4 smooths edges.": "Ahora: FSR 4 suaviza los bordes.",
-   "Not used with FSR 4, which smooths edges itself.": "No se usa con FSR 4, que ya suaviza los bordes."
+   "Not used with FSR 4, which smooths edges itself.": "No se usa con FSR 4, que ya suaviza los bordes.",
+   "Quit Game in More Menu": "Salir del juego en el menú Más"
   },
   "pl": {
    "Polish": "Polski",
@@ -3951,7 +3953,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Wymaga bibliotek DLL z FidelityFX SDK od AMD obok gry; bez nich używany jest FSR 3.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Lżejszy FSR 4 dla urządzeń przenośnych; wymaga tych samych DLL.",
    "Now: FSR 4 smooths edges.": "Teraz: FSR 4 wygładza krawędzie.",
-   "Not used with FSR 4, which smooths edges itself.": "Nieużywane z FSR 4, który sam wygładza krawędzie."
+   "Not used with FSR 4, which smooths edges itself.": "Nieużywane z FSR 4, który sam wygładza krawędzie.",
+   "Quit Game in More Menu": "Wyjście z gry w menu Więcej"
   },
   "fr": {
    "Polish": "Polonais",
@@ -4186,7 +4189,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Nécessite les DLL du FidelityFX SDK d'AMD à côté du jeu ; sans elles, FSR 3 est utilisé.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Un FSR 4 plus léger pour les consoles portables ; nécessite les mêmes DLL.",
    "Now: FSR 4 smooths edges.": "Actuellement : FSR 4 adoucit les bords.",
-   "Not used with FSR 4, which smooths edges itself.": "Inutilisé avec FSR 4, qui adoucit déjà les bords."
+   "Not used with FSR 4, which smooths edges itself.": "Inutilisé avec FSR 4, qui adoucit déjà les bords.",
+   "Quit Game in More Menu": "Quitter le jeu dans le menu Plus"
   },
   "de": {
    "Polish": "Polnisch",
@@ -4412,7 +4416,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Braucht die DLLs aus AMDs FidelityFX SDK neben dem Spiel; ohne sie wird FSR 3 genutzt.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Ein leichteres FSR 4 für Handhelds; braucht dieselben DLLs.",
    "Now: FSR 4 smooths edges.": "Jetzt: FSR 4 glättet die Kanten.",
-   "Not used with FSR 4, which smooths edges itself.": "Mit FSR 4 nicht genutzt, das Kanten selbst glättet."
+   "Not used with FSR 4, which smooths edges itself.": "Mit FSR 4 nicht genutzt, das Kanten selbst glättet.",
+   "Quit Game in More Menu": "Spiel beenden im Menü Mehr"
   },
   "it": {
    "Polish": "Polacco",
@@ -4636,7 +4641,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Richiede le DLL del FidelityFX SDK di AMD accanto al gioco; senza, si usa FSR 3.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Un FSR 4 più leggero per le console portatili; richiede le stesse DLL.",
    "Now: FSR 4 smooths edges.": "Ora: FSR 4 ammorbidisce i bordi.",
-   "Not used with FSR 4, which smooths edges itself.": "Non usato con FSR 4, che ammorbidisce già i bordi."
+   "Not used with FSR 4, which smooths edges itself.": "Non usato con FSR 4, che ammorbidisce già i bordi.",
+   "Quit Game in More Menu": "Esci dal gioco nel menu Altro"
   },
   "tr": {
    "Polish": "Lehçe",
@@ -4858,7 +4864,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Oyunun yanında AMD FidelityFX SDK DLL'leri gerekir; yoksa FSR 3 kullanılır.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "El konsolları için daha hafif bir FSR 4; aynı DLL'leri gerektirir.",
    "Now: FSR 4 smooths edges.": "Şu an: kenarları FSR 4 yumuşatıyor.",
-   "Not used with FSR 4, which smooths edges itself.": "FSR 4 ile kullanılmaz; kenarları zaten o yumuşatır."
+   "Not used with FSR 4, which smooths edges itself.": "FSR 4 ile kullanılmaz; kenarları zaten o yumuşatır.",
+   "Quit Game in More Menu": "Daha Fazla menüsünde oyundan çık"
   },
   "ar": {
    "Polish": "البولندية",
@@ -5079,7 +5086,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "يتطلب ملفات DLL من AMD FidelityFX SDK بجوار اللعبة؛ بدونها يُستخدم FSR 3.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "إصدار أخف من FSR 4 للأجهزة المحمولة؛ يتطلب ملفات DLL نفسها.",
    "Now: FSR 4 smooths edges.": "الآن: FSR 4 يُنعّم الحواف.",
-   "Not used with FSR 4, which smooths edges itself.": "لا يُستخدم مع FSR 4 الذي يُنعّم الحواف بنفسه."
+   "Not used with FSR 4, which smooths edges itself.": "لا يُستخدم مع FSR 4 الذي يُنعّم الحواف بنفسه.",
+   "Quit Game in More Menu": "الخروج من اللعبة في قائمة المزيد"
   },
   "zh": {
    "Polish": "波兰语",
@@ -5687,7 +5695,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "需要将 AMD FidelityFX SDK 的 DLL 放在游戏旁边；没有时使用 FSR 3。",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "适合掌机的轻量版 FSR 4；需要相同的 DLL。",
    "Now: FSR 4 smooths edges.": "当前：由 FSR 4 平滑边缘。",
-   "Not used with FSR 4, which smooths edges itself.": "使用 FSR 4 时不启用，FSR 4 自带边缘平滑。"
+   "Not used with FSR 4, which smooths edges itself.": "使用 FSR 4 时不启用，FSR 4 自带边缘平滑。",
+   "Quit Game in More Menu": "在“更多”菜单中退出游戏"
   },
   "ja": {
    "Polish": "ポーランド語",
@@ -5909,7 +5918,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "ゲームと同じフォルダーに AMD FidelityFX SDK の DLL が必要です。ない場合は FSR 3 を使います。",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "携帯機向けの軽い FSR 4。同じ DLL が必要です。",
    "Now: FSR 4 smooths edges.": "現在：FSR 4 が輪郭を滑らかにしています。",
-   "Not used with FSR 4, which smooths edges itself.": "FSR 4 使用時は無効（FSR 4 自体が輪郭を滑らかにします）。"
+   "Not used with FSR 4, which smooths edges itself.": "FSR 4 使用時は無効（FSR 4 自体が輪郭を滑らかにします）。",
+   "Quit Game in More Menu": "「その他」メニューにゲーム終了を追加"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -6131,7 +6141,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "게임 옆에 AMD FidelityFX SDK DLL이 필요합니다. 없으면 FSR 3를 사용합니다.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "휴대용 기기용 가벼운 FSR 4입니다. 같은 DLL이 필요합니다.",
    "Now: FSR 4 smooths edges.": "현재: FSR 4가 가장자리를 다듬습니다.",
-   "Not used with FSR 4, which smooths edges itself.": "FSR 4 사용 시에는 쓰지 않습니다. FSR 4가 직접 가장자리를 다듬습니다."
+   "Not used with FSR 4, which smooths edges itself.": "FSR 4 사용 시에는 쓰지 않습니다. FSR 4가 직접 가장자리를 다듬습니다.",
+   "Quit Game in More Menu": "더 보기 메뉴에서 게임 종료"
   },
   "id": {
    "Polish": "Polandia",
@@ -6652,7 +6663,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Perlu DLL FidelityFX SDK dari AMD di samping game; tanpanya FSR 3 dipakai.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "FSR 4 yang lebih ringan untuk perangkat genggam; perlu DLL yang sama.",
    "Now: FSR 4 smooths edges.": "Sekarang: FSR 4 menghaluskan tepi.",
-   "Not used with FSR 4, which smooths edges itself.": "Tidak dipakai dengan FSR 4, yang sudah menghaluskan tepi."
+   "Not used with FSR 4, which smooths edges itself.": "Tidak dipakai dengan FSR 4, yang sudah menghaluskan tepi.",
+   "Quit Game in More Menu": "Keluar dari game di menu Lainnya"
   },
   "cs": {
    "Trophies": "Trofeje",
@@ -7232,7 +7244,8 @@
    "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Potřebuje knihovny DLL z AMD FidelityFX SDK vedle hry; bez nich se použije FSR 3.",
    "A lighter FSR 4 for handhelds; needs the same DLLs.": "Lehčí FSR 4 pro kapesní zařízení; potřebuje stejné DLL.",
    "Now: FSR 4 smooths edges.": "Nyní: hrany vyhlazuje FSR 4.",
-   "Not used with FSR 4, which smooths edges itself.": "S FSR 4 se nepoužívá, to vyhlazuje hrany samo."
+   "Not used with FSR 4, which smooths edges itself.": "S FSR 4 se nepoužívá, to vyhlazuje hrany samo.",
+   "Quit Game in More Menu": "Ukončit hru v nabídce Další"
   }
  },
  "ru": {
@@ -7822,7 +7835,8 @@
   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Нужны DLL из AMD FidelityFX SDK рядом с игрой; без них используется FSR 3.",
   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Облегчённый FSR 4 для портативных устройств; нужны те же DLL.",
   "Now: FSR 4 smooths edges.": "Сейчас: края сглаживает FSR 4.",
-  "Not used with FSR 4, which smooths edges itself.": "Не используется с FSR 4, который сам сглаживает края."
+  "Not used with FSR 4, which smooths edges itself.": "Не используется с FSR 4, который сам сглаживает края.",
+  "Quit Game in More Menu": "Выход из игры в меню «Ещё»"
  },
  "windows_languages": {
   "25": "ru",

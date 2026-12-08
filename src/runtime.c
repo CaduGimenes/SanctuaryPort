@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#ifdef _WIN32
+#include "compat_win.h"
+#endif
 #include <stdatomic.h>
 #include <sched.h>
 #include <pthread.h>
@@ -178,7 +182,27 @@ static ABI int guest_memcmp(const void *a, const void *b, size_t size) {
     atomic_fetch_add_explicit(&memory_calls,1,memory_order_relaxed); return memcmp(a, b, size);
 }
 static ABI size_t guest_strlen(const char *text) { return strlen(text); }
+/* exit(RUNTIME_QUIT_STATUS) is the "Quit Game in More Menu" patch's request (GitHub #129): the player
+ * chose Quit in the game's own menu. It closes the game the way the port's menu and the window do:
+ * an autosave in progress finishes first (30 s at most), and nothing of the game is torn down. */
+#define RUNTIME_QUIT_STATUS 0x5155
 static ABI __attribute__((noreturn)) void guest_libc_exit(int status) {
+    if (status == RUNTIME_QUIT_STATUS) {
+        printf("Runtime: the player chose Quit in the game's menu\n");
+        fflush(stdout);
+        for (int waited = 0; waited < 3000 && runtime_savedata_busy(); ++waited) {
+            if (!waited) { printf("Quit: waiting for the game to finish saving\n"); fflush(stdout); }
+#ifdef _WIN32
+            compat_sleep_ns(10000000u);
+#else
+            struct timespec pause={0,10000000};
+            nanosleep(&pause,NULL);
+#endif
+        }
+        runtime_report();
+        fflush(NULL);
+        _Exit(0);
+    }
     printf("Runtime: guest requested exit(%d)\n", status);
     runtime_finalize(NULL);
     runtime_report();
