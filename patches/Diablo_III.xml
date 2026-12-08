@@ -979,4 +979,18 @@
             <Line Type="bytes" Address="0x007cf9b9" Value="7f030000" Pattern="c5 fa 10 83 d8 00 00 00 c5 fa 11 45 d8 c5 fa 10 83 dc 00 00 00 c5 fa 11 45 dc c5 fa 10 83 e0 00 00 00 c5 fa 11 45 e0 bf 81 03 00 00 e8 ?? ?? ?? ?? 48" At="40"/>
         </PatchList>
     </Metadata>
+    <!-- HP Bar First-Frame Shift Fix (PR): UpdateSingleHPBar (eboot 0x38dff0) centers HPBar_Wrapper_%d
+         by calling Move(screen_x - (rect.left + 0.5 * rect.width), screen_y - (rect.top + 0.5 * rect.height))
+         before the wrapper is shown/laid out. When a fresh or previously unused slot has rect=[0,0,0,0]
+         (e.g. when a monster takes slot 0 and bumps the player to slot 1), width and height are 0 on that
+         frame, placing the bar's left edge at screen_x (+36 UI units / +72 px at 1440p to the right) for
+         one frame until the layout sets width=72, height=5. If width < 1.0 or height < 0.5, apply the
+         default half-extent (-36.0, -2.5) to delta before calling Move. -->
+    <Metadata Title="Diablo III" Name="HP Bar First-Frame Shift Fix" Note="Prevents floating health bars from shifting right by half their width on the first frame a pool slot is used (for example when a monster enters the screen and moves the player bar to a new slot)." Author="LeonardoWL037" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="true">
+        <PatchList>
+            <Line Type="bytes" Value="c5fa108390000000 c5fa5c8388000000 c5f82e0544000000 7310 c5fa1006 c5fa5c053a000000 c5fa1106 c5fa108394000000 c5fa5c838c000000 c5f82e0522000000 7312 c5fa104604 c5fa5c0517000000 c5fa114604 488b03 ff6048 0000803f 00001042 0000003f 00002040" Target="hpbar_cave"/>
+            <Line Type="bytes" Address="0x0078e6a9" Value="e8{rel:hpbar_cave:0}90" Pattern="48 8d b5 00 ff ff ff 48 89 df c5 fa 58 85 9c fe ff ff c5 fa 11 95 00 ff ff ff c5 f2 5c c0 c5 fa 11 85 04 ff ff ff 48 8b 03 ff 50 48" At="38"/>
+        </PatchList>
+        <Cave Name="hpbar_cave" Size="108"/>
+    </Metadata>
 </Patch>

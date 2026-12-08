@@ -87,6 +87,10 @@ const NEW_DEFAULT_PATCHES: &[(&str, &str)] = &[
     ("CUSA00242", "Experimental: Smooth character motion above 60 FPS"),
     ("CUSA00434", "Experimental: Smooth character motion above 60 FPS"),
     ("CUSA00433", "Experimental: Smooth character motion above 60 FPS"),
+    ("CUSA00243", "HP Bar First-Frame Shift Fix"),
+    ("CUSA00242", "HP Bar First-Frame Shift Fix"),
+    ("CUSA00434", "HP Bar First-Frame Shift Fix"),
+    ("CUSA00433", "HP Bar First-Frame Shift Fix"),
 ];
 
 fn offered(saved: &Map<String, Value>) -> Vec<Value> {
@@ -346,11 +350,20 @@ mod tests {
         offer_new_default_patches(&mut saved);
         assert_eq!(
             patches(&saved),
-            ["Skip Intro", "High FPS Wall Seam Fix", "Experimental: Smooth character motion above 60 FPS"]
+            [
+                "Skip Intro",
+                "High FPS Wall Seam Fix",
+                "Experimental: Smooth character motion above 60 FPS",
+                "HP Bar First-Frame Shift Fix",
+            ]
         );
         assert_eq!(
             saved["patches_offered"],
-            json!(["High FPS Wall Seam Fix", "Experimental: Smooth character motion above 60 FPS"])
+            json!([
+                "High FPS Wall Seam Fix",
+                "Experimental: Smooth character motion above 60 FPS",
+                "HP Bar First-Frame Shift Fix",
+            ])
         );
         // Unticked by the player afterwards: it stays off.
         saved["game_patches"]["CUSA00243"] = json!(["Skip Intro"]);
