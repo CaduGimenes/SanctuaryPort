@@ -1,0 +1,69 @@
+# Builds the port and runs its tests on every pull request and every push to main: the runtime and
+# GPU core on Ubuntu 24.04 (as the release, .github/workflows/release.yml), the Python and launcher
+# tests, and the Windows cross-build. No game files are used: tests that need a dump skip themselves.
+# Formatting (cargo fmt --check) is not checked yet: the launcher is not formatted throughout.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: bash packaging/linux/ci-deps.sh
+      - name: Build
+        run: bash build.sh
+      - name: Runtime tests
+        run: bash build.sh --test
+      - name: Python tests
+        run: python3 -m unittest discover -s tests
+      - name: Launcher tests
+        run: |
+          source "$HOME/.cargo/env"
+          cd launcher-rust
+          cargo test --release --tests --lib
+      - name: Launcher clippy
+        run: |
+          source "$HOME/.cargo/env"
+          cd launcher-rust
+          cargo clippy --release --all-targets
+
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build pkg-config glslang-tools zstd \
+              libarchive-tools gcc gcc-mingw-w64-x86-64 python3 curl git ca-certificates
+          # The MSYS2 libc++ the build links against needs Clang 21 or newer; Ubuntu 24.04 has 18.
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-21 lld-21 llvm-21
+          echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          source "$HOME/.cargo/env"
+          (cd launcher-rust && rustup target add x86_64-pc-windows-gnu)
+      - name: Cross-build
+        run: |
+          source "$HOME/.cargo/env"
+          bash packaging/windows/package.sh
