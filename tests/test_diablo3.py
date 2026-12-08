@@ -331,16 +331,14 @@ class Diablo3PatchTests(unittest.TestCase):
         self.assertTrue(sites[0xb4d51c].endswith(b') + 100000 * ' + self.HERO_NONE))
 
     def test_cheat_infinite_health(self):
-        # Armor_Total (lea 0x74aef0) +1e9, Resistance_Total (lea 0x74c073, per damage type) +1e8 and
-        # Hitpoints_Regen_Per_Second_Total (lea 0x74ccb6) +1e9, for team 2 only.
+        # Armor_Total (lea 0x74aef0) +1e9 and Resistance_Total (lea 0x74c073, per damage type) +1e8,
+        # for team 2 only.
         sites = self.formula_sites(self.cheat('Cheat: Infinite health'))
-        self.assertEqual(set(sites), {0xb4aef3, 0xb4c076, 0xb4ccb9})
+        self.assertEqual(set(sites), {0xb4aef3, 0xb4c076})
         self.assertTrue(sites[0xb4aef3].startswith(b'FLOOR((Armor + Armor_Item_Total'))
         self.assertTrue(sites[0xb4aef3].endswith(b' + 1000000000 * ' + self.HERO))
         self.assertTrue(sites[0xb4c076].startswith(b'(Resistance + Resistance_All#NONE'))
         self.assertTrue(sites[0xb4c076].endswith(b' + 100000000 * ' + self.HERO_NONE))
-        self.assertTrue(sites[0xb4ccb9].startswith(b'((Hitpoints_Regen_Per_Second_Subtotal'))
-        self.assertTrue(sites[0xb4ccb9].endswith(b' + 1000000000 * ' + self.HERO))
 
     def test_cheat_no_durability_loss(self):
         # 0x5b76f0, "does this item lose durability", answers 0 (xor eax,eax; ret).
