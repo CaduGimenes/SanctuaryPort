@@ -568,7 +568,8 @@ class Diablo3PatchTests(unittest.TestCase):
         expected |= self.OFFLINE_NAMES | self.CHEATS | {
             self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
             graphics_options.FOREGROUND_CAP_PATCH, graphics_options.COOP_EFFECTS,
-            graphics_options.PC_CAMERA_ZOOM, *self.TEXT_PATCHES}
+            graphics_options.PC_CAMERA_ZOOM, *self.TEXT_PATCHES,
+            'Disable target outline', 'Disable hit flash'}  # Graphics > More (PR #124)
         self.assertEqual(names, expected)
         # The sizes, frame limits and reflection sizes are Presets of parameterised patches: each is
         # checked as the entries (1.47, 1.00) it stands for.
@@ -579,6 +580,16 @@ class Diablo3PatchTests(unittest.TestCase):
                     | {self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
                        graphics_options.FOREGROUND_CAP_PATCH, *self.TEXT_PATCHES}
                     or meta.get('Name').startswith(graphics_options.MSAA_PREFIX)):
+                continue
+            if meta.get('Name') in ('Disable target outline', 'Disable hit flash'):
+                # Each write lands on the branch or call it removes: je +0x28 -> 2-byte nop; the tail
+                # jmp -> ret; the call -> 5-byte nop.
+                for line in meta.iter('Line'):
+                    pattern, at = line.get('Pattern').split(), int(line.get('At'))
+                    self.assertIn((pattern[at], line.get('Value')),
+                                  {('74', '6690'), ('e9', 'c30f1f4000'), ('e8', '0f1f440000')})
+                    self.assertEqual(len(bytes.fromhex(line.get('Value'))),
+                                     2 if pattern[at] == '74' else 5)
                 continue
             if meta.get('Name') == graphics_options.COOP_EFFECTS:
                 # The 1 the game writes from the second local player on, found by its signature.

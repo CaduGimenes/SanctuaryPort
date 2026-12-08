@@ -22,22 +22,13 @@
     {
       "id": "main",
       "format": "ini",
-      "file": [
-        { "path": "{install}/sanctuary.ini", "if": "{install}/SanctuaryPort.exe" },
-        { "path": "{local}/sanctuaryport/sanctuary.ini" }
-      ]
+      "file": [{ "path": "{data}/sanctuary.ini" }]
     }
   ],
-  "saves": ["{install}/user/savedata", "{local}/sanctuaryport/user/savedata"],
+  "saves": ["{data}/user/savedata"],
   "folders": {
-    "saves": [
-      { "path": "{install}/user/savedata", "if": "{install}/SanctuaryPort.exe" },
-      { "path": "{local}/sanctuaryport/user/savedata" }
-    ],
-    "logs": [
-      { "path": "{install}/user", "if": "{install}/SanctuaryPort.exe" },
-      { "path": "{local}/sanctuaryport/user" }
-    ]
+    "saves": [{ "path": "{data}/user/savedata" }],
+    "logs": [{ "path": "{data}/user" }]
   },
   "settings": [
     {
