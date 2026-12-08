@@ -184,6 +184,7 @@ SANCTUARY_GAME_DIR=~/Games/PS4/CUSA00243 SANCTUARY_PATCH_DIR=~/Games/PS4/CUSA002
   |---|---|
   | W A S D | left stick (move) |
   | Arrow keys | right stick (evade) |
+  | *(none; pick one in Controls)* | Evade: while held, W A S D roll your hero instead of walking |
   | Space | ✕ |
   | Left Shift | ○ |
   | Left mouse button / right mouse button | □ / △ |

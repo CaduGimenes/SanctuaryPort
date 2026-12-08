@@ -160,7 +160,10 @@ pub static WHEEL_ROWS: [ControlRow; 2] = [
     row("wheel_cw", "Wheel Down", None),
     row("wheel_ccw", "Wheel Up", None),
 ];
-pub static KEY_ACTIONS: [&ControlRow; 10] = [
+/// GitHub #113: a key that, held, turns the move keys into the right stick, the evade roll. It has
+/// no key by default ("None": the runtime gets nothing until one is chosen).
+pub static EVADE_ROWS: [ControlRow; 1] = [row("evade_mod", "None", None)];
+pub static KEY_ACTIONS: [&ControlRow; 11] = [
     &STICK_ROWS[0],
     &STICK_ROWS[1],
     &STICK_ROWS[2],
@@ -171,6 +174,7 @@ pub static KEY_ACTIONS: [&ControlRow; 10] = [
     &STICK_ROWS[7],
     &WHEEL_ROWS[0],
     &WHEEL_ROWS[1],
+    &EVADE_ROWS[0],
 ];
 /// Settings layout: 4 = remappable keyboard stick directions, 5 = the stick rows saved, 6 = the
 /// wheel-turn keys, the layout this launcher writes (`migrate_controls`).
@@ -206,7 +210,11 @@ pub fn table_rows(kind: Kind) -> Vec<&'static ControlRow> {
     if kind != Kind::Key {
         return CONTROLS.iter().collect();
     }
-    let mut rows: Vec<&'static ControlRow> = STICK_ROWS.iter().chain(WHEEL_ROWS.iter()).collect();
+    let mut rows: Vec<&'static ControlRow> = STICK_ROWS
+        .iter()
+        .chain(WHEEL_ROWS.iter())
+        .chain(EVADE_ROWS.iter())
+        .collect();
     rows.extend(CONTROLS.iter());
     rows
 }
@@ -1035,6 +1043,17 @@ mod tests {
         assert!(spec.contains("cross=W"));
         let invalid = json!({"key": {"move_up": "T,cross=H"}});
         assert!(!keyboard_map(&invalid).contains("move_up="));
+    }
+
+    /// #113: the evade key has none by default, so nothing is sent until one is chosen.
+    #[test]
+    fn the_evade_key_is_sent_only_once_chosen() {
+        assert!(!keyboard_map(&json!({})).contains("evade_mod"));
+        assert!(!keyboard_map(&json!({"key": {"evade_mod": "None"}})).contains("evade_mod"));
+        let chosen = json!({"key": {"evade_mod": "Left Alt"}});
+        assert!(keyboard_map(&chosen).split(',').any(|e| e == "evade_mod=Left Alt"));
+        let alternative = json!({"key_alt": {"evade_mod": "V"}});
+        assert!(keyboard_map(&alternative).split(',').any(|e| e == "evade_mod=V"));
     }
 
     #[test]

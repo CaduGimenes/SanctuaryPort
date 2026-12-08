@@ -102,6 +102,22 @@ int main(void) {
     still.left_x=still.left_y=still.right_x=still.right_y=128;
     key_sticks(&still,LOOK_RIGHT|MOVE_UP);
     assert(still.right_x==255 && still.right_y==128 && still.left_y==0 && still.left_x==128);
+    /* #113: evade_mod has no key by default; held, the move keys push the right stick instead. */
+    for (size_t i=0;i<key_map.count;++i) assert(key_map.entries[i].ps!=EVADE_MOD);
+    ButtonMap evade=key_map;
+    assert(apply_button_map(&evade,"evade_mod=Left Alt",true)==1);
+    assert(pressed_by(&evade,SDL_SCANCODE_LALT)==EVADE_MOD && pressed_by(&evade,SDL_SCANCODE_W)==MOVE_UP);
+    PadData roll={0};
+    roll.left_x=roll.left_y=roll.right_x=roll.right_y=128;
+    key_sticks(&roll,EVADE_MOD|MOVE_UP|MOVE_RIGHT);
+    assert(roll.left_x==128 && roll.left_y==128 && roll.right_y==0 && roll.right_x==255);
+    PadData alone={0};
+    alone.left_x=alone.left_y=alone.right_x=alone.right_y=128;
+    key_sticks(&alone,EVADE_MOD);
+    assert(alone.left_x==128 && alone.left_y==128 && alone.right_x==128 && alone.right_y==128);
+    assert(apply_button_map(&evade,"evade_mod=None",true)==1 && pressed_by(&evade,SDL_SCANCODE_LALT)==0);
+    ButtonMap evade_pad=pad_map;
+    assert(apply_button_map(&evade_pad,"evade_mod=a",false)==0); /* keyboard only */
     /* The reporter's layout: right stick on 7 8 9 0, the d-pad on the arrows. An arrow presses the
      * d-pad only, and the right stick follows its own keys only. */
     ButtonMap report=key_map;

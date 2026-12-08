@@ -42,7 +42,10 @@ enum {
     LOOK_UP=0x4000000, LOOK_DOWN=0x8000000, LOOK_LEFT=0x10000000, LOOK_RIGHT=0x20000000,
     /* Keys that turn the left stick around a circle, for the radial menus (turn_wheel). */
     WHEEL_CW=0x40000, WHEEL_CCW=0x80000, WHEEL_KEYS=WHEEL_CW|WHEEL_CCW,
-    STICK_KEYS=MOVE_UP|MOVE_DOWN|MOVE_LEFT|MOVE_RIGHT|LOOK_UP|LOOK_DOWN|LOOK_LEFT|LOOK_RIGHT|WHEEL_KEYS,
+    /* Held with the move_* keys, they push the right stick (the evade roll) instead of the left
+     * one (#113). No key by default. */
+    EVADE_MOD=0x200000,
+    STICK_KEYS=MOVE_UP|MOVE_DOWN|MOVE_LEFT|MOVE_RIGHT|LOOK_UP|LOOK_DOWN|LOOK_LEFT|LOOK_RIGHT|WHEEL_KEYS|EVADE_MOD,
 };
 typedef struct { uint16_t x, y; uint8_t id, reserve[3]; } PadTouch;
 typedef struct {
@@ -297,7 +300,8 @@ static SDL_Gamepad *extra_gamepad(int user) { refresh_extra_pads(); return extra
  * The keyboard map also takes the stick directions, move_up/down/left/right (left stick, WASD) and
  * look_up/down/left/right (right stick, arrow keys): a remapped direction no longer follows its
  * default key (#105: the arrows kept moving the right stick whatever keys were chosen), and
- * wheel_cw/wheel_ccw, the keys that turn the left stick around a radial menu (turn_wheel, #112).
+ * wheel_cw/wheel_ccw, the keys that turn the left stick around a radial menu (turn_wheel, #112),
+ * and evade_mod, a key that, held, turns the move_* keys into the right stick: the roll (#113).
  * touchpad_left (alias touchpad) and touchpad_right are the two sides of the touchpad click:
  * photo mode and the pause menu. Back/View (Share on a DualSense) is the right click, and with
  * L1 held the left one. Gamepad sticks, triggers, the real touchpad click and the overlay shortcuts are
@@ -309,7 +313,7 @@ static const struct { const char *name; uint32_t ps; } ps_names[]={
     {"up",BTN_UP}, {"down",BTN_DOWN}, {"left",BTN_LEFT}, {"right",BTN_RIGHT},
     {"move_up",MOVE_UP}, {"move_down",MOVE_DOWN}, {"move_left",MOVE_LEFT}, {"move_right",MOVE_RIGHT},
     {"look_up",LOOK_UP}, {"look_down",LOOK_DOWN}, {"look_left",LOOK_LEFT}, {"look_right",LOOK_RIGHT},
-    {"wheel_cw",WHEEL_CW}, {"wheel_ccw",WHEEL_CCW},
+    {"wheel_cw",WHEEL_CW}, {"wheel_ccw",WHEEL_CCW}, {"evade_mod",EVADE_MOD},
 };
 /* Mouse sources of the keyboard map, numbered above every SDL scancode. Buttons are sampled like
  * keys; the wheel has no held state, so each notch becomes a short press (WHEEL_PRESS_US down,
@@ -505,6 +509,14 @@ static void key_axis(uint8_t *axis, bool negative, bool positive) {
 }
 /* The sticks of the held keyboard-map sources (`held`: their PS4 buttons and stick directions). */
 static void key_sticks(PadData *d, uint32_t held) {
+    if (held & EVADE_MOD) { /* the move keys push the right stick: the evade roll */
+        const uint32_t move=held & (MOVE_UP|MOVE_DOWN|MOVE_LEFT|MOVE_RIGHT);
+        held&=~move;
+        if (move & MOVE_UP) held|=LOOK_UP;
+        if (move & MOVE_DOWN) held|=LOOK_DOWN;
+        if (move & MOVE_LEFT) held|=LOOK_LEFT;
+        if (move & MOVE_RIGHT) held|=LOOK_RIGHT;
+    }
     key_axis(&d->left_x,held & MOVE_LEFT,held & MOVE_RIGHT);
     key_axis(&d->left_y,held & MOVE_UP,held & MOVE_DOWN);
     key_axis(&d->right_x,held & LOOK_LEFT,held & LOOK_RIGHT);

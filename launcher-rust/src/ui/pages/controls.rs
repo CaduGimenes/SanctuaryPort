@@ -80,6 +80,7 @@ pub const ACTION_NAMES: &[(&str, &str)] = &[
     ("look_right", "Right stick right"),
     ("wheel_cw", "Turn wheel clockwise"),
     ("wheel_ccw", "Turn wheel counter-clockwise"),
+    ("evade_mod", "Evade: hold with the movement keys"),
 ];
 
 const KEY_NOTE: &str = "Click a box, then press a key, click a mouse button or turn the wheel (it gives up after {} seconds). An input already used by another button swaps with it; the arrow puts one button back on its default. Touchpad right opens the game's pause menu. Insert always opens the port's menu and cannot be bound. Applied when the game starts.";

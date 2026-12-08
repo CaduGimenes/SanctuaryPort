@@ -839,6 +839,9 @@ mod tests {
             .collect();
         for row in table_rows(Kind::Key) {
             let input = crate::core::controls::default_input(row, Kind::Key).unwrap_or_default();
+            if input.eq_ignore_ascii_case("none") {
+                continue; // a row without a default key (#113's evade key)
+            }
             assert!(ids.contains(&input.to_lowercase()), "{input}");
         }
     }

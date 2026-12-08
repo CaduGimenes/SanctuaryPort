@@ -107,6 +107,7 @@ mudar no launcher, em **Controles**):
 |---|---|
 | W A S D | analógico esquerdo (andar) |
 | setas | analógico direito (esquiva) |
+| *(nenhuma; escolha em Controles)* | Esquivar: enquanto segura, W A S D fazem o herói rolar em vez de andar |
 | Espaço | ✕ |
 | Shift esquerdo | ○ |
 | botão esquerdo / direito do mouse | □ / △ |
