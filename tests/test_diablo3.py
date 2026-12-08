@@ -411,6 +411,70 @@ class Diablo3PatchTests(unittest.TestCase):
             self.assertEqual(code[:16], bytes.fromhex('c5fa5905080000004883c4085b5dc3cc'))
             self.assertEqual(struct.unpack('<f', code[16:20])[0], float(factor))
 
+    @staticmethod
+    def run_cave(name, cave_name, wrapper, restype, argtypes):
+        """The cave of cheat `name`, compiled into executable memory after a wrapper (machine code that
+        sets up the registers of its site and calls or jumps to the cave at its offset 0x40 + rel32
+        filled in by the caller's bytes); returns the wrapper as a ctypes function and its memory."""
+        import ctypes
+        import mmap
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        caves = {}
+        writes = dict(patches.compile_patches(xml, [name], '01.47', [(0, 0x1800000)], caves=caves))
+        code = writes[caves[cave_name]]
+        memory = mmap.mmap(-1, 0x1000, prot=mmap.PROT_READ | mmap.PROT_WRITE | mmap.PROT_EXEC)
+        memory[0:len(wrapper)] = wrapper
+        memory[0x40:0x40 + len(code)] = code
+        address = ctypes.addressof(ctypes.c_char.from_buffer(memory))
+        return ctypes.CFUNCTYPE(restype, *argtypes)(address), memory
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_gold_cave_runs(self):
+        # The wrapper: r15d = currency, rbx = amount, test rbx,rbx (the flags of the site), call the
+        # cave, then return (rdx << 8) | setg: the amount 0x58cbd0 gets and the flag the setg reads.
+        import ctypes
+        wrapper = bytes.fromhex('53 4154 4157 4189ff 4889f3 4d31e4 4885db e8') + \
+            (0x40 - 0x16).to_bytes(4, 'little', signed=True) + \
+            bytes.fromhex('0f9fc1 0fb6c9 4889d0 48c1e008 4809c8 415f 415c 5b c3')
+        run, memory = self.run_cave('Cheat: Gold is never spent', 'gold_cave', wrapper,
+                                    ctypes.c_int64, [ctypes.c_int, ctypes.c_int64])
+        self.assertEqual(run(0, -500), 0)               # gold spent: nothing taken
+        self.assertEqual(run(0, 750), (750 << 8) | 1)   # gold earned: as before
+        self.assertEqual(run(3, -20), (-20 << 8) | 0)   # other currencies: spent as before
+        self.assertEqual(run(3, 20), (20 << 8) | 1)
+        del run
+        memory.close()
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_density_cave_runs(self):
+        # The wrapper: eax = the bonus flag, ebx = count, r13 = the spawn item (its type first).
+        import ctypes
+        wrapper = bytes.fromhex('53 4155 89f0 89fb 4989d5 e8') + (0x40 - 0x0f).to_bytes(4, 'little', signed=True) + \
+            bytes.fromhex('89d8 415d 5b c3')
+        run, memory = self.run_cave('Cheat: Monster density x3', 'density_cave', wrapper,
+                                    ctypes.c_int, [ctypes.c_int, ctypes.c_int, ctypes.c_void_p])
+        monster, other = ctypes.c_int(1), ctypes.c_int(2)
+        self.assertEqual(run(4, 0, ctypes.addressof(monster)), 12)
+        self.assertEqual(run(4, 1, ctypes.addressof(monster)), 15)  # the +1 comes first
+        self.assertEqual(run(4, 0, ctypes.addressof(other)), 4)
+        self.assertEqual(run(4, 1, ctypes.addressof(other)), 5)
+        self.assertEqual(run(0, 0, ctypes.addressof(monster)), 0)
+        del run
+        memory.close()
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_legendary_cave_runs(self):
+        # The wrapper is the function's frame (push rbp; push rbx; push rax) and jumps to the cave,
+        # which returns from it with xmm0 multiplied.
+        import ctypes
+        wrapper = bytes.fromhex('55 53 50 e9') + (0x40 - 0x08).to_bytes(4, 'little', signed=True)
+        run, memory = self.run_cave('Cheat: Legendary drop rate x5', 'legendary_cave', wrapper,
+                                    ctypes.c_float, [ctypes.c_float])
+        self.assertEqual(run(1.0), 5.0)
+        self.assertEqual(run(1.5), 7.5)
+        del run
+        memory.close()
+
     def test_mystic_patch_is_off_and_hides_only_the_act_i_unlock(self):
         # GitHub #79: off by default; the call to the cave replaces the mov ebx,eax / cmp ebx,-1 after
         # the QuestRange lookup, and the cave turns A1_MysticUnlock's SNO into -1 (no such range:

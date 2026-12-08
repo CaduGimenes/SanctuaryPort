@@ -71,7 +71,8 @@ class EquivalenceTests(unittest.TestCase):
         for name in names:
             patch = next(p for prefix, p in FAMILIES if name.startswith(prefix))
             self.assertEqual(self.presets[name][0], patch, name)
-        self.assertEqual(sorted(n for n in self.presets), sorted(names))
+        # The stepped cheats (monster density, legendary drop rate) were Presets from the start.
+        self.assertEqual(sorted(n for n in self.presets if not n.startswith('Cheat: ')), sorted(names))
 
     def test_the_worked_out_values_are_the_presets(self):
         for name in before_names():
