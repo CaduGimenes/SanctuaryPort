@@ -29,6 +29,7 @@ public:
         vk::Image image;
         vk::ImageView view;
         u32 width, height;
+        vk::Format format = vk::Format::eUndefined;
     };
     struct Frame {
         vk::CommandBuffer cmdbuf;

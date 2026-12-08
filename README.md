@@ -241,6 +241,15 @@ See [docs/DIABLO3.md](docs/DIABLO3.md) for the Diablo III specifics (game profil
 icon replacement, PKG installer, debugging switches and reverse-engineering helpers) and
 [docs/](docs/) for the shared runtime and GPU core.
 
+### Optional FSR 4 (AMD FidelityFX SDK, Windows)
+
+On Windows, you can use **FSR 4 (AMD FidelityFX SDK)** or **FSR 4 Lite** (tuned for handhelds/iGPUs) by downloading `amd_fidelityfx_loader_vk.dll` and `amd_fidelityfx_upscaler_vk.dll` from AMD GPUOpen's FidelityFX SDK v2.4+ release and placing them next to `sanctuary-probe.exe` in `bin/`:
+
+- `SANCTUARY_FFX_LOADER_VK`: explicit path to `amd_fidelityfx_loader_vk.dll` (overrides loading from `bin/`).
+- `SANCTUARY_FSR4_VERSION`: case-insensitive substring match to force a specific FidelityFX provider name (otherwise the newest FSR 4.x provider from the driver or DLL is chosen automatically).
+- `SANCTUARY_FSR4_LITE=1`: prefer a `"Lite"` FSR 4 provider when available.
+- `SANCTUARY_FSR4_ALLOW_FSR3=1`: allow selecting an FSR 3.x provider from the FidelityFX SDK if no FSR 4.x provider is available.
+
 ## Credits
 
 SanctuaryPort stands on the work of others:

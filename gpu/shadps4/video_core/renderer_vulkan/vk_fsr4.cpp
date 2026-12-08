@@ -14,6 +14,7 @@
 #include "ffx_vk_fsr4_v07_assets.h"
 #include "sanctuary_settings.h"
 #include "video_core/renderer_vulkan/fsr411/fsr411.h"
+#include "video_core/renderer_vulkan/vk_fsr412.h"
 #include "video_core/renderer_vulkan/vk_instance.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 
@@ -71,6 +72,8 @@ struct Fsr4Upscaler::Impl {
     std::unique_ptr<Fsr411::Upscaler> fsr411;
     std::deque<u64> fsr411_ticks; ///< scheduler ticks of its recent frames (constant ring)
     std::string fsr411_described;
+    // sanctuary: FSR 4.1.2 / Lite via AMD FidelityFX SDK v2.4+ Vulkan API (amd_fidelityfx_loader_vk).
+    std::unique_ptr<Fsr412Upscaler> fsr412;
 
     Impl(const Instance& instance_, Scheduler& scheduler_)
         : instance{instance_}, scheduler{scheduler_} {}
@@ -275,8 +278,46 @@ struct Fsr4Upscaler::Impl {
         return true;
     }
 
+    bool Record412(const Frame& f, bool prefer_lite) {
+        if (!fsr412) {
+            fsr412 = std::make_unique<Fsr412Upscaler>(instance, scheduler);
+        }
+        Fsr412Upscaler::Frame g;
+        g.cmdbuf = f.cmdbuf;
+        g.color = {f.color.image, f.color.view, f.color.width, f.color.height, f.color.format};
+        g.depth = {f.depth.image, f.depth.view, f.depth.width, f.depth.height, f.depth.format};
+        g.motion = {f.motion.image, f.motion.view, f.motion.width, f.motion.height, f.motion.format};
+        g.output = {f.output.image, f.output.view, f.output.width, f.output.height, f.output.format};
+        g.render_width = f.render_width;
+        g.render_height = f.render_height;
+        g.preset = f.preset;
+        g.prefer_lite = prefer_lite;
+        g.jitter = f.jitter;
+        g.frame_ms = f.frame_ms;
+        g.near_plane = f.near_plane;
+        g.far_plane = f.far_plane;
+        g.vertical_fov = f.vertical_fov;
+        g.sharpness = f.sharpness;
+        g.sharpen = f.sharpen;
+        g.reset = f.reset;
+        g.auto_exposure = f.auto_exposure;
+        if (!fsr412->Record(g)) {
+            Fail(fsr412->Problem() ? fsr412->Problem() : "FSR 4.1.2 failed", fsr412->Fatal());
+            return false;
+        }
+        problem.clear();
+        return true;
+    }
+
     bool Record(const Frame& f) {
-        if (SanctuarySettings::Get().upscaler == SanctuarySettings::UpscalerFsr411) {
+        const int selected = SanctuarySettings::Get().upscaler;
+        if (selected == SanctuarySettings::UpscalerFsr412) {
+            return Record412(f, false);
+        }
+        if (selected == SanctuarySettings::UpscalerFsr412Lite) {
+            return Record412(f, true);
+        }
+        if (selected == SanctuarySettings::UpscalerFsr411) {
             return Record411(f);
         }
         if (fatal) {

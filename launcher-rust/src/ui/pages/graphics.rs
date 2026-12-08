@@ -30,6 +30,8 @@ pub const RESTART_MARK: &str = "↻";
 pub const FXAA_HINT: &str = "Smooths edges at almost no cost.";
 /// The FXAA hint while FSR 3 is on (FSR 3 replaces it).
 pub const FXAA_OFF_HINT: &str = "Not used with FSR 3, which smooths edges itself.";
+/// The FXAA hint while FSR 4 is on (FSR 4 replaces it).
+pub const FXAA_OFF_FSR4_HINT: &str = "Not used with FSR 4, which smooths edges itself.";
 /// The note under Dynamic resolution; the translation tables key on this text.
 pub const DYNRES_HINT: &str = "Lowers the scene in heavy fights to keep the FPS.";
 /// The note under V-Sync.
@@ -54,20 +56,34 @@ pub const TARGET_OUTLINE_HINT: &str = "Hides the outline around the monster or o
 pub const HIT_FLASH_HINT: &str = "Removes the flash when something is hit.";
 
 /// The Upscaling choices: (id, English label, hint).
-pub const UPSCALING: [(&str, &str, &str); 3] = [
+pub const UPSCALING: &[(&str, &str, &str)] = &[
     ("off", "Off", "A plain stretch when the resolution is below the screen."),
     ("fsr1", "FSR 1", "Enlarges with more detail than a plain stretch."),
     ("fsr3", "FSR 3", "Also smooths edges; heavy on handhelds."),
+    #[cfg(windows)]
+    (
+        "fsr412",
+        "FSR 4 (AMD FidelityFX SDK)",
+        "Windows only: needs amd_fidelityfx_loader_vk.dll and amd_fidelityfx_upscaler_vk.dll in bin/.",
+    ),
+    #[cfg(windows)]
+    (
+        "fsr412_lite",
+        "FSR 4 Lite (AMD FidelityFX SDK)",
+        "Windows only: lighter FSR 4 preset; needs the FidelityFX DLLs in bin/.",
+    ),
 ];
 
-/// The stored Upscaling choice: FSR 3 wins over FSR 1, as in the game.
+/// The stored Upscaling choice: temporal AA wins over FSR 1, as in the game.
 pub fn upscaling_now(state: &State) -> &'static str {
-    if state.store.text("temporal_aa") == "fsr3" {
-        "fsr3"
-    } else if state.store.flag("fsr1") {
-        "fsr1"
-    } else {
-        "off"
+    match state.store.text("temporal_aa").as_str() {
+        "fsr3" => "fsr3",
+        #[cfg(windows)]
+        "fsr412" => "fsr412",
+        #[cfg(windows)]
+        "fsr412_lite" => "fsr412_lite",
+        _ if state.store.flag("fsr1") => "fsr1",
+        _ => "off",
     }
 }
 
@@ -85,13 +101,13 @@ fn msaa_on(state: &State) -> bool {
 
 /// What the edge smoothing choices do now, in one line (English, the translation key).
 pub fn anti_aliasing_now(state: &State) -> &'static str {
-    let fsr3 = state.store.text("temporal_aa") == "fsr3";
-    match (fsr3, msaa_on(state), state.store.flag("fxaa")) {
-        (true, _, _) => "Now: FSR 3 smooths edges.",
-        (false, true, true) => "Now: MSAA and FXAA smooth edges.",
-        (false, false, true) => "Now: FXAA smooths edges.",
-        (false, true, false) => "Now: only MSAA smooths edges.",
-        (false, false, false) => "Now: no edge smoothing.",
+    match (state.store.text("temporal_aa").as_str(), msaa_on(state), state.store.flag("fxaa")) {
+        ("fsr412" | "fsr412_lite", _, _) => "Now: FSR 4 smooths edges.",
+        ("fsr3", _, _) => "Now: FSR 3 smooths edges.",
+        (_, true, true) => "Now: MSAA and FXAA smooth edges.",
+        (_, false, true) => "Now: FXAA smooths edges.",
+        (_, true, false) => "Now: only MSAA smooths edges.",
+        (_, false, false) => "Now: no edge smoothing.",
     }
 }
 
@@ -140,7 +156,13 @@ pub fn view(state: &State) -> Element<'_, Message> {
     let hint = |english: &str| tr(lang, english);
     let ini = |key: &str| state.store.text(key);
     let restart = |english: &str| format!("{}  {RESTART_MARK}", tr(lang, english));
-    let fsr3 = upscaling_now(state) == "fsr3";
+    let now = upscaling_now(state);
+    let temporal_on = matches!(now, "fsr3" | "fsr412" | "fsr412_lite");
+    let fxaa_off_hint = if matches!(now, "fsr412" | "fsr412_lite") {
+        FXAA_OFF_FSR4_HINT
+    } else {
+        FXAA_OFF_HINT
+    };
 
     let aspect = min_width(
         SELECT_MIN,
@@ -150,15 +172,15 @@ pub fn view(state: &State) -> Element<'_, Message> {
     );
     let upscaling_hint = UPSCALING
         .iter()
-        .find(|(id, _, _)| *id == upscaling_now(state))
+        .find(|(id, _, _)| *id == now)
         .map_or("", |(_, _, hint)| *hint);
-    let fxaa: Element<'_, Message> = if fsr3 {
+    let fxaa: Element<'_, Message> = if temporal_on {
         toggle_row(
             state.rtl,
             "FXAA",
             false,
             None::<fn(bool) -> Message>,
-            Some(&hint(FXAA_OFF_HINT)),
+            Some(&hint(fxaa_off_hint)),
         )
     } else {
         checkbox(state.rtl, "fxaa", "FXAA", state.store.flag("fxaa"), Some(&hint(FXAA_HINT)))

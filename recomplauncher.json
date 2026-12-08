@@ -56,13 +56,15 @@
     {
       "id": "upscaler",
       "label": "Upscaling",
-      "help": "FSR 3.1 works on any GPU. TAA smooths edges at the render resolution.",
+      "help": "FSR 3.1 works on any GPU. FSR 4 (AMD FidelityFX SDK) is Windows-only and requires amd_fidelityfx_loader_vk.dll and amd_fidelityfx_upscaler_vk.dll from AMD GPUOpen's FidelityFX SDK v2.4+ release in bin/. TAA smooths edges at the render resolution.",
       "choices": [
-        { "label": "Off", "set": { "upscaler": "off" } },
-        { "label": "FSR 3.1", "set": { "upscaler": "fsr3" } },
-        { "label": "TAA", "set": { "upscaler": "taa" } }
+        { "label": "Off", "set": { "upscaler": "off", "temporal_aa": "off" } },
+        { "label": "FSR 3.1", "set": { "upscaler": "fsr3", "temporal_aa": "fsr3" } },
+        { "label": "FSR 4 (AMD FidelityFX SDK, Windows only)", "set": { "upscaler": "fsr412", "temporal_aa": "fsr412" } },
+        { "label": "FSR 4 Lite (AMD FidelityFX SDK, Windows only)", "set": { "upscaler": "fsr412_lite", "temporal_aa": "fsr412_lite" } },
+        { "label": "TAA", "set": { "upscaler": "taa", "temporal_aa": "off" } }
       ],
-      "defaults": { "upscaler": "off" }
+      "defaults": { "upscaler": "off", "temporal_aa": "off" }
     },
     {
       "id": "anti_aliasing",
