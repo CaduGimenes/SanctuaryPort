@@ -453,6 +453,19 @@ It reuses what the PS4 demo build left in the eboot:
 - Builds between 1.00 and 1.47 have neither layout's signatures unless they match one of them; there
   the patch is left out and the menu stays as it was.
 
+## A New Dawn after Act IV (GitHub #108)
+
+Killing Diablo asks for cinematic 400, Act V's *The Shadow of Death* (the message handler at
+`0x25ff82` calls play, `0xabb10`, with id 400), and never for Act IV's outro, `Cinematic_5_Outro.ogv`
+(*A New Dawn*), which only the Cinematics menu plays (`0x157250`; the outro name comes from
+`0xab770`: Act IV -> `Cinematic_5_Outro`, Act V -> each class's ending). The patch *A New Dawn after
+Act IV* (off by default) sends that call to a cave: for id 400 while the current act (`0x54eda0`, act x
+100) is still 300, it plays the outro (`0xac1c0`, not RoS) with an end callback that then plays 400 as
+the game would have. Starting Act V from the menu is already Act V and is left alone; the new hero's
+Act V intro goes through `0x309767`, not this call. 1.00: play `0x723a0` called at `0x1cda9b`, act
+`0x429d60`, outro `0x72a20`. With the patch on, both builds enter and play games normally and other
+cinematics pass through the cave unchanged; the Diablo fight itself has not been played with it.
+
 ## Xbox button icons
 
 The PS4 game ships Blizzard's Xbox One art unused in `CPKs/ClientCommon.cpk`: the button atlas

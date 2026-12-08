@@ -223,6 +223,9 @@ SANCTUARY_GAME_DIR=~/Games/PS4/CUSA00243 SANCTUARY_PATCH_DIR=~/Games/PS4/CUSA002
 
 ## Known issues
 
+- **A New Dawn after Act IV (experimental, off by default):** the console campaign goes from Diablo
+  straight to Act V's *The Shadow of Death* and skips Act IV's ending, *A New Dawn*. The patch *A New
+  Dawn after Act IV* plays it first (1.00 and 1.47; GitHub #108). Not yet seen in a full playthrough.
 - The analog stick icons still read L3/R3 with Xbox icons on; Nintendo letters are not drawn yet.
 - Ultrawide: 21:9 (2560x1080, 3440x1440, 3840x1600) and 32:9 (5120x1440) render resolutions, with
   the camera widened to them (Graphics > Aspect ratio); 2560x1080 checked in game, the others

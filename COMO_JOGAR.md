@@ -129,6 +129,10 @@ salvamento em andamento termina antes de fechar (ajuste *Quit Game in Main Menu*
 na versão 1.00 e na atualização 1.47). O menu *Mais* deixa de mostrar *Importar jogo salvo*, que precisa da PlayStation Network
 e apagaria todos os heróis.
 
+Vídeo *A New Dawn* depois do Ato IV (experimental, desligado por padrão): a versão de console pula o
+vídeo de final do Ato IV e vai direto para *The Shadow of Death*, do Ato V. Ligue o ajuste *A New Dawn after
+Act IV* em Jogo → Ajustes para ver os dois, nesta ordem. Ainda não foi visto numa campanha inteira.
+
 Nome do herói: ao criar, digite no teclado e aperte Enter (ou ✕ / A no controle).
 
 Nome do jogador (o que o jogo mostra para você, como o nome de usuário do PS4): no launcher, em

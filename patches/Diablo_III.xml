@@ -277,6 +277,40 @@
         <!-- exitstub: the game's exit import (its PLT entry), found from the exit call that ends _start. -->
         <Target Name="exitstub" Address="0x0040151b" Pattern="89 c3 89 df e8 ?? ?? ?? ?? 89 df e8 ?? ?? ?? ??" At="12" Ref="1" Tail="0"/>
     </Metadata>
+    <!-- A New Dawn after Act IV (GitHub #108). Killing Diablo in the console campaign asks for cinematic
+         400, Act V's "The Shadow of Death" (message handler 0x25ff82 -> play 0xabb10 with id 400 and the
+         no-logo flag), and never for Act IV's outro, Cinematic_5_Outro.ogv ("A New Dawn"), which only the
+         Cinematics menu plays (outro 0xab770: act IV -> Cinematic_5_Outro, act V -> each class's ending).
+         The call to play (0x25ff95) goes to ndcave first: for id 400 while the current act (0x54eda0, act
+         x 100) is still Act IV (300), it plays the outro (0xac1c0, isRoS 0) with ndchain as its end
+         callback, which then plays cinematic 400 as the game would have; anything else goes on to play
+         unchanged. Starting Act V from the menu is already Act V, so it is left alone. Not seen in game
+         (needs the Diablo fight): off by default. -->
+    <Metadata Title="Diablo III" Name="A New Dawn after Act IV" Note="Plays Act IV's ending cinematic, A New Dawn, after Diablo is defeated and before Act V's The Shadow of Death; the console version skips it (GitHub #108). Experimental: not yet seen in a full playthrough." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Value="81ff90010000 7526 575651 e8{rel:act:0} 595e5f 3d2c010000 7514 890d{rel:ndsaved:0} 31ff 488d35{rel:ndchain:0} e9{rel:outro:0} 31d2 e9{rel:play:0} 8b0d{rel:ndsaved:0} bf90010000 be01000000 31d2 e9{rel:play:0}" Target="ndcave"/>
+            <Line Type="bytes" Address="0x0065ff96" Value="{rel:ndcave:0}" Pattern="81 fb 90 01 00 00 89 df 44 89 f1 0f 94 c0 31 d2 0f b6 f0 e8 ?? ?? ?? ??" At="20"/>
+        </PatchList>
+        <Cave Name="ndcave" Size="76"/>
+        <Cave Name="ndsaved" Size="4" Region="data"/>
+        <Target Name="ndchain" Cave="ndcave" At="53"/>
+        <Target Name="play" Address="0x004abb10" Pattern="81 fb 90 01 00 00 89 df 44 89 f1 0f 94 c0 31 d2 0f b6 f0 e8 ?? ?? ?? ??" At="20" Ref="1" Tail="0"/>
+        <Target Name="act" Address="0x0094eda0" Pattern="e8 ?? ?? ?? ?? 89 c3 48 8d 05 ?? ?? ?? ?? 4c 8d 35 ?? ?? ?? ?? 81 fb 90 01 00 00" At="1" Ref="1" Tail="0"/>
+        <Target Name="outro" Address="0x004ac1c0" Pattern="0f b6 f8 4c 89 f6 48 81 c4 70 03 00 00 5b 41 5c 41 5e 41 5f 5d e9 ?? ?? ?? ??" At="22" Ref="1" Tail="0"/>
+    </Metadata>
+    <!-- The same for 1.00: play 0x723a0 called at 0x1cda9b, act 0x429d60, outro 0x72a20. -->
+    <Metadata Title="Diablo III" Name="A New Dawn after Act IV" Note="Plays Act IV's ending cinematic, A New Dawn, after Diablo is defeated and before Act V's The Shadow of Death; the console version skips it (GitHub #108). Experimental: not yet seen in a full playthrough. (1.00)" Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Value="81ff90010000 7526 575651 e8{rel:act:0} 595e5f 3d2c010000 7514 890d{rel:ndsaved:0} 31ff 488d35{rel:ndchain:0} e9{rel:outro:0} 31d2 e9{rel:play:0} 8b0d{rel:ndsaved:0} bf90010000 be01000000 31d2 e9{rel:play:0}" Target="ndcave"/>
+            <Line Type="bytes" Address="0x005cda9c" Value="{rel:ndcave:0}" Pattern="81 fb 90 01 00 00 0f 94 c0 0f b6 f0 89 df 31 d2 44 89 f1 e8 ?? ?? ?? ??" At="20"/>
+        </PatchList>
+        <Cave Name="ndcave" Size="76"/>
+        <Cave Name="ndsaved" Size="4" Region="data"/>
+        <Target Name="ndchain" Cave="ndcave" At="53"/>
+        <Target Name="play" Address="0x004723a0" Pattern="81 fb 90 01 00 00 0f 94 c0 0f b6 f0 89 df 31 d2 44 89 f1 e8 ?? ?? ?? ??" At="20" Ref="1" Tail="0"/>
+        <Target Name="act" Address="0x00829d60" Pattern="e8 ?? ?? ?? ?? 41 89 c6 48 8d 05 ?? ?? ?? ?? 48 8d 1d ?? ?? ?? ?? 41 81 fe 90 01 00 00" At="1" Ref="1" Tail="0"/>
+        <Target Name="outro" Address="0x00472a20" Pattern="41 81 fe 90 01 00 00 0f 94 c0 0f b6 f8 48 89 de e8 ?? ?? ?? ??" At="17" Ref="1" Tail="0"/>
+    </Metadata>
     <Metadata Title="Diablo III" Name="Disable hit flash" Note="Suppresses the flash when something is hit." Author="aug0ustus" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
         <PatchList>
             <Line Type="bytes" Address="0x006ac4a3" Value="c30f1f4000" Pattern="45 31 c0 89 c7 48 83 c4 38 5b 41 5c 41 5d 41 5e 41 5f 5d e9 ?? ?? ?? ?? 8b 4d c4 89 c8 83 f9 06" At="19"/>
