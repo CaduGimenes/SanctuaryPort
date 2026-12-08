@@ -1,6 +1,8 @@
 //! The update path against a local server (`SANCTUARY_E2E_SERVER`, ignored otherwise): the list,
 //! the newer release, the checksum and the AppImage swap.
 
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 use sanctuaryport_launcher::core::release::{newer, ReleaseId};
 use sanctuaryport_launcher::core::update::{list_releases, replace_appimage};
 

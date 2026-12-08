@@ -81,12 +81,12 @@ impl Archive {
         let length = file.metadata()?.len();
         let mut head = [0u8; HEADER_SIZE];
         file.read_exact(&mut head)?;
-        let u32_at = |at: usize| u32::from_le_bytes(head[at..at + 4].try_into().unwrap());
+        let u32_at = |at: usize| u32::from_le_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
         let field = |index: usize| u32_at(16 + 4 * index);
         if u32_at(0) != MAGIC || u32_at(4) != 7 {
             return Err(bad("not a version 7 Diablo III archive"));
         }
-        let decomp_size = u64::from_le_bytes(head[8..16].try_into().unwrap());
+        let decomp_size = u64::from(u32_at(8)) | u64::from(u32_at(12)) << 32;
         let (layout, files, location_count, header_sector) = (field(0), field(1), field(2), field(3));
         let (size_bits, count_bits, index_bits, location_bits) = (field(4), field(5), field(6), field(7));
         let (cs2do_bits, ds2cs_bits, read_sector, sector_size) = (field(8), field(9), field(11), field(12));
@@ -131,7 +131,7 @@ impl Archive {
         let mut offsets = Vec::with_capacity(files.min(1 << 20));
         for _ in 0..files {
             let raw = data.get(pos..pos + 4).ok_or_else(|| bad("names cut short"))?;
-            offsets.push(u32::from_le_bytes(raw.try_into().unwrap()) as usize);
+            offsets.push(u32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]) as usize);
             pos += 4;
         }
         let mut names = HashMap::with_capacity(files);
@@ -264,7 +264,7 @@ fn read_up_to(file: &mut File, buf: &mut [u8]) -> io::Result<usize> {
 pub fn string_list(data: &[u8]) -> HashMap<u32, String> {
     let u32_at = |at: usize| {
         data.get(at..at.checked_add(4)?)
-            .map(|raw| u32::from_le_bytes(raw.try_into().unwrap()) as usize)
+            .map(|raw| u32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]) as usize)
     };
     let mut texts = HashMap::new();
     let (Some(table), Some(size)) = (u32_at(0x28), u32_at(0x2c)) else {
@@ -288,6 +288,7 @@ pub fn string_list(data: &[u8]) -> HashMap<u32, String> {
 
 /// Synthesised archives and string lists for the tests (never real game data).
 #[doc(hidden)]
+#[allow(clippy::unwrap_used)]
 pub mod fixtures {
     use super::*;
     use std::io::Write;
@@ -302,7 +303,7 @@ pub mod fixtures {
     impl BitWriter {
         fn put(&mut self, value: u64, width: u32) {
             for i in (0..width).rev() {
-                if self.bit % 8 == 0 {
+                if self.bit.is_multiple_of(8) {
                     self.out.push(0);
                 }
                 if value >> i & 1 == 1 {
