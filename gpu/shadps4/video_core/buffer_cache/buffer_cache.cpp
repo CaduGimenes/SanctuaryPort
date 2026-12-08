@@ -190,16 +190,17 @@ void BufferCache::SmallGuestCopy(const SanctuaryCopy::Item& item) {
 // over it re-uploads it and stage B re-protects it (mprotect, TLB shootdown). Uncapped 480p walk
 // in New Tristram (2026-11-16): 64 KiB 136-137 FPS, 32 KiB 133, 128 KiB 131, 256 KiB 118-123:
 // more faults (~23k/s vs ~18k/s) but far less re-upload and re-protect work on stage B.
-void BufferCache::ExtendWriteFault(VAddr device_addr) {
+bool BufferCache::ExtendWriteFault(VAddr device_addr) {
     static const u64 window = [] {
         const char* env = std::getenv("SANCTUARY_FAULT_WINDOW");
         const u64 kib = env ? std::strtoull(env, nullptr, 10) : 64;
         return std::bit_ceil(std::clamp<u64>(kib, 4, 1024)) * 1024;
     }();
     if (window <= TRACKER_BYTES_PER_PAGE || SanctuaryToggle::Disabled(SanctuaryToggle::FaultWindow)) {
-        return;
+        return false;
     }
     memory_tracker->ExtendWriteFault(Common::AlignDown(device_addr, window), window);
+    return true;
 }
 
 void BufferCache::ReadMemory(VAddr device_addr, u64 size, bool is_write, bool assume_locks) {

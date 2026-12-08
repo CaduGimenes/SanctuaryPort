@@ -3854,10 +3854,29 @@ bool Rasterizer::InvalidateMemory(VAddr addr, u64 size, bool assume_locks) {
 
 bool Rasterizer::OnWriteFault(VAddr addr, bool assume_locks) {
     DrainDrawPipe();
-    if (!InvalidateMemory(addr, 8, assume_locks)) {
+    if (SanctuaryToggle::Disabled(SanctuaryToggle::FaultWindowFirst)) {
+        if (!InvalidateMemory(addr, 8, assume_locks)) {
+            return false;
+        }
+        buffer_cache.ExtendWriteFault(addr);
+        return true;
+    }
+    if (!IsMapped(addr, 8)) {
         return false;
     }
-    buffer_cache.ExtendWriteFault(addr);
+    // sanctuary: the fault window first. It covers the faulting page unless that holds GPU data,
+    // so one protection change opens the page and its window: before, the page and the window
+    // parts left and right of it took up to three (each a VirtualProtect/mprotect with a TLB
+    // shootdown on the faulting game thread). Pages that other watchers (textures, readbacks)
+    // still hold stay protected (PageState counts), and the invalidation below runs as before.
+    // The page is then writable, so the fault is counted here (the tracker counts faults on
+    // protected pages only).
+    if (buffer_cache.ExtendWriteFault(addr)) {
+        SanctuaryStats::tracker_faults.fetch_add(1, std::memory_order_relaxed);
+    }
+    texture_cache.ResolveReadbacks(addr, 8, assume_locks, VideoCore::ReadbackSource::CpuWrite);
+    buffer_cache.InvalidateMemory(addr, 8, assume_locks);
+    texture_cache.InvalidateMemory(addr, 8);
     return true;
 }
 
