@@ -30,7 +30,10 @@ class Diablo3PatchTests(unittest.TestCase):
     OFFLINE_NAMES = {'Offline Seasons', 'Offline: no sign-in warning', *SEASONS, *EVENTS}
     SMOOTH = 'Experimental: Smooth character motion above 60 FPS'
     CHEATS = {'Cheat: Movement speed +25%', 'Cheat: Auto pickup', "Cheat: Kanai's Cube keeps materials",
-              'Cheat: Unlock all difficulties'}
+              'Cheat: Unlock all difficulties', 'Cheat: Infinite resource', 'Cheat: Infinite health',
+              'Cheat: No durability loss', 'Cheat: Gold is never spent', 'Cheat: Monster density x2',
+              'Cheat: Monster density x3', 'Cheat: Monster density x5', 'Cheat: Legendary drop rate x2',
+              'Cheat: Legendary drop rate x5', 'Cheat: Legendary drop rate x10'}
     MYSTIC = 'Mystic only from Act V (story order)'
     # 1.47 native of the Lua QuestRangeValid (0xa83f10): the QuestRange SNO looked up by name, then -1 checked.
     MYSTIC_SITE = bytes.fromhex('554889e55350 4889f8 bf3a000000 4889c6 e84affdbff 89c3 83fbff 7438 beffffffff')
@@ -299,6 +302,177 @@ class Diablo3PatchTests(unittest.TestCase):
         # 0x496370 returns 0 (xor eax,eax; ret).
         writes = self.cheat('Cheat: Unlock all difficulties')
         self.assertEqual(writes, {0x9b8ba0: bytes.fromhex('b801000000c3'), 0x896370: bytes.fromhex('31c0c3')})
+    HERO = b'Pin(TeamID - 1, 0, 1) * Pin(3 - TeamID, 0, 1)'
+    HERO_NONE = b'Pin(TeamID#NONE - 1, 0, 1) * Pin(3 - TeamID#NONE, 0, 1)'
+
+    def formula_sites(self, writes):
+        """{lea operand address: formula text it now points at} for a formula cheat."""
+        caves = set(self.caves.values())
+        out = {}
+        for site, value in writes.items():
+            if site in caves:
+                continue
+            self.assertEqual(len(value), 4)
+            target = site + 4 + int.from_bytes(value, 'little', signed=True)
+            self.assertIn(target, caves)
+            text = writes[target]
+            self.assertTrue(text.endswith(b'\0'))
+            out[site] = text[:-1]
+        return out
+
+    def test_cheat_infinite_resource(self):
+        # Resource_Cost_Reduction_Percent_Total (lea 0x758851) is 1 for heroes; Resource_Regen_Total
+        # (lea 0x74d519) gets 100000 per second more. Both take the resource as parameter: TeamID#NONE.
+        sites = self.formula_sites(self.cheat('Cheat: Infinite resource'))
+        self.assertEqual(set(sites), {0xb58854, 0xb4d51c})
+        self.assertTrue(sites[0xb58854].startswith(b'1.0 - ((1.0 - Resource_Cost_Reduction_Percent) * '))
+        self.assertTrue(sites[0xb58854].endswith(b' * (1 - ' + self.HERO_NONE + b')'))
+        self.assertTrue(sites[0xb4d51c].startswith(b'(Resource_Regen_Stop_Regen ? 0 : '))
+        self.assertTrue(sites[0xb4d51c].endswith(b') + 100000 * ' + self.HERO_NONE))
+
+    def test_cheat_infinite_health(self):
+        # Armor_Total (lea 0x74aef0) +1e9 and Resistance_Total (lea 0x74c073, per damage type) +1e8,
+        # for team 2 only.
+        sites = self.formula_sites(self.cheat('Cheat: Infinite health'))
+        self.assertEqual(set(sites), {0xb4aef3, 0xb4c076})
+        self.assertTrue(sites[0xb4aef3].startswith(b'FLOOR((Armor + Armor_Item_Total'))
+        self.assertTrue(sites[0xb4aef3].endswith(b' + 1000000000 * ' + self.HERO))
+        self.assertTrue(sites[0xb4c076].startswith(b'(Resistance + Resistance_All#NONE'))
+        self.assertTrue(sites[0xb4c076].endswith(b' + 100000000 * ' + self.HERO_NONE))
+
+    def test_cheat_no_durability_loss(self):
+        # 0x5b76f0, "does this item lose durability", answers 0 (xor eax,eax; ret).
+        self.assertEqual(self.cheat('Cheat: No durability loss'), {0x9b76f0: bytes.fromhex('31c0c3')})
+
+    def test_cheat_gold_is_never_spent(self):
+        # The currency change 0x4f9f60 calls a cave in place of its three argument moves (0x4f9f95, 9
+        # bytes); the cave does them and zeroes rdx (the amount) for gold (r15d = 0) going down, keeping
+        # the flags (pushfq/popfq) the setg after it reads.
+        writes = self.cheat('Cheat: Gold is never spent')
+        cave = self.caves['gold_cave']
+        self.assertEqual(set(writes), {0x8f9f95, cave})
+        site = writes[0x8f9f95]
+        self.assertEqual(len(site), 9)
+        self.assertEqual(site[:1], b'\xe8')
+        self.assertEqual(0x8f9f95 + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        code = writes[cave]
+        self.assertTrue(code.startswith(bytes.fromhex('4c89e7 4489fe 4889da 9c')))
+        self.assertTrue(code.endswith(bytes.fromhex('31d2 9d c3')))
+        # The two skips land on the popfq.
+        self.assertEqual(code[13:15], bytes.fromhex('7507'))
+        self.assertEqual(15 + 7, code.index(b'\x9d'))
+        self.assertEqual(code[18:20], bytes.fromhex('7902'))
+        self.assertEqual(20 + 2, code.index(b'\x9d'))
+    def test_cheat_monster_density(self):
+        # The spawn of a population item calls a cave in place of the end of its count (0xa9725c,
+        # 10 bytes): the same four instructions, then imul ebx,ebx,density for monster items ([r13] = 1).
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        (meta,) = [m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('Name') == 'Cheat: Monster density']
+        self.assertEqual(meta.get('isEnabled'), 'false')
+        self.assert_found_by_signature(meta, 'Cheat: Monster density')
+        presets = {p.get('Name'): p.get('density') for p in meta.iter('Preset')}
+        self.assertEqual(presets, {'Cheat: Monster density x2': '2', 'Cheat: Monster density x3': '3',
+                                   'Cheat: Monster density x5': '5'})
+        self.assertFalse(set(presets) & set(patches.selected_patches(xml, '01.47', '')))
+        for name, factor in presets.items():
+            caves = {}
+            writes = {offset + patches.EBOOT_BASE: data for offset, data in
+                      patches.compile_patches(xml, [name], '01.47', [(0, 0x1800000)], caves=caves)}
+            cave = caves['density_cave'] + patches.EBOOT_BASE
+            self.assertEqual(set(writes), {0xe9725c, cave})
+            site = writes[0xe9725c]
+            self.assertEqual(site[:1], b'\xe8')
+            self.assertEqual(0xe9725c + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+            self.assertEqual(site[5:], bytes.fromhex('0f1f440000'))
+            self.assertEqual(writes[cave], bytes.fromhex('85c00f95c00fb6c001c341837d000175036bdb') +
+                             bytes([int(factor)]) + b'\xc3')
+
+    def test_cheat_legendary_drop_rate(self):
+        # The epilogue of 0x9ccf10 (the legendary find multiplier, 0x9cd009) jumps to a cave that
+        # multiplies xmm0 by the factor (a float after the code) and returns the same way.
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        (meta,) = [m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('Name') == 'Cheat: Legendary drop rate']
+        self.assertEqual(meta.get('isEnabled'), 'false')
+        self.assert_found_by_signature(meta, 'Cheat: Legendary drop rate')
+        presets = {p.get('Name'): p.get('factor') for p in meta.iter('Preset')}
+        self.assertEqual(set(presets.values()), {'2', '5', '10'})
+        for name, factor in presets.items():
+            caves = {}
+            writes = {offset + patches.EBOOT_BASE: data for offset, data in
+                      patches.compile_patches(xml, [name], '01.47', [(0, 0x1800000)], caves=caves)}
+            cave = caves['legendary_cave'] + patches.EBOOT_BASE
+            self.assertEqual(set(writes), {0xdcd009, cave})
+            self.assertEqual(writes[0xdcd009][:1], b'\xe9')
+            self.assertEqual(0xdcd009 + 5 + int.from_bytes(writes[0xdcd009][1:], 'little', signed=True), cave)
+            code = writes[cave]
+            # vmulss xmm0,xmm0,[rip+8] reads the float at +16; then the original epilogue.
+            self.assertEqual(code[:16], bytes.fromhex('c5fa5905080000004883c4085b5dc3cc'))
+            self.assertEqual(struct.unpack('<f', code[16:20])[0], float(factor))
+
+    @staticmethod
+    def run_cave(name, cave_name, wrapper, restype, argtypes):
+        """The cave of cheat `name`, compiled into executable memory after a wrapper (machine code that
+        sets up the registers of its site and calls or jumps to the cave at its offset 0x40 + rel32
+        filled in by the caller's bytes); returns the wrapper as a ctypes function and its memory."""
+        import ctypes
+        import mmap
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        caves = {}
+        writes = dict(patches.compile_patches(xml, [name], '01.47', [(0, 0x1800000)], caves=caves))
+        code = writes[caves[cave_name]]
+        memory = mmap.mmap(-1, 0x1000, prot=mmap.PROT_READ | mmap.PROT_WRITE | mmap.PROT_EXEC)
+        memory[0:len(wrapper)] = wrapper
+        memory[0x40:0x40 + len(code)] = code
+        address = ctypes.addressof(ctypes.c_char.from_buffer(memory))
+        return ctypes.CFUNCTYPE(restype, *argtypes)(address), memory
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_gold_cave_runs(self):
+        # The wrapper: r15d = currency, rbx = amount, test rbx,rbx (the flags of the site), call the
+        # cave, then return (rdx << 8) | setg: the amount 0x58cbd0 gets and the flag the setg reads.
+        import ctypes
+        wrapper = bytes.fromhex('53 4154 4157 4189ff 4889f3 4d31e4 4885db e8') + \
+            (0x40 - 0x16).to_bytes(4, 'little', signed=True) + \
+            bytes.fromhex('0f9fc1 0fb6c9 4889d0 48c1e008 4809c8 415f 415c 5b c3')
+        run, memory = self.run_cave('Cheat: Gold is never spent', 'gold_cave', wrapper,
+                                    ctypes.c_int64, [ctypes.c_int, ctypes.c_int64])
+        self.assertEqual(run(0, -500), 0)               # gold spent: nothing taken
+        self.assertEqual(run(0, 750), (750 << 8) | 1)   # gold earned: as before
+        self.assertEqual(run(3, -20), (-20 << 8) | 0)   # other currencies: spent as before
+        self.assertEqual(run(3, 20), (20 << 8) | 1)
+        del run
+        memory.close()
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_density_cave_runs(self):
+        # The wrapper: eax = the bonus flag, ebx = count, r13 = the spawn item (its type first).
+        import ctypes
+        wrapper = bytes.fromhex('53 4155 89f0 89fb 4989d5 e8') + (0x40 - 0x0f).to_bytes(4, 'little', signed=True) + \
+            bytes.fromhex('89d8 415d 5b c3')
+        run, memory = self.run_cave('Cheat: Monster density x3', 'density_cave', wrapper,
+                                    ctypes.c_int, [ctypes.c_int, ctypes.c_int, ctypes.c_void_p])
+        monster, other = ctypes.c_int(1), ctypes.c_int(2)
+        self.assertEqual(run(4, 0, ctypes.addressof(monster)), 12)
+        self.assertEqual(run(4, 1, ctypes.addressof(monster)), 15)  # the +1 comes first
+        self.assertEqual(run(4, 0, ctypes.addressof(other)), 4)
+        self.assertEqual(run(4, 1, ctypes.addressof(other)), 5)
+        self.assertEqual(run(0, 0, ctypes.addressof(monster)), 0)
+        del run
+        memory.close()
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_legendary_cave_runs(self):
+        # The wrapper is the function's frame (push rbp; push rbx; push rax) and jumps to the cave,
+        # which returns from it with xmm0 multiplied.
+        import ctypes
+        wrapper = bytes.fromhex('55 53 50 e9') + (0x40 - 0x08).to_bytes(4, 'little', signed=True)
+        run, memory = self.run_cave('Cheat: Legendary drop rate x5', 'legendary_cave', wrapper,
+                                    ctypes.c_float, [ctypes.c_float])
+        self.assertEqual(run(1.0), 5.0)
+        self.assertEqual(run(1.5), 7.5)
+        del run
+        memory.close()
+
     def test_mystic_patch_is_off_and_hides_only_the_act_i_unlock(self):
         # GitHub #79: off by default; the call to the cave replaces the mov ebx,eax / cmp ebx,-1 after
         # the QuestRange lookup, and the cave turns A1_MysticUnlock's SNO into -1 (no such range:

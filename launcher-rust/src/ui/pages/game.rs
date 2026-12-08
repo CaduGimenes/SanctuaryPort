@@ -541,11 +541,23 @@ pub(crate) fn refresh_game_patches(state: &mut State) {
 /// Ticks or unticks a patch.
 pub fn patch_toggled(state: &mut State, name: &str, on: bool) {
     if on {
+        // The steps of one cheat ("Cheat: Monster density x2", "... x3") are one patch with different
+        // values: ticking one unticks the others.
+        if let Some(stem) = cheat_step_stem(name) {
+            state.patches.chosen.retain(|other| cheat_step_stem(other) != Some(stem));
+        }
         state.patches.chosen.insert(name.to_string());
     } else {
         state.patches.chosen.remove(name);
     }
     store_game_patches(state);
+}
+
+/// The cheat a step of a stepped cheat belongs to: "Cheat: Monster density x3" is a step of
+/// "Cheat: Monster density"; `None` for any other name.
+fn cheat_step_stem(name: &str) -> Option<&str> {
+    let (stem, factor) = name.strip_prefix(CHEAT_PREFIX)?.rsplit_once(" x")?;
+    (!factor.is_empty() && factor.bytes().all(|b| b.is_ascii_digit())).then_some(stem)
 }
 
 // --- View ---
@@ -1416,6 +1428,15 @@ mod season_tests {
         assert_eq!(shown, ["Off", "Season 14", "Season 30"]);
         assert_eq!(choices[0].number, None);
         assert_eq!(choices[2].number.as_deref(), Some("30"));
+    }
+
+    #[test]
+    fn the_steps_of_a_cheat_share_its_stem() {
+        assert_eq!(cheat_step_stem("Cheat: Monster density x2"), Some("Monster density"));
+        assert_eq!(cheat_step_stem("Cheat: Monster density x10"), Some("Monster density"));
+        assert_eq!(cheat_step_stem("Cheat: Movement speed +25%"), None);
+        assert_eq!(cheat_step_stem("Cheat: Auto pickup"), None);
+        assert_eq!(cheat_step_stem("Monster density x2"), None);
     }
 
     #[test]
