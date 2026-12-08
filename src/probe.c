@@ -108,7 +108,212 @@ __asm__(".text\n.globl enter_on_stack\nenter_on_stack:\n"
         " mov %rdi,%rax\n mov %rsi,%rdi\n mov %rdx,%rsi\n call *%rax\n"
         " mov %rbp,%rsp\n pop %rbp\n ret\n");
 #endif
-static ABI void guest_exit(void) { puts("Runtime: process finalizer callback reached"); }
+static void runtime_discord_clear(void) {
+    const char *user_dir = runtime_file_user_dir();
+    if (!user_dir || !user_dir[0]) return;
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/discord_state.json", user_dir);
+    remove(path);
+    snprintf(path, sizeof(path), "%s/discord_state.json.tmp", user_dir);
+    remove(path);
+}
+
+static ABI void guest_exit(void) {
+    runtime_discord_clear();
+    puts("Runtime: process finalizer callback reached");
+}
+
+void runtime_discord_tick(void) {
+    static uint64_t last_ms = 0;
+    static int sig_checked = 0;
+    static int has_gr_fn = 0;
+    static int has_lvl_fn = 0;
+    static int has_cls_fn = 0;
+    static char last_json[384] = "";
+    if (!entered_game || !image || image_size <= 0x15f9820) return;
+    const char *user_dir = runtime_file_user_dir();
+    if (!user_dir || !user_dir[0]) return;
+
+#ifdef _WIN32
+    uint64_t now_ms = GetTickCount64();
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    uint64_t now_ms = (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
+#endif
+    if (last_ms != 0 && now_ms - last_ms < 2000u) return;
+    last_ms = now_ms;
+
+    if (sig_checked == 0) {
+        static const unsigned char p_diff[7] = {0x55, 0x48, 0x89, 0xe5, 0x48, 0x8d, 0x05};
+        static const unsigned char p_area[9] = {0x55, 0x48, 0x89, 0xe5, 0x53, 0x48, 0x83, 0xec, 0x28};
+        static const unsigned char p_act[5]  = {0x55, 0x48, 0x89, 0xe5, 0xe8};
+        static const unsigned char p_gr[12]  = {0x8b, 0xbf, 0xb8, 0x00, 0x00, 0x00, 0xbe, 0x77, 0xf5, 0xff, 0xff, 0xe9};
+        static const unsigned char p_lvl[8]  = {0x48, 0x8b, 0xbf, 0x68, 0x01, 0x00, 0x00, 0xe9};
+        static const unsigned char p_cidx[8] = {0x55, 0x48, 0x89, 0xe5, 0x53, 0x50, 0x89, 0xfb};
+        static const unsigned char p_cgbid[8]= {0x83, 0xff, 0x7b, 0x73, 0x0e, 0x48, 0x63, 0xc7};
+        if (memcmp(image + 0x54aaa0, p_diff, sizeof(p_diff)) == 0 &&
+            memcmp(image + 0x4f7b90, p_area, sizeof(p_area)) == 0 &&
+            memcmp(image + 0x8d1d0, p_act, sizeof(p_act)) == 0) {
+            sig_checked = 1;
+            has_gr_fn = (memcmp(image + 0x5011e0, p_gr, sizeof(p_gr)) == 0);
+            has_lvl_fn = (memcmp(image + 0x4e8930, p_lvl, sizeof(p_lvl)) == 0);
+            has_cls_fn = (memcmp(image + 0x5b1320, p_cidx, sizeof(p_cidx)) == 0 &&
+                          memcmp(image + 0x56cea0, p_cgbid, sizeof(p_cgbid)) == 0);
+        } else {
+            sig_checked = -1;
+        }
+    }
+    if (sig_checked < 0) return;
+
+    int in_game = 0;
+    int32_t difficulty = -1;
+    int32_t area_sno = -1;
+    int32_t gr_tier = 0;
+    int32_t hero_level = 0;
+    int32_t hero_paragon = 0;
+    uint32_t class_gbid = 0;
+    char area_name[128] = "";
+    char game_lang[16] = "";
+
+    sigjmp_buf rec;
+    runtime_fault_recover = &rec;
+    if (sigsetjmp(rec, 0) == 0) {
+        int32_t locale_id = *(int32_t *)(image + 0x15fae90 + 0x2cb8);
+        if (locale_id >= 2 && locale_id <= 19) {
+            typedef const char *(ABI *LocaleStrFn)(int32_t);
+            const char *ls = ((LocaleStrFn)(image + 0xbc09d0))(locale_id);
+            if (ls && ls[0]) {
+                size_t k = 0;
+                for (; ls[k] && k + 1 < sizeof(game_lang); ++k) {
+                    char c = ls[k];
+                    game_lang[k] = (c == '"' || c == '\\' || (unsigned char)c < 0x20) ? '_' : c;
+                }
+                game_lang[k] = '\0';
+            }
+        }
+        uint8_t *g_game = *(uint8_t **)(image + 0x14e2c38 + 0x10);
+        if (g_game && *(void **)(g_game + 0xb80)) {
+            difficulty = *(int32_t *)(g_game + 0x54);
+
+            typedef void *(ABI *TlsGetFn)(void *);
+            void *tls_key = *(void **)(image + 0x14f7f20);
+            void **tls_slot = (void **)((TlsGetFn)(image + 0x15a80))(tls_key);
+            if (tls_slot && *tls_slot && *(void **)(*tls_slot)) {
+                uint8_t *tls_ctx = *(uint8_t **)(*tls_slot);
+                int32_t tls_diff = *(int32_t *)(tls_ctx + 4);
+                if (tls_diff >= 0 && tls_diff <= 19)
+                    difficulty = tls_diff;
+
+                typedef uint32_t (ABI *GetActorIdFn)(void);
+                uint32_t actor_id = ((GetActorIdFn)(image + 0x8d1d0))();
+                if (actor_id != 0xffffffffu) {
+                    uint8_t *acd_mgr = *(uint8_t **)(tls_ctx + 0x198);
+                    if (acd_mgr) {
+                        uint8_t *acd_tbl = *(uint8_t **)acd_mgr;
+                        if (acd_tbl) {
+                            uint16_t idx = (uint16_t)actor_id;
+                            uint32_t cap = *(uint32_t *)(acd_tbl + 0x100);
+                            if (idx < cap) {
+                                uint8_t shift = *(uint8_t *)(acd_tbl + 0x168);
+                                void **buckets = *(void ***)(acd_tbl + 0x120);
+                                if (buckets) {
+                                    uint32_t bucket = idx >> shift;
+                                    uint32_t slot = idx & ((1u << shift) + 0xffffu);
+                                    uint8_t *bptr = (uint8_t *)buckets[bucket];
+                                    if (bptr) {
+                                        uint8_t *acd = bptr + (size_t)slot * 0x360;
+                                        if (*(uint32_t *)acd == actor_id) {
+                                            typedef int32_t (ABI *GetAreaSnoFn)(void *);
+                                            area_sno = ((GetAreaSnoFn)(image + 0x4f7b90))(acd);
+                                            if (area_sno > 0 && has_gr_fn) {
+                                                typedef int32_t (ABI *GetGrFn)(void *);
+                                                int32_t raw_gr = ((GetGrFn)(image + 0x5011e0))(acd);
+                                                if (raw_gr >= 0 && raw_gr < 150)
+                                                    gr_tier = raw_gr + 1;
+                                            }
+                                            if (area_sno > 0 && has_lvl_fn) {
+                                                typedef int32_t (ABI *GetAttrFn)(void *, uint32_t);
+                                                int32_t lv = ((GetAttrFn)(image + 0x4e8930))(acd, 0xfffff039u);
+                                                if (lv >= 1 && lv <= 70)
+                                                    hero_level = lv;
+                                                int32_t pg = ((GetAttrFn)(image + 0x4e8930))(acd, 0xfffff03bu);
+                                                if (pg >= 0 && pg <= 20000)
+                                                    hero_paragon = pg;
+                                            }
+                                            if (area_sno > 0 && has_cls_fn) {
+                                                typedef int32_t (ABI *GetClsIdxFn)(uint32_t);
+                                                typedef uint32_t (ABI *ClsIdxGbidFn)(int32_t);
+                                                int32_t cidx = ((GetClsIdxFn)(image + 0x5b1320))(actor_id);
+                                                if (cidx >= 0 && cidx < 0x7b)
+                                                    class_gbid = ((ClsIdxGbidFn)(image + 0x56cea0))(cidx);
+                                            }
+                                            if (area_sno > 0) {
+                                                typedef void (ABI *SstrCtorFn)(void *);
+                                                typedef int (ABI *SnoNameFn)(const int32_t *, void *);
+                                                typedef const char *(ABI *SstrCstrFn)(void *);
+                                                typedef void (ABI *SstrDtorFn)(void *);
+                                                uint64_t sstr[4] = {0};
+                                                ((SstrCtorFn)(image + 0xbbdac0))(sstr);
+                                                int32_t pair[2] = {0x16, area_sno};
+                                                ((SnoNameFn)(image + 0x84aca0))(pair, sstr);
+                                                const char *s = ((SstrCstrFn)(image + 0xbbe450))(sstr);
+                                                if (s && s[0]) {
+                                                    size_t j = 0;
+                                                    for (; s[j] && j + 1 < sizeof(area_name); ++j) {
+                                                        char c = s[j];
+                                                        area_name[j] = (c == '"' || c == '\\' || (unsigned char)c < 0x20) ? '_' : c;
+                                                    }
+                                                    area_name[j] = '\0';
+                                                }
+                                                ((SstrDtorFn)(image + 0xbbe3f0))(sstr);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (area_sno > 0 && area_name[0] != '\0') {
+                in_game = 1;
+            } else {
+                difficulty = -1;
+                area_sno = -1;
+                area_name[0] = '\0';
+            }
+        }
+    } else {
+        in_game = 0;
+        difficulty = -1;
+        area_sno = -1;
+        area_name[0] = '\0';
+    }
+    runtime_fault_recover = NULL;
+
+    char buf[384];
+    int n = snprintf(buf, sizeof(buf),
+                     "{\"in_game\":%s,\"class_gbid\":%u,\"level\":%d,\"paragon\":%d,\"difficulty\":%d,\"gr_tier\":%d,\"area_sno\":%d,\"area_name\":\"%s\",\"lang\":\"%s\"}\n",
+                     in_game ? "true" : "false", class_gbid, hero_level, hero_paragon, difficulty, gr_tier, area_sno, area_name, game_lang);
+    if (n <= 0 || (size_t)n >= sizeof(buf)) return;
+    if (strcmp(buf, last_json) == 0) return;
+
+    char tmp_path[1024], dst_path[1024];
+    snprintf(tmp_path, sizeof(tmp_path), "%s/discord_state.json.tmp", user_dir);
+    snprintf(dst_path, sizeof(dst_path), "%s/discord_state.json", user_dir);
+    FILE *f = fopen(tmp_path, "wb");
+    if (!f) return;
+    size_t written = fwrite(buf, 1, (size_t)n, f);
+    fclose(f);
+    if (written != (size_t)n) return;
+#ifdef _WIN32
+    if (!MoveFileExA(tmp_path, dst_path, MOVEFILE_REPLACE_EXISTING)) return;
+#else
+    if (rename(tmp_path, dst_path) != 0) return;
+#endif
+    memcpy(last_json, buf, (size_t)n + 1);
+}
 #ifdef _WIN32
 static void describe_address(char *out, size_t size, uintptr_t address) {
     HMODULE module=NULL;
@@ -1076,10 +1281,12 @@ int main(int argc, char **argv) {
     point_install();
 #endif
     printf("Entering original x86-64 code at guest offset 0x%" PRIx64 "\n", entry);
+    atexit(runtime_discord_clear);
 #ifdef _WIN32
     atexit(report_exit_caller); /* registered last, so it runs first */
     if ((profiling=getenv("SANCTUARY_PROFILE")!=NULL)) CloseHandle(CreateThread(NULL,0,profiler_thread,NULL,0,NULL));
 #endif
+    runtime_discord_clear();
     entered_game=1;
     struct { uint64_t argc; const char *argv[2]; } params = {1, {"/app0/eboot.bin", NULL}};
 #ifdef _WIN32

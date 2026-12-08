@@ -939,7 +939,10 @@ static ABI int32_t pad_read_state(int32_t handle, PadData *data) {
     if (first) { sample(data); if (++reads>=30) runtime_pad_opened=1; }
     else sample_extra(handle,data);
     pthread_mutex_unlock(&lock);
-    if (first) runtime_user_events(); /* users 2..4 logging in or out (local co-op) */
+    if (first) {
+        runtime_user_events(); /* users 2..4 logging in or out (local co-op) */
+        runtime_discord_tick();
+    }
     return 0;
 }
 /* Buffered read: the port samples once per call, so one entry is returned. */
