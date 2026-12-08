@@ -14,6 +14,7 @@
 #include <boost/asio/io_context.hpp>
 #include "common/polyfill_thread.h"
 #include "video_core/renderdoc.h"
+#include <cstdio>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -50,6 +51,8 @@ int32_t* runtime_errno(void);
 void runtime_memory_set_gpu_hooks(RuntimeGpuRange map, RuntimeGpuRange unmap, RuntimeGpuRange invalidate);
 // runtime.c: exit counters (and the ISA site report), as on the guest's own exit
 void runtime_report(void);
+// runtime_savedata.c: 1 while the game is saving (save data mounted for writing)
+int runtime_savedata_busy(void);
 }
 
 Frontend::WindowSDL* g_window = nullptr;
@@ -246,6 +249,17 @@ extern "C" int sanctuarygpu_init(const SanctuaryGpuConfig* config) {
             SDL_Delay(2);
         }
         LOG_INFO(Frontend, "Window closed by user");
+        // GitHub #129: closing the window or the menu's "Quit game"
+        // never cuts a save short. The game keeps running until it unmounts its save data (an
+        // autosave takes well under a second); 30 s is the most it waits.
+        if (runtime_savedata_busy()) {
+            std::printf("Quit: waiting for the game to finish saving\n");
+            std::fflush(stdout);
+            for (int waited = 0; waited < 3000 && runtime_savedata_busy(); ++waited) {
+                SDL_Delay(10);
+            }
+            std::printf("Quit: %s\n", runtime_savedata_busy() ? "the save did not finish in 30 s" : "save done");
+        }
         runtime_report();
         std::fflush(stdout);
         std::_Exit(0);
