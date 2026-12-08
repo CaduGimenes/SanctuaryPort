@@ -19,6 +19,7 @@ static bool SDLCALL record_rumble(void *userdata, uint16_t low, uint16_t high) {
     return true;
 }
 void runtime_user_events(void) {}
+void runtime_discord_tick(void) {}
 /* Profiles (runtime_profiles.c): every seat has one unless a test says otherwise. */
 static unsigned not_ready, seats_left;
 int runtime_profile_seat_ready(int user) { return !(not_ready & (1u<<user)); }

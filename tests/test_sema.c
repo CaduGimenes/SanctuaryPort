@@ -2,6 +2,7 @@
 #include "runtime.h"
 /* The probe owns the guest image; these tests load none. */
 unsigned char *runtime_image_base(void) { return NULL; }
+void runtime_discord_tick(void) {}
 #include <stdlib.h>
 
 /* The settings menu of the GPU library restarts through probe.c, which tests do not link. */

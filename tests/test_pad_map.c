@@ -7,6 +7,7 @@ int sanctuarygpu_overlay_captures_input(void) { return 0; }
 int sanctuarygpu_vibration_percent(void) { return 100; }
 void sanctuarygpu_request_screenshot(void) {}
 void runtime_user_events(void) {}
+void runtime_discord_tick(void) {}
 /* Profiles (runtime_profiles.c): every seat has one unless a test says otherwise. */
 static unsigned not_ready, seats_left;
 int runtime_profile_seat_ready(int user) { return !(not_ready & (1u<<user)); }
