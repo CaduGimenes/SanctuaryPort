@@ -219,6 +219,9 @@ private:
 
     u64 resident_bytes{};
     u32 arena_memory_type_index{};
+    /// sanctuary (GitHub #125): a system-memory type the arenas can also be backed with, used
+    /// once device-local memory runs out (~0 when there is none or it is already in use).
+    u32 arena_spill_memory_type_index{~0u};
     u32 block_size{};
     u32 block_shift{};
     u32 blocks_per_arena_page{};

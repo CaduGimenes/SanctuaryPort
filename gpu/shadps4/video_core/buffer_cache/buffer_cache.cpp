@@ -97,16 +97,23 @@ BufferCache::BufferCache(const Vulkan::Instance& instance_, Vulkan::Scheduler& s
     // memory the GPU reads, ~400 MiB in the world, never freed) in system memory, for cards with
     // little VRAM. Not the default: on a discrete card every vertex, index and constant read then
     // crosses the bus. Measured only on an integrated GPU, where both are the same RAM.
-    if (const char* env = std::getenv("SANCTUARY_ARENA_SYSTEM_MEMORY"); env && *env == '1') {
+    {
         const auto& props = instance.GetMemoryProperties();
         for (u32 i = 0; i < props.memoryTypeCount; ++i) {
             const auto heap = props.memoryTypes[i].heapIndex;
             if (((reqs.memoryTypeBits >> i) & 1) &&
                 !(props.memoryHeaps[heap].flags & vk::MemoryHeapFlagBits::eDeviceLocal)) {
-                arena_memory_type_index = i;
-                std::printf("GPU: buffer arenas in system memory (memory type %u)\n", i);
+                arena_spill_memory_type_index = i;
                 break;
             }
+        }
+    }
+    if (const char* env = std::getenv("SANCTUARY_ARENA_SYSTEM_MEMORY"); env && *env == '1') {
+        if (arena_spill_memory_type_index != ~0u) {
+            arena_memory_type_index = arena_spill_memory_type_index;
+            arena_spill_memory_type_index = ~0u;
+            std::printf("GPU: buffer arenas in system memory (memory type %u)\n",
+                        arena_memory_type_index);
         }
     }
 
@@ -562,11 +569,27 @@ void BufferCache::EnsureResident(const Buffer* arena, u64 first_block, u64 last_
     }
     SanctuaryStats::Timer timer{SanctuaryStats::t_resident};
 
-    const vk::MemoryAllocateInfo alloc_info = {
+    vk::MemoryAllocateInfo alloc_info = {
         .allocationSize = resident_blocks << block_shift,
         .memoryTypeIndex = arena_memory_type_index,
     };
-    const auto device_memory = Vulkan::Check(instance.GetDevice().allocateMemory(alloc_info));
+    auto allocated = instance.GetDevice().allocateMemory(alloc_info);
+    if (allocated.result == vk::Result::eErrorOutOfDeviceMemory &&
+        arena_spill_memory_type_index != ~0u) {
+        // sanctuary (GitHub #125): VRAM is full (2 GB cards after a long session: the arenas
+        // only grow). Back this and every later range with system memory, as
+        // SANCTUARY_ARENA_SYSTEM_MEMORY=1 does from the start: slower reads over the bus, but
+        // the game goes on instead of stopping on the assertion below.
+        std::printf("GPU: out of video memory for the buffer arenas (%llu MiB resident); "
+                    "continuing with system memory (memory type %u)\n",
+                    (unsigned long long)(resident_bytes >> 20), arena_spill_memory_type_index);
+        std::fflush(stdout);
+        arena_memory_type_index = arena_spill_memory_type_index;
+        arena_spill_memory_type_index = ~0u;
+        alloc_info.memoryTypeIndex = arena_memory_type_index;
+        allocated = instance.GetDevice().allocateMemory(alloc_info);
+    }
+    const auto device_memory = Vulkan::Check<"allocate buffer arena memory">(std::move(allocated));
     resident_bytes += alloc_info.allocationSize;
     GrowBdaPageTable(last_block + 1);
 
