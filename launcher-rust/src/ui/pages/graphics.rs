@@ -47,8 +47,11 @@ pub const GTAO_HINT: &str =
     "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.";
 /// The note under the MSAA samples choice.
 pub const GAME_MSAA_HINT: &str = "2x and 4x smooth edges more; 4x costs about a quarter of the FPS.";
-pub const TARGET_OUTLINE_PATCH: &str = "Disable Target Outline";
-pub const HIT_FLASH_PATCH: &str = "Disable Hit Flash";
+/// Graphics > More's patch switches (PR #124); the patch name is the label.
+pub const TARGET_OUTLINE_PATCH: &str = "Disable target outline";
+pub const HIT_FLASH_PATCH: &str = "Disable hit flash";
+pub const TARGET_OUTLINE_HINT: &str = "Hides the outline around the monster or object you aim at.";
+pub const HIT_FLASH_HINT: &str = "Removes the flash when something is hit.";
 
 /// The Upscaling choices: (id, English label, hint).
 pub const UPSCALING: [(&str, &str, &str); 3] = [
@@ -307,8 +310,8 @@ pub fn view(state: &State) -> Element<'_, Message> {
                 )),
             ));
         for (name, description) in [
-            (TARGET_OUTLINE_PATCH, "Hides the outline around targeted actors and objects."),
-            (HIT_FLASH_PATCH, "Suppresses the default flash on hit."),
+            (TARGET_OUTLINE_PATCH, TARGET_OUTLINE_HINT),
+            (HIT_FLASH_PATCH, HIT_FLASH_HINT),
         ] {
             if state.patches.selectable.iter().any(|m| m.name == name) {
                 page = page.push(toggle_row(
