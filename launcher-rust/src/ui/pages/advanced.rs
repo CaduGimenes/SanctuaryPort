@@ -122,7 +122,7 @@ pub fn launcher_checks(state: &State, lang: &str) -> Vec<CheckRow> {
     let mut checks = vec![
         check_row(
             state,
-            "discord_rpc",
+            "discord_presence",
             tr(lang, "Show Discord Rich Presence"),
             tr(
                 lang,

@@ -32,7 +32,7 @@
   "gpu_profile": false,
   "vk_validation": false,
   "close_on_play": true,
-  "discord_rpc": false,
+  "discord_presence": false,
   "check_updates": false,
   "save_log": false,
   "perf_log": false,

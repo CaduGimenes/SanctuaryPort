@@ -33,15 +33,7 @@ struct DecidedDefault {
 
 /// The only differences from the Python's defaults the fixtures allow, each a user's ruling. They
 /// apply to a case whose input neither stores nor edits the key, so the file holds the default.
-const DECIDED_DEFAULTS: &[DecidedDefault] = &[
-    // R91: Discord Rich Presence is on by default, so the game gets SANCTUARY_DISCORD=1.
-    DecidedDefault {
-        key: "discord_rpc",
-        python: "false",
-        rust: "true",
-        env: Some(("SANCTUARY_DISCORD", "0", "1")),
-    },
-];
+const DECIDED_DEFAULTS: &[DecidedDefault] = &[];
 
 /// The decided defaults the case `input` leaves at their default.
 fn decided_defaults(

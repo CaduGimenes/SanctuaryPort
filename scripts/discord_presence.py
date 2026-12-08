@@ -8,7 +8,8 @@ import time
 import uuid
 from pathlib import Path
 
-CLIENT_ID = ''
+# The SanctuaryPort application on Discord (its id is public, it names the activity).
+CLIENT_ID = '1579939429244477533'
 RETRY_SECONDS = 15
 JOIN_SECONDS = 3
 POLL_SECONDS = 0.1
@@ -173,7 +174,7 @@ def _system_lang_pack():
 
 def _cpk_exists(lang, settings):
     for folder in (
-        os.environ.get('SANCTUARY_UPDATE_DIR') or settings.get('update_dir'),
+        os.environ.get('SANCTUARY_PATCH_DIR') or settings.get('update_dir'),
         os.environ.get('SANCTUARY_GAME_DIR') or settings.get('game_dir'),
     ):
         if folder and (Path(folder) / 'CPKs' / f'{lang}_CoreCommon.cpk').is_file():
@@ -220,7 +221,7 @@ def _load_cpk_strings(lang, settings):
     data = {'classes': {}, 'difficulties': {}, 'areas': {}, 'greater_rift': 'Greater Rift'}
     try:
         import d3_cpk
-        dirs = [os.environ.get('SANCTUARY_UPDATE_DIR') or settings.get('update_dir'),
+        dirs = [os.environ.get('SANCTUARY_PATCH_DIR') or settings.get('update_dir'),
                 os.environ.get('SANCTUARY_GAME_DIR') or settings.get('game_dir')]
         for folder in dirs:
             if not folder:
@@ -408,7 +409,7 @@ def activity(started):
         'state': state[:128],
         'timestamps': {'start': int(started)},
     }
-    image = os.environ.get('SANCTUARY_DISCORD_IMAGE', '').strip()
+    image = os.environ.get('SANCTUARY_DISCORD_IMAGE', 'sanctuaryport').strip()
     if image:
         payload['assets'] = {
             'large_image': image,
@@ -527,7 +528,8 @@ class Presence:
         self.started = time.time()
         self.pid = os.getpid() if pid is None else pid
         self.client_id = client_id or os.environ.get('SANCTUARY_DISCORD_ID') or CLIENT_ID
-        if not self.client_id or os.environ.get('SANCTUARY_DISCORD') == '0':
+        # Off unless the player turned it on (Advanced > Launcher, SANCTUARY_DISCORD=1).
+        if not self.client_id or os.environ.get('SANCTUARY_DISCORD') != '1':
             return
         self.thread = threading.Thread(target=self.run, name='discord-presence', daemon=True)
         self.thread.start()

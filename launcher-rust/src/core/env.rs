@@ -184,8 +184,8 @@ pub fn environment(
         "SANCTUARY_PAD_PROFILES".into(),
         crate::core::profiles::pads_env(&pads),
     );
-    // On by default (R91), also in a file without the key.
-    put_switch(&mut env, settings, "discord_rpc");
+    // Off by default, also in a file without the key (or with the old `discord_rpc`).
+    put_switch(&mut env, settings, "discord_presence");
     put_switch(&mut env, settings, "lan_play");
     // Always written (#980): the runner copies it into the ini once, as `0` too.
     put_switch(&mut env, settings, "hdr");
@@ -413,18 +413,21 @@ mod tests {
     }
 
     #[test]
-    fn discord_rich_presence_is_on_by_default() {
-        // R91: the default turns it on, and a file without the key (an older launcher's) too.
+    fn discord_rich_presence_is_off_by_default() {
+        // Off by default, in a file without the key, and with the old key on (it is not inherited).
         let (settings, paths, _dir) = setup(json!({}));
         let env = game_environment(&settings, &paths, "en", &IndexMap::new(), true);
-        assert_eq!(env["SANCTUARY_DISCORD"], "1");
-        let mut without = settings.clone();
-        without.0.shift_remove("discord_rpc");
-        let env = game_environment(&without, &paths, "en", &IndexMap::new(), true);
-        assert_eq!(env["SANCTUARY_DISCORD"], "1");
-        let (off, paths, _dir) = setup(json!({"discord_rpc": false}));
-        let env = game_environment(&off, &paths, "en", &IndexMap::new(), true);
         assert_eq!(env["SANCTUARY_DISCORD"], "0");
+        let mut without = settings.clone();
+        without.0.shift_remove("discord_presence");
+        let env = game_environment(&without, &paths, "en", &IndexMap::new(), true);
+        assert_eq!(env["SANCTUARY_DISCORD"], "0");
+        let (old, paths, _dir) = setup(json!({"discord_rpc": true}));
+        let env = game_environment(&old, &paths, "en", &IndexMap::new(), true);
+        assert_eq!(env["SANCTUARY_DISCORD"], "0");
+        let (on, paths, _dir) = setup(json!({"discord_presence": true}));
+        let env = game_environment(&on, &paths, "en", &IndexMap::new(), true);
+        assert_eq!(env["SANCTUARY_DISCORD"], "1");
     }
 
     #[test]

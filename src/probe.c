@@ -22,6 +22,7 @@
 #include <sys/mman.h>
 #include <malloc.h>
 #include <unistd.h>
+#include <time.h>
 #include <signal.h>
 #include <ucontext.h>
 #include <fcntl.h>
@@ -130,6 +131,13 @@ void runtime_discord_tick(void) {
     static int has_lvl_fn = 0;
     static int has_cls_fn = 0;
     static char last_json[384] = "";
+    static int enabled = -1;
+    /* Only for a player who turned Discord Rich Presence on (SANCTUARY_DISCORD=1). */
+    if (enabled < 0) {
+        const char *value = getenv("SANCTUARY_DISCORD");
+        enabled = value && strcmp(value, "1") == 0;
+    }
+    if (!enabled) return;
     if (!entered_game || !image || image_size <= 0x15f9820) return;
     const char *user_dir = runtime_file_user_dir();
     if (!user_dir || !user_dir[0]) return;

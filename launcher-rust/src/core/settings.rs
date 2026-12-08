@@ -219,7 +219,7 @@ mod tests {
         // GUI Scale starts at Auto, the desktop's scale fitted to the screen (as the Python's).
         assert_eq!(defaults["ui_scale"], json!("auto"));
         // Ruling R91: Discord Rich Presence starts on.
-        assert_eq!(defaults["discord_rpc"], json!(true));
+        assert_eq!(defaults["discord_presence"], json!(false));
         let env = |k: &str| (k == "SANCTUARY_GAME_DIR").then(|| "/games".to_string());
         assert_eq!(app_defaults(&env)["game_dir"], json!("/games"));
     }

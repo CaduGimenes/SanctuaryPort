@@ -301,8 +301,9 @@ pub static SETTINGS: &[Setting] = &[
         env("SANCTUARY_VK_VALIDATION", ""),
     ),
     app("close_on_play", Flag, Bool(false), None),
-    // The runner reads SANCTUARY_DISCORD only to switch it off ("0"), so absent has no default.
-    app("discord_rpc", Flag, Bool(true), env("SANCTUARY_DISCORD", "")),
+    // Discord Rich Presence (PR #152): off unless the player turns it on. A new key, so the old
+    // `discord_rpc` (on by default while the port had no Discord application) is not inherited.
+    app("discord_presence", Flag, Bool(false), env("SANCTUARY_DISCORD", "")),
     app("check_updates", Flag, Bool(false), None),
     // SanctuaryPort: Advanced > Troubleshooting > Save a log of each start. Off by default: the
     // game's output stays in memory (Log page) and only a failed start writes last_crash.log.

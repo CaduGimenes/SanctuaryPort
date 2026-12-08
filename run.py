@@ -639,6 +639,9 @@ def main():
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, env=own_program_env(env),
                                    creationflags=no_console())
         presence = None
+        # Discord Rich Presence reads the game's state file, the saves and the settings from here.
+        env['SANCTUARY_USER_DIR'] = str(user_dir)
+        env.setdefault('SANCTUARY_SETTINGS', str(data / 'settings.json'))
         try:
             try:
                 presence = discord_presence.Presence(pid=process.pid) if discord_presence else None
