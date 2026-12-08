@@ -246,7 +246,9 @@ static SOCKET sign_in(void) {
     SOCKET s=connect_server(MASTER_PORT,5);
     if (s==INVALID_SOCKET) { printf("Online: cannot reach %s:%d\n",server_name,MASTER_PORT); return s; }
     Buffer login={.size=0};
-    pb_string(&login,1,player_name); pb_string(&login,4,serial);
+    /* One title on the server: CUSA00243 (same game, same 01.47 code, saves kept as CUSA00242's)
+     * signs in as CUSA00242, so both releases meet in the same games. */
+    pb_string(&login,1,player_name); pb_string(&login,4,strcmp(serial,"CUSA00243") ? serial : "CUSA00242");
     int status=request(s,CMD_LOGIN,1,&login,body,sizeof(body),&size);
     if (status==0) {
         char token[65]; uint64_t account; uint32_t inner;
