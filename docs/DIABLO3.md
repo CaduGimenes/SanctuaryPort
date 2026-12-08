@@ -589,11 +589,21 @@ join that fails, `SANCTUARY_NET_TRACE=1` also logs every socket call and the fir
 
 With `SANCTUARY_ONLINE_SERVER=<host>` and `SANCTUARY_ONLINE_NAME=<name>` the game signs in to a private
 PSN master and Demonware server (not part of this repository; the protocol is that of pull request
-122's `online/`) and runs its own matchmaking and co-op. `src/runtime_online.c` answers the 30 PSN,
+122's `online/`) and runs its own matchmaking and co-op. In the launcher: Game > Players > Online play on
+a private server (experimental), with the server and the online name below it; the launcher sends
+the three variables, and the two fields only while the switch is on. `src/runtime_online.c` answers the 30 PSN,
 HTTP and resolver calls the game was traced making; sockets are `runtime_net.c`'s.
 
 - CUSA00242 01.46 and 01.47; the code patched in memory is checked by hash. Only 01.47 has been played.
 - Without a sign-in at start, the game stays offline.
+- Only player 1 signs in to the server. Local co-op players 2 to 4 are not signed in: they play in
+  player 1's game as local players, as in LAN play, and the game asks them to sign in to PSN for
+  account features such as the mailbox.
+- Signed in, no profile name is given to the game: player 1 is the online name, and players 2 to 4
+  are that name with their seat, `Name-2` to `Name-4` (shortened to 16 characters). The keyboard
+  dialog starts with the same name.
+- The server knows players by name alone: anyone may sign in with a name nobody is using at the
+  moment, and gets that name's account. Only for servers among people who trust each other.
 - Signed in, the LAN mode's address limit does not apply: the server and other players may be anywhere.
   No host name is looked up except the server's, and UPnP stays refused.
 - No TLS, invitations or push events: a friend's new game shows after the next start.

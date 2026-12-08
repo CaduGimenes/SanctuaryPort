@@ -160,10 +160,18 @@ int main(void) {
     snprintf(profile_names[2],sizeof profile_names[2],"Leah");
     assert(user_name(USER_ID,name,sizeof name)==0 && !strcmp(name,"Ação Bárbaro"));
     assert(user_name(2,name,sizeof name)==0 && !strcmp(name,"Leah"));
-    online_name="PlayerOne"; /* online: player 1 has the multiplayer name, player 2 keeps theirs */
+    /* Online no profile name is given out: player 1 has the multiplayer name, and the local
+     * co-op guests that name with their seat, shortened to fit in 16 characters. */
+    online_name="PlayerOne";
     assert(user_name(USER_ID,name,sizeof name)==0 && !strcmp(name,"PlayerOne"));
+    assert(user_name(2,name,sizeof name)==0 && !strcmp(name,"PlayerOne-2"));
+    assert(user_name(4,name,sizeof name)==0 && !strcmp(name,"PlayerOne-4"));
+    online_name="Abcdefghijklmnop"; /* 16: the guests' names keep the end of the seat */
+    assert(user_name(USER_ID,name,sizeof name)==0 && !strcmp(name,"Abcdefghijklmnop"));
+    assert(user_name(3,name,sizeof name)==0 && !strcmp(name,"Abcdefghijklmn-3"));
+    assert(user_name(3,name,4)==(int32_t)0x8096000a);
+    online_name=NULL; /* offline again: the profiles' names */
     assert(user_name(2,name,sizeof name)==0 && !strcmp(name,"Leah"));
-    online_name=NULL;
     assert(user_name(2,name,4)==(int32_t)0x8096000a);
     pad_users|=(1u<<3)|(1u<<4); /* two more at once: one event each, lowest first */
     assert(user_event(event)==0 && event[0]==0 && event[1]==3);

@@ -304,6 +304,27 @@ pub static SETTINGS: &[Setting] = &[
     // SanctuaryPort: Game > Player > LAN play (experimental): the game's own LAN Play network mode (src/runtime_net.c).
     // Off is sent as "0", so an inherited SANCTUARY_LAN never turns it on.
     app("lan_play", Flag, Bool(false), env("SANCTUARY_LAN", "")),
+    // SanctuaryPort: Game > Players > Online play (experimental): sign in to a private server
+    // (src/runtime_online.c). Off is sent as "0", like LAN play; the server and the name are sent
+    // only while it is on (`env.rs`).
+    app(
+        "online_play",
+        Flag,
+        Bool(false),
+        env("SANCTUARY_ONLINE", ""),
+    ),
+    app(
+        "online_server",
+        Kind::Text,
+        Text(""),
+        env("SANCTUARY_ONLINE_SERVER", ""),
+    ),
+    app(
+        "online_name",
+        Kind::Text,
+        Text(""),
+        env("SANCTUARY_ONLINE_NAME", ""),
+    ),
     // SanctuaryPort: Game > Players (GitHub #93): the controllers the launcher has seen and the
     // profile each plays (`core::profiles`). Derived: `env.rs` builds SANCTUARY_PAD_PROFILES.
     app("pad_profiles", Json, Object, None),

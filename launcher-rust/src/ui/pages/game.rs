@@ -10,6 +10,7 @@ use iced::widget::{button, column, pick_list, row as layout, text, text_input};
 use iced::{Center, Element, Left, Right, Task};
 use serde_json::{Map, Value};
 
+use crate::core::env::online_name_ok;
 use crate::core::game::game_profile;
 use crate::core::i18n::{tr, tr_fmt};
 use crate::core::options::LANGUAGES;
@@ -41,6 +42,17 @@ pub const PROFILES_NOTE: &str = "Each profile has its own saves and the name the
 
 /// The note under Game > Player > LAN play (experimental); the translation tables key on this text.
 pub const LAN_PLAY_NOTE: &str = "The game's own LAN Play mode (main menu, R3: Network Settings): players on the same local network find each other with Find Game. Nothing goes online and no router port is opened. Read when the game starts.";
+
+/// Game > Players > Online play (experimental) and its two fields; the translation tables key on
+/// these texts.
+pub const ONLINE_PLAY: &str = "Online play on a private server (experimental)";
+pub const ONLINE_PLAY_NOTE: &str = "Signs the game in to a private server instead of PSN, for matchmaking and co-op with players anywhere. Diablo III 1.46 and 1.47 only. If the sign-in fails, the game stays offline. Read when the game starts.";
+const ONLINE_SERVER: &str = "Server";
+const ONLINE_SERVER_NOTE: &str = "The server's host name or IP address, without a port or http://.";
+const ONLINE_NAME: &str = "Online name";
+const ONLINE_NAME_NOTE: &str = "Your name on the server: 3 to 16 letters, digits, _ or -, a letter first. Local co-op players join as this name with their seat: Name-2, Name-3, Name-4.";
+const ONLINE_MISSING: &str = "Needed to sign in: without it the game stays offline.";
+const ONLINE_NAME_BAD: &str = "This name cannot be used: the game will stay offline.";
 
 /// The Mystic patch (GitHub #79): Myriam joins the account in Act V again, not in Act I.
 pub const MYSTIC_PATCH: &str = "Mystic only from Act V (story order)";
@@ -706,6 +718,7 @@ pub fn view(state: &State) -> Element<'_, Message> {
             state.store.flag("lan_play"),
             Some(&hint(LAN_PLAY_NOTE)),
         ),
+        online_rows(state, lang),
         section(state.rtl, &tr(lang, "Language")),
         row(
             state.rtl,
@@ -906,6 +919,65 @@ pub fn seasons_view(state: &State) -> Element<'_, Message> {
 const TRISTRAM_HINT: &str = "Diablo 1's dungeon, by the Old Ruins of Tristram (Adventure Mode). Only between the days below.";
 
 const TRISTRAM_DATE_NOTE: &str = "Year-month-day, like 2027-01-03. Empty: no limit.";
+
+/// The Online play check box and, while it is on, the server and name boxes. A missing or
+/// unusable value is said in the box's note; typing is never refused.
+fn online_rows<'a>(state: &'a State, lang: &str) -> Element<'a, Message> {
+    let on = state.store.flag("online_play");
+    let mut rows = column![checkbox(
+        state.rtl,
+        "online_play",
+        &tr(lang, ONLINE_PLAY),
+        on,
+        Some(&tr(lang, ONLINE_PLAY_NOTE)),
+    )];
+    if !on {
+        return rows.into();
+    }
+    let server = state.store.text("online_server");
+    let name = state.store.text("online_name");
+    let name_problem = match name.trim() {
+        "" => Some(ONLINE_MISSING),
+        name if !online_name_ok(name) => Some(ONLINE_NAME_BAD),
+        _ => None,
+    };
+    let server_problem = server.trim().is_empty().then_some(ONLINE_MISSING);
+    for (key, value, label, placeholder, note, problem) in [
+        (
+            "online_server",
+            server,
+            ONLINE_SERVER,
+            "d3.example.net",
+            ONLINE_SERVER_NOTE,
+            server_problem,
+        ),
+        (
+            "online_name",
+            name,
+            ONLINE_NAME,
+            "Nephalem",
+            ONLINE_NAME_NOTE,
+            name_problem,
+        ),
+    ] {
+        let note = match problem {
+            Some(problem) => format!("{} {}", tr(lang, note), tr(lang, problem)),
+            None => tr(lang, note),
+        };
+        rows = rows.push(row(
+            state.rtl,
+            &tr(lang, label),
+            text_input(placeholder, &value)
+                .on_input(move |text| Message::Set(key.to_string(), Value::String(text)))
+                .padding([6, 10])
+                .width(SELECT_MIN)
+                .style(theme::text_input_dark)
+                .into(),
+            Some(&note),
+        ));
+    }
+    rows.spacing(2).into()
+}
 
 /// A `YYYY-MM-DD` box of the Tristram dates.
 fn date_row<'a>(
