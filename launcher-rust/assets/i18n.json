@@ -2812,7 +2812,12 @@
    "Choose where PKGs are installed": "Escolha onde os PKG são instalados",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Os PKG do seu jogo e das DLCs: o jogo é instalado em {} (e a pasta do jogo é configurada) e as DLCs em {}.",
    "Install folder…": "Pasta de instalação…",
-   "Default folder": "Pasta padrão"
+   "Default folder": "Pasta padrão",
+   "Your own game and add-on PKG files: they are installed into {} and the game folder is set.": "Os PKG do seu jogo e das DLCs: são instalados em {} e a pasta do jogo é configurada.",
+   "Keyboard & mouse keys": "Teclas do teclado e mouse",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Teclas do teclado e mouse mostra as teclas e os botões do mouse da sua tabela de teclado; uma tecla alterada aparece a partir do próximo início.",
+   "Farther camera zoom": "Câmera mais afastada",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Afasta a câmera mais do que o zoom do PC, para uma visão mais ampla da luta. Jogo na versão 1.46 ou mais nova; versões antigas usam o zoom do PC. Áreas nas bordas da tela podem despertar um pouco tarde."
   },
   "es": {
    "The launcher cannot write to {}, so it cannot replace itself there. Open the releases page to download the new version by hand?": "El launcher no puede escribir en {}, así que no puede reemplazarse ahí. ¿Abrir la página de releases para descargar la versión nueva a mano?",
@@ -3423,7 +3428,12 @@
    "Choose where PKGs are installed": "Elige dónde se instalan los PKG",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Tus PKG del juego y de los DLC: el juego se instala en {} (y se configura la carpeta del juego) y los DLC en {}.",
    "Install folder…": "Carpeta de instalación…",
-   "Default folder": "Carpeta predeterminada"
+   "Default folder": "Carpeta predeterminada",
+   "Your own game and add-on PKG files: they are installed into {} and the game folder is set.": "Tus PKG del juego y de los DLC: se instalan en {} y se configura la carpeta del juego.",
+   "Keyboard & mouse keys": "Teclas de teclado y ratón",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Teclas de teclado y ratón muestra las teclas y los botones del ratón de tu tabla de teclado; una tecla cambiada se ve desde el siguiente inicio.",
+   "Farther camera zoom": "Cámara más alejada",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Aleja la cámara más que el zoom de PC para ver mejor el combate. Versión 1.46 del juego o posterior; las versiones anteriores usan el zoom de PC. Las zonas en los bordes de la pantalla pueden activarse un poco tarde."
   },
   "pl": {
    "Polish": "Polski",
@@ -3888,7 +3898,12 @@
    "Choose where PKGs are installed": "Wybierz, gdzie instalować pliki PKG",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Twoje własne pliki PKG gry i dodatków: gry instalują się w {} (folder gry zostanie ustawiony), a dodatki w {}.",
    "Install folder…": "Folder instalacji…",
-   "Default folder": "Folder domyślny"
+   "Default folder": "Folder domyślny",
+   "Your own game and add-on PKG files: they are installed into {} and the game folder is set.": "Twoje własne pliki PKG gry i dodatków: zostaną zainstalowane w {}, a folder gry ustawiony.",
+   "Keyboard & mouse keys": "Klawisze klawiatury i myszy",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Klawisze klawiatury i myszy pokazuje klawisze i przyciski myszy z Twojej tabeli klawiatury; zmieniony klawisz pojawi się od następnego uruchomienia.",
+   "Farther camera zoom": "Dalsze oddalenie kamery",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Odsuwa kamerę dalej niż zoom z PC, dla szerszego widoku walki. Gra w wersji 1.46 lub nowszej; starsze wersje dostają zoom z PC. Obszary przy krawędziach ekranu mogą budzić się z lekkim opóźnieniem."
   },
   "fr": {
    "Polish": "Polonais",
@@ -4103,7 +4118,11 @@
    "Choose where PKGs are installed": "Choisissez où installer les PKG",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Vos propres PKG du jeu et des extensions : les jeux sont installés dans {} (le dossier du jeu est défini) et les extensions dans {}.",
    "Install folder…": "Dossier d'installation…",
-   "Default folder": "Dossier par défaut"
+   "Default folder": "Dossier par défaut",
+   "Keyboard & mouse keys": "Touches clavier et souris",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Touches clavier et souris affiche les touches et les boutons de souris de votre tableau clavier ; une touche modifiée apparaît au prochain lancement.",
+   "Farther camera zoom": "Caméra plus éloignée",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Recule la caméra plus loin que le zoom PC pour une vue plus large du combat. Jeu en version 1.46 ou plus récente ; les versions plus anciennes ont le zoom PC. Les zones au bord de l’écran peuvent s’activer un peu tard."
   },
   "de": {
    "Polish": "Polnisch",
@@ -4309,7 +4328,11 @@
    "Choose where PKGs are installed": "Wählen Sie, wohin PKGs installiert werden",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Ihre eigenen PKG-Dateien von Spiel und Add-ons: Spiele werden in {} installiert (der Spielordner wird gesetzt), Add-ons in {}.",
    "Install folder…": "Installationsordner…",
-   "Default folder": "Standardordner"
+   "Default folder": "Standardordner",
+   "Keyboard & mouse keys": "Tastatur- und Maustasten",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Tastatur- und Maustasten zeigt die Tasten und Maustasten deiner Tastaturtabelle; eine geänderte Taste erscheint ab dem nächsten Start.",
+   "Farther camera zoom": "Weiter entfernte Kamera",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Zieht die Kamera weiter zurück als der PC-Zoom, für einen breiteren Blick auf den Kampf. Spielversion 1.46 oder neuer; ältere Versionen bekommen den PC-Zoom. Bereiche am Bildschirmrand können etwas spät erwachen."
   },
   "it": {
    "Polish": "Polacco",
@@ -4513,7 +4536,11 @@
    "Choose where PKGs are installed": "Scegli dove installare i PKG",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "I tuoi file PKG del gioco e dei contenuti aggiuntivi: i giochi vengono installati in {} (la cartella del gioco viene impostata) e i contenuti aggiuntivi in {}.",
    "Install folder…": "Cartella di installazione…",
-   "Default folder": "Cartella predefinita"
+   "Default folder": "Cartella predefinita",
+   "Keyboard & mouse keys": "Tasti di tastiera e mouse",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Tasti di tastiera e mouse mostra i tasti e i pulsanti del mouse della tua tabella della tastiera; un tasto cambiato appare dal prossimo avvio.",
+   "Farther camera zoom": "Telecamera più lontana",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Allontana la telecamera più dello zoom PC per una visuale più ampia del combattimento. Gioco in versione 1.46 o successiva; le versioni precedenti usano lo zoom PC. Le zone ai bordi dello schermo possono attivarsi un po’ in ritardo."
   },
   "tr": {
    "Polish": "Lehçe",
@@ -4715,7 +4742,11 @@
    "Choose where PKGs are installed": "PKG'lerin kurulacağı yeri seçin",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Kendi oyun ve eklenti PKG dosyalarınız: oyunlar {} içine kurulur (oyun klasörü ayarlanır), eklentiler {} içine.",
    "Install folder…": "Kurulum klasörü…",
-   "Default folder": "Varsayılan klasör"
+   "Default folder": "Varsayılan klasör",
+   "Keyboard & mouse keys": "Klavye ve fare tuşları",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Klavye ve fare tuşları, klavye tablondaki tuşları ve fare düğmelerini gösterir; değiştirilen bir tuş bir sonraki başlatmada görünür.",
+   "Farther camera zoom": "Daha uzak kamera",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Savaşı daha geniş görmek için kamerayı PC yakınlaştırmasından daha da geriye çeker. Oyun sürümü 1.46 veya üstü; eski sürümler PC yakınlaştırmasını alır. Ekran kenarlarındaki alanlar biraz geç uyanabilir."
   },
   "ar": {
    "Polish": "البولندية",
@@ -4916,7 +4947,11 @@
    "Choose where PKGs are installed": "اختر مكان تثبيت ملفات PKG",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "ملفات PKG الخاصة بك للعبة والإضافات: تُثبَّت الألعاب في {} (ويُعيَّن مجلد اللعبة) والإضافات في {}.",
    "Install folder…": "مجلد التثبيت…",
-   "Default folder": "المجلد الافتراضي"
+   "Default folder": "المجلد الافتراضي",
+   "Keyboard & mouse keys": "مفاتيح لوحة المفاتيح والفأرة",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "يعرض خيار مفاتيح لوحة المفاتيح والفأرة المفاتيح وأزرار الفأرة من جدول لوحة المفاتيح لديك؛ ويظهر المفتاح الذي تغيّره من التشغيل التالي.",
+   "Farther camera zoom": "كاميرا أبعد",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "يُبعد الكاميرا أكثر من تقريب نسخة PC لرؤية أوسع للقتال. يتطلب إصدار اللعبة 1.46 أو أحدث؛ الإصدارات الأقدم تحصل على تقريب نسخة PC. قد تنشط المناطق عند حواف الشاشة متأخرة قليلًا."
   },
   "zh": {
    "Polish": "波兰语",
@@ -5504,7 +5539,11 @@
    "Choose where PKGs are installed": "选择 PKG 的安装位置",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "你自己的游戏和追加内容 PKG 文件：游戏安装到 {}（并设为游戏文件夹），追加内容安装到 {}。",
    "Install folder…": "安装文件夹…",
-   "Default folder": "默认文件夹"
+   "Default folder": "默认文件夹",
+   "Keyboard & mouse keys": "键盘与鼠标按键",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "“键盘与鼠标按键”会改为显示你键盘表中的按键和鼠标按钮；更改的按键在下次启动时显示。",
+   "Farther camera zoom": "更远的镜头",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "将镜头拉得比 PC 缩放更远，以更广的视野观察战斗。需要游戏 1.46 或更高版本；更早的版本使用 PC 缩放。屏幕边缘的区域可能会稍晚激活。"
   },
   "ja": {
    "Polish": "ポーランド語",
@@ -5706,7 +5745,11 @@
    "Choose where PKGs are installed": "PKG のインストール先を選択",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "自分のゲームと追加コンテンツの PKG ファイル：ゲームは {} にインストールされ（ゲームフォルダーに設定されます）、追加コンテンツは {} に入ります。",
    "Install folder…": "インストール先フォルダー…",
-   "Default folder": "既定のフォルダー"
+   "Default folder": "既定のフォルダー",
+   "Keyboard & mouse keys": "キーボードとマウスのキー",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "「キーボードとマウスのキー」は、キーボード表のキーとマウスボタンを表示します。変更したキーは次回の起動から表示されます。",
+   "Farther camera zoom": "さらに引いたカメラ",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "PC版のズームよりさらにカメラを引き、戦闘をより広く見渡せます。ゲームのバージョン1.46以降が必要です。それより古いバージョンではPC版のズームになります。画面端のエリアは少し遅れて動き出すことがあります。"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -5908,7 +5951,11 @@
    "Choose where PKGs are installed": "PKG를 설치할 위치 선택",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "직접 가진 게임과 추가 콘텐츠 PKG 파일: 게임은 {}에 설치되고(게임 폴더로 설정됨) 추가 콘텐츠는 {}에 설치됩니다.",
    "Install folder…": "설치 폴더…",
-   "Default folder": "기본 폴더"
+   "Default folder": "기본 폴더",
+   "Keyboard & mouse keys": "키보드와 마우스 키",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "\"키보드와 마우스 키\"는 키보드 표의 키와 마우스 버튼을 대신 표시합니다. 바꾼 키는 다음 실행부터 표시됩니다.",
+   "Farther camera zoom": "더 먼 카메라",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "PC 줌보다 카메라를 더 멀리 빼서 전투를 더 넓게 봅니다. 게임 버전 1.46 이상이 필요하며, 이전 버전은 PC 줌을 사용합니다. 화면 가장자리의 지역은 조금 늦게 활성화될 수 있습니다."
   },
   "id": {
    "Polish": "Polandia",
@@ -6409,7 +6456,11 @@
    "Choose where PKGs are installed": "Pilih tempat PKG diinstal",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "File PKG game dan add-on milik Anda: game diinstal ke {} (folder game diatur) dan add-on ke {}.",
    "Install folder…": "Folder instalasi…",
-   "Default folder": "Folder bawaan"
+   "Default folder": "Folder bawaan",
+   "Keyboard & mouse keys": "Tombol keyboard & mouse",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Tombol keyboard & mouse menampilkan tombol dan tombol mouse dari tabel keyboard Anda; tombol yang diubah tampil mulai peluncuran berikutnya.",
+   "Farther camera zoom": "Kamera lebih jauh",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Menarik kamera lebih jauh dari zoom PC untuk pandangan pertarungan yang lebih luas. Game versi 1.46 atau lebih baru; versi lama mendapat zoom PC. Area di tepi layar mungkin aktif sedikit terlambat."
   },
   "cs": {
    "Trophies": "Trofeje",
@@ -6969,7 +7020,11 @@
    "Choose where PKGs are installed": "Vyberte, kam se mají PKG instalovat",
    "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Vaše vlastní soubory PKG hry a doplňků: hry se instalují do {} (složka hry se nastaví) a doplňky do {}.",
    "Install folder…": "Složka instalace…",
-   "Default folder": "Výchozí složka"
+   "Default folder": "Výchozí složka",
+   "Keyboard & mouse keys": "Klávesy klávesnice a myši",
+   "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "Klávesy klávesnice a myši místo toho ukazují klávesy a tlačítka myši z vaší tabulky klávesnice; změněná klávesa se ukáže od dalšího spuštění.",
+   "Farther camera zoom": "Vzdálenější kamera",
+   "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Oddálí kameru dál než PC zoom, pro širší pohled na boj. Hra ve verzi 1.46 nebo novější; starší verze dostanou PC zoom. Oblasti u okrajů obrazovky se mohou probudit o něco později."
   }
  },
  "ru": {
@@ -7538,7 +7593,12 @@
   "Choose where PKGs are installed": "Выберите, куда устанавливать PKG",
   "Your own game and add-on PKG files: games are installed into {} (the game folder is set) and add-ons into {}.": "Ваши собственные PKG-файлы игры и дополнений: игры устанавливаются в {} (папка игры будет задана), дополнения — в {}.",
   "Install folder…": "Папка установки…",
-  "Default folder": "Папка по умолчанию"
+  "Default folder": "Папка по умолчанию",
+  "Your own game and add-on PKG files: they are installed into {} and the game folder is set.": "Ваши собственные PKG-файлы игры и дополнений: они будут установлены в {}, и папка игры будет задана.",
+  "Keyboard & mouse keys": "Клавиши клавиатуры и мыши",
+  "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.": "«Клавиши клавиатуры и мыши» показывает клавиши и кнопки мыши из вашей таблицы клавиатуры; изменённая клавиша появится со следующего запуска.",
+  "Farther camera zoom": "Более дальняя камера",
+  "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.": "Отодвигает камеру дальше, чем зум ПК-версии, для более широкого обзора боя. Нужна версия игры 1.46 или новее; в старых версиях будет зум ПК-версии. Области у краёв экрана могут оживать с небольшой задержкой."
  },
  "windows_languages": {
   "25": "ru",

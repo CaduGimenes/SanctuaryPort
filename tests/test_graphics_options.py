@@ -511,6 +511,15 @@ class PcCameraZoomTest(unittest.TestCase):
                          ['Event: Darkening of Tristram', 'PC Camera Zoom'])
         self.assertEqual(g.pc_camera_zoom_names([], {'pc_camera_zoom': '1'}), ['PC Camera Zoom'])
 
+    def test_far_zoom_falls_back_to_the_pc_zoom(self):
+        far = {'pc_camera_zoom': 'far'}
+        self.assertEqual(g.pc_camera_zoom_names([g.PC_CAMERA_ZOOM], far, {g.FAR_CAMERA_ZOOM, g.PC_CAMERA_ZOOM}),
+                         ['Far Camera Zoom'])
+        self.assertEqual(g.pc_camera_zoom_names([g.FAR_CAMERA_ZOOM], far, {g.PC_CAMERA_ZOOM}), ['PC Camera Zoom'])
+        self.assertEqual(g.pc_camera_zoom_names([g.FAR_CAMERA_ZOOM], {'pc_camera_zoom': '1'}), ['PC Camera Zoom'])
+        self.assertEqual(g.pc_camera_zoom_names([g.FAR_CAMERA_ZOOM], {}), [])
+        self.assertEqual(g.pc_camera_zoom_names([], {'far_camera_zoom': '1'}, {g.FAR_CAMERA_ZOOM}), ['Far Camera Zoom'])
+
 
 class WindowSizeTest(unittest.TestCase):
     def test_the_game_knows_the_launcher_sizes(self):

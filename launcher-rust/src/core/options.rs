@@ -162,6 +162,7 @@ pub static D3_GLYPH_STYLES: &[Choice] = &[
     c("off", "Original (default)"),
     c("auto", "Match my controller"),
     c("xbox", "Xbox"),
+    c("keyboard", "Keyboard & mouse keys"),
 ];
 
 /// SanctuaryPort: Diablo III's temporal anti-aliasing (sanctuary.ini `temporal_aa`).

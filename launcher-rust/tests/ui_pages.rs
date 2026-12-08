@@ -68,6 +68,7 @@ fn graphics_more_options_pc_switches_toggle_their_ini_keys() {
         ("pc_render_targets", "Sharper shadows and reflections  ↻"),
         ("coop_full_effects", "Full effects in local co-op  ↻"),
         ("pc_camera_zoom", "PC camera zoom  ↻"),
+        ("far_camera_zoom", "Farther camera zoom  ↻"),
     ] {
         assert!(!state.store.flag(key), "{key} starts off");
         let clicked: Vec<Message> = {

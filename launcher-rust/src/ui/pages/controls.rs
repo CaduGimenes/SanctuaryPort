@@ -1213,12 +1213,14 @@ fn glyph_row<'a>(state: &State, lang: &str) -> Element<'a, Message> {
         state.rtl,
         &tr(lang, "In-game button icons"),
         select("glyph_style", D3_GLYPH_STYLES, &d3_glyph_style(state), lang),
-        Some(&tr(lang, D3_GLYPHS_HINT)),
+        Some(&format!("{} {}", tr(lang, D3_GLYPHS_HINT), tr(lang, D3_KEY_GLYPHS_HINT))),
     )
 }
 
 /// SanctuaryPort: what the in-game icons show in Diablo III. Older settings may hold a style the
-/// game cannot draw (nintendo, keyboard): those show as the original icons.
+/// game cannot draw (nintendo): it shows as the original icons. `keyboard` draws the keys of the
+/// keyboard table (scripts/d3_keys.py, #114).
+const D3_KEY_GLYPHS_HINT: &str = "Keyboard & mouse keys shows the keys and mouse buttons of your keyboard table instead; a changed key shows from the next start.";
 const D3_GLYPHS_HINT: &str = "Shows Xbox buttons (A, B, X, Y, LB, RT, Menu, View) instead of the PlayStation ones in the game's prompts and HUD. Drawn by the port over the game's own icons; your game files are never changed. Applied when the game starts.";
 
 fn d3_glyph_style(state: &State) -> String {

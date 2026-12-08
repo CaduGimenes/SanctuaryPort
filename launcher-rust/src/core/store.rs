@@ -344,7 +344,7 @@ mod tests {
         assert!(!out.contains_key("object_motion"));
         assert!(out.contains_key("upscaler") && out.contains_key("preset"));
         // Includes GTAO, MSAA samples, the Effects switches and the wheel turn speed.
-        assert_eq!(out.len(), 60);
+        assert_eq!(out.len(), 61);
         assert_eq!(out.keys().next().unwrap(), "display_mode");
     }
 

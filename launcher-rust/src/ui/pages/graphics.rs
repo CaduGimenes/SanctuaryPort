@@ -308,6 +308,13 @@ pub fn view(state: &State) -> Element<'_, Message> {
                 Some(&hint(
                     "Pulls the gameplay camera back to the PC version's distance and angle.",
                 )),
+            ))
+            .push(checkbox(
+                state.rtl,
+                "far_camera_zoom",
+                &restart("Farther camera zoom"),
+                state.store.flag("far_camera_zoom"),
+                Some(&hint(FAR_CAMERA_ZOOM_HINT)),
             ));
         for (name, description) in [
             (TARGET_OUTLINE_PATCH, TARGET_OUTLINE_HINT),
@@ -326,3 +333,6 @@ pub fn view(state: &State) -> Element<'_, Message> {
     }
     page.into()
 }
+
+/// SanctuaryPort (GitHub #43): Graphics > Effects > Farther camera zoom (sanctuary.ini far_camera_zoom).
+const FAR_CAMERA_ZOOM_HINT: &str = "Pulls the camera further back than the PC zoom for a wider view of the fight. Game version 1.46 or later; older versions get the PC zoom. Areas at the screen edges may wake up a little late.";
