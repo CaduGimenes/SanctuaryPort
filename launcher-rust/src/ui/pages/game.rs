@@ -34,6 +34,10 @@ use crate::ui::widgets::{
 /// The note under the Game language row; the translation tables key on this text.
 pub const LANGUAGE_NOTE: &str = "The language of the game's text and speech, on every start. Only the languages your dump ships are listed: each release has its own.";
 
+/// The Installation row's note when no add-on is installed where the game looks for them; the
+/// translation tables key on this text.
+pub const NO_ADDONS_NOTE: &str = "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.";
+
 /// The note under the controllers; the translation tables key on this text.
 pub const PADS_NOTE: &str = "Players join in the order they press a button; the first is player 1. Each controller plays its own profile. Ask: that player chooses a profile, or makes a new one, in the game. A controller shows here once the launcher has seen it.";
 /// The note under the profiles; the translation tables key on this text.
@@ -1355,11 +1359,17 @@ pub fn install_row<'a>(state: &'a State, label: &str) -> Element<'a, Message> {
         button = button.on_press(Message::InstallPkg);
     }
     let note = if text.is_empty() {
-        tr_fmt(
+        let mut note = tr_fmt(
             lang,
             "Your own game and add-on PKG files: they are installed into {} and the game folder is set.",
             &[&pkg_games_dir().display().to_string()],
-        )
+        );
+        // GitHub #133: the Necromancer is an add-on; without its PKG the class stays locked.
+        if state.installation.info().is_some() && state.installation.patchable() && !state.home.addons {
+            note.push('\n');
+            note.push_str(&tr(lang, NO_ADDONS_NOTE));
+        }
+        note
     } else {
         text
     };
