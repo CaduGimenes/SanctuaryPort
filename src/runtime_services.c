@@ -107,14 +107,24 @@ void runtime_user_events(void) {
         callback(event,arg);
     }
 }
-/* Each user's name is that of the profile in its seat (runtime_profiles.c; the launcher's
- * Player section, GitHub #23, #86, #93): at most 16 bytes of UTF-8, as a PS4 user name. */
+/* The name the game gets for a seat. Offline, the profile's in it (runtime_profiles.c; the
+ * launcher's Player section, GitHub #23, #86, #93): at most 16 bytes of UTF-8, as a PS4 user name.
+ * Online no profile name is given out, as the game shows every player's name to the others:
+ * player 1 is the multiplayer name (the account the game sends to Demonware) and the local
+ * co-op guests, who are not signed in, are that name with their seat, "Name-2" to "Name-4",
+ * shortened to fit in 16 characters. */
+static void seat_name(int32_t id,char text[RUNTIME_PROFILE_NAME_SIZE]) {
+    const char *online=runtime_online_name();
+    if (!online) { runtime_profile_name(id,text); return; }
+    if (id==USER_ID) { snprintf(text,RUNTIME_PROFILE_NAME_SIZE,"%s",online); return; }
+    char suffix[8];
+    const int n=snprintf(suffix,sizeof(suffix),"-%d",(int)id);
+    snprintf(text,RUNTIME_PROFILE_NAME_SIZE,"%.*s%s",RUNTIME_PROFILE_NAME_SIZE-1-n,online,suffix);
+}
 static ABI int32_t user_name(int32_t id,char *name,uint64_t size) {
     if (id<USER_ID || id>MAX_USER_ID || !name) return USER_INVALID_ARGUMENT;
     char text[RUNTIME_PROFILE_NAME_SIZE];
-    runtime_profile_name(id,text);
-    /* Online, player 1's name is the multiplayer name: the game sends it to Demonware. */
-    if (id==USER_ID && runtime_online_name()) snprintf(text,sizeof(text),"%s",runtime_online_name());
+    seat_name(id,text);
     if (strlen(text)+1>size) return (int32_t)0x8096000a; /* BUFFER_TOO_SHORT */
     strcpy(name,text); return 0;
 }
@@ -493,9 +503,9 @@ static ABI int32_t ime_init(const ImeParam *param, const void *extended) {
     const char *preset=getenv("SANCTUARY_IME_TEXT");
     if (preset) { ime_complete(0,preset); return 0; }
     /* An empty field starts with the user name: a controller alone can accept it (the port
-     * has no on-screen keyboard). */
+     * has no on-screen keyboard). Online that is the seat's online name, never the profile's. */
     char name[RUNTIME_PROFILE_NAME_SIZE];
-    runtime_profile_name(param->user>=USER_ID && param->user<=MAX_USER_ID ? param->user : USER_ID,name);
+    seat_name(param->user>=USER_ID && param->user<=MAX_USER_ID ? param->user : USER_ID,name);
     const char *start=initial[0] ? initial : name;
     if (!sanctuarygpu_text_input_begin(start,prompt[0] ? prompt : "Text")) ime_complete(0,start);
     else printf("Runtime: ImeDialog opened: shown on screen; keyboard Enter or Cross accepts, Esc or Circle cancels\n");

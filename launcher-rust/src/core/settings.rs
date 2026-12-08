@@ -192,7 +192,7 @@ mod tests {
     #[test]
     fn defaults_are_in_python_order() {
         let defaults = app_defaults(&no_env);
-        assert_eq!(defaults.len(), 52); // SanctuaryPort: + player_name, + save_log, + perf_log, + lan_play, + pad_profiles, + season_mode, season_rotate, season_rotate_start, season_rotate_days, + tristram_on, tristram_start, tristram_end
+        assert_eq!(defaults.len(), 55); // SanctuaryPort: + player_name, + save_log, + perf_log, + lan_play, + online_play, online_server, online_name, + pad_profiles, + season_mode, season_rotate, season_rotate_start, season_rotate_days, + tristram_on, tristram_start, tristram_end
         assert_eq!(defaults.keys().next().unwrap(), "ui_language");
         assert_eq!(defaults.keys().next_back().unwrap(), "glyph_style");
         // The 2.7.0 shader cache switches sit between the screen effects and the warm-up.

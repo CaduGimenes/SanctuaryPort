@@ -247,3 +247,68 @@ fn modal_yes_no_emit_their_messages() {
         ));
     }
 }
+
+#[test]
+fn online_play_shows_its_fields_only_while_on_and_says_what_is_missing() {
+    // Game > Players, below LAN play: off by default, and then no server or name box.
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = common::state(dir.path());
+    assert!(!state.store.flag("online_play"));
+    common::open(&mut state, Page::Game);
+    let size = Size::new(1280.0, 4000.0);
+    let label = "Online play on a private server (experimental)";
+    {
+        let view = sanctuaryport_launcher::ui::app::view(&state);
+        let mut ui = Simulator::with_size(Settings::default(), size, view);
+        let below = ui.find(label).unwrap().bounds();
+        let above = ui.find("LAN play (experimental)").unwrap().bounds();
+        assert!(below.y > above.y, "{below:?} {above:?}");
+        assert!(ui.find("Online name").is_err());
+        ui.click(label).unwrap();
+        let sent: Vec<_> = ui.into_messages().collect();
+        assert!(
+            sent.iter().any(
+                |message| matches!(message, Message::Set(key, value) if key == "online_play" && *value == json!(true))
+            ),
+            "{sent:?}"
+        );
+    }
+
+    // On, with no server and a name the runtime refuses: each note says so.
+    state.store.set("online_play", json!(true));
+    state.store.set("online_name", json!("1bad"));
+    {
+        let view = sanctuaryport_launcher::ui::app::view(&state);
+        let mut ui = Simulator::with_size(Settings::default(), size, view);
+        ui.find("Online name").unwrap();
+        ui.find(
+            "The server's host name or IP address, without a port or http://. \
+             Needed to sign in: without it the game stays offline.",
+        )
+        .unwrap();
+        ui.find(
+            "Your name on the server: 3 to 16 letters, digits, _ or -, a letter first. \
+             Local co-op players join as this name with their seat: Name-2, Name-3, Name-4. \
+             This name cannot be used: the game will stay offline.",
+        )
+        .unwrap();
+    }
+
+    // Typing in the server box saves the text as it is.
+    state.store.set("online_server", json!("d3"));
+    state.store.set("online_name", json!("Nephalem"));
+    let view = sanctuaryport_launcher::ui::app::view(&state);
+    let mut ui = Simulator::with_size(Settings::default(), size, view);
+    ui.find(
+        "Your name on the server: 3 to 16 letters, digits, _ or -, a letter first. \
+         Local co-op players join as this name with their seat: Name-2, Name-3, Name-4.",
+    )
+    .unwrap();
+    ui.click("d3").unwrap();
+    ui.typewrite("x");
+    let sent: Vec<Message> = ui.into_messages().collect();
+    assert!(
+        matches!(sent.last(), Some(Message::Set(key, Value::String(text))) if key == "online_server" && text == "d3x"),
+        "{sent:?}"
+    );
+}

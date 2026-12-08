@@ -80,6 +80,17 @@ fn put_if_on(env: &mut IndexMap<String, String>, settings: &Settings, key: &str)
     }
 }
 
+/// Whether the runtime accepts `name` as the online name (`runtime_online_configure`): 3 to 16
+/// ASCII letters, digits, `_` or `-`, a letter first. Any other name keeps the game offline.
+pub fn online_name_ok(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    (3..=16).contains(&bytes.len())
+        && bytes[0].is_ascii_alphabetic()
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || *b == b'_' || *b == b'-')
+}
+
 /// `base` (the launcher's own environment) plus everything the game reads from it, and the trophy
 /// texts file the game reads with it.
 pub fn game_environment(
@@ -187,6 +198,15 @@ pub fn environment(
     // Off by default, also in a file without the key (or with the old `discord_rpc`).
     put_switch(&mut env, settings, "discord_presence");
     put_switch(&mut env, settings, "lan_play");
+    // Online play: the launcher's fields win over inherited values, and are sent only while it is on.
+    put_switch(&mut env, settings, "online_play");
+    for key in ["online_server", "online_name"] {
+        env.shift_remove(var(key));
+        let value = settings.text(key).trim().to_string();
+        if settings.flag("online_play") && !value.is_empty() {
+            env.insert(var(key).into(), value);
+        }
+    }
     // Always written (#980): the runner copies it into the ini once, as `0` too.
     put_switch(&mut env, settings, "hdr");
     for key in ["draw_pipe", "readbacks", "no_msaa"] {
@@ -466,6 +486,56 @@ mod tests {
         let (on, paths, _dir) = setup(json!({"lan_play": true}));
         let env = game_environment(&on, &paths, "en", &IndexMap::new(), true);
         assert_eq!(env["SANCTUARY_LAN"], "1");
+    }
+
+    #[test]
+    fn online_play_sends_its_server_and_name_only_while_on() {
+        // Off by default and off wins over inherited values, which are dropped too.
+        let mut inherited = IndexMap::new();
+        for (name, value) in [
+            ("SANCTUARY_ONLINE", "1"),
+            ("SANCTUARY_ONLINE_SERVER", "old.example"),
+            ("SANCTUARY_ONLINE_NAME", "Old"),
+        ] {
+            inherited.insert(name.to_string(), value.to_string());
+        }
+        let fields = json!({"online_server": " d3.example.net ", "online_name": "Nephalem_1"});
+        let (off, paths, _dir) = setup(fields.clone());
+        let env = game_environment(&off, &paths, "en", &inherited, true);
+        assert_eq!(env["SANCTUARY_ONLINE"], "0");
+        assert!(!env.contains_key("SANCTUARY_ONLINE_SERVER"));
+        assert!(!env.contains_key("SANCTUARY_ONLINE_NAME"));
+        let mut on = fields;
+        on["online_play"] = json!(true);
+        let (on, paths, _dir) = setup(on);
+        let env = game_environment(&on, &paths, "en", &inherited, true);
+        assert_eq!(env["SANCTUARY_ONLINE"], "1");
+        assert_eq!(env["SANCTUARY_ONLINE_SERVER"], "d3.example.net");
+        assert_eq!(env["SANCTUARY_ONLINE_NAME"], "Nephalem_1");
+        // On with empty fields: nothing inherited slips through.
+        let (empty, paths, _dir) = setup(json!({"online_play": true}));
+        let env = game_environment(&empty, &paths, "en", &inherited, true);
+        assert!(!env.contains_key("SANCTUARY_ONLINE_SERVER"));
+        assert!(!env.contains_key("SANCTUARY_ONLINE_NAME"));
+    }
+
+    #[test]
+    fn online_names_follow_the_runtime_rule() {
+        for name in ["abc", "Nephalem_1", "a-b", "Abcdefghijklmnop"] {
+            assert!(online_name_ok(name), "{name}");
+        }
+        for name in [
+            "",
+            "ab",
+            "1abc",
+            "_abc",
+            "has space",
+            "Abcdefghijklmnopq",
+            "Ñandú",
+            "a.b",
+        ] {
+            assert!(!online_name_ok(name), "{name}");
+        }
     }
 
     #[test]
