@@ -137,8 +137,8 @@ Nome do jogador (o que o jogo mostra para você, como o nome de usuário do PS4)
 - Idiomas: os que o seu jogo traz. A versão brasileira tem português e espanhol; a americana tem
   inglês, francês e espanhol. Se o idioma escolhido não existir no jogo, o port usa o português
   (ou o primeiro disponível).
-- Taxa de quadros: 30, 60 (padrão do jogo), 120 ou 200 (o máximo do próprio jogo) em
-  **Gráficos › Taxa de quadros**. A velocidade do jogo não muda; acima de 60 depende de o seu PC
+- Taxa de quadros: 30, 60 (padrão do jogo), 90, 120, 200 (o máximo do próprio jogo) ou 240
+  (telas de 240 Hz) em **Gráficos › Taxa de quadros**. A velocidade do jogo não muda; acima de 60 depende de o seu PC
   aguentar. De 60 para cima, cada quadro vai para a tela assim que fica pronto, o que combina com
   telas VRR e com o gamescope. Acima de 60 os personagens podem tremer; a opção
   *Movimento suave acima de 60 FPS*, logo abaixo da taxa de quadros (ligada por padrão), corrige isso.
