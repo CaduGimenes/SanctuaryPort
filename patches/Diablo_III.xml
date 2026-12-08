@@ -630,6 +630,28 @@
         </PatchList>
         <Cave Name="gold_cave" Size="24"/>
     </Metadata>
+    <!-- Monster density (GitHub #145, #107): the server's spawn of one spawn item of a level area's
+         population (eboot 0xa96f40; its checks print "Spawn count has an invalid range: %d to %d") rolls how
+         many to place between the item's minimum and maximum (+0xc, +0x10), scales that by the item's and
+         the area's density for monster items (item type 1 at +0, from level 24) and then places them one at
+         a time in a loop (0x9afdf0, ebx times, from 0xa97270). The patch calls a cave in place of the
+         instructions that finish the count (test eax,eax; setne al; movzx eax,al; add ebx,eax at 0xa9725c):
+         it does the same and, for a monster item ([r13] = 1), multiplies the count by the chosen factor
+         (imul ebx,ebx,density). Champion and rare packs have their own spawn (sSpawnChampionPack) and keep
+         their number; the monsters of a pack still come with it. Nothing is saved: the areas are made again
+         for each game. -->
+    <Metadata Title="Diablo III" Name="Cheat: Monster density" Params="density" Note="More monsters in every area: each group of ordinary monsters is placed several times." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Address="0x177bb00" Value="85c0 0f95c0 0fb6c0 01c3 41837d0001 7503 6bdb{param:density:u8} c3" Target="density_cave"/>
+            <Line Type="bytes" Address="0xe9725c" Value="e8{rel:density_cave:0} 0f1f440000" Pattern="41 8b 7f 04 e8 ?? ?? ?? ?? 83 f8 01 89 d9 83 d9 ff 85 c9 7e 23 85 c0 0f 95 c0 0f b6 c0 01 c3" At="21"/>
+        </PatchList>
+        <Cave Name="density_cave" Size="21"/>
+        <Presets>
+            <Preset Name="Cheat: Monster density x2" density="2"/>
+            <Preset Name="Cheat: Monster density x3" density="3"/>
+            <Preset Name="Cheat: Monster density x5" density="5"/>
+        </Presets>
+    </Metadata>
     <!-- Mystic only from Act V (GitHub #79). The Mystic is an artisan the account unlocks (crafter
          type 2; its level in the account's crafter data, 0 = locked, is what IsCrafterUnlocked reads:
          eboot 0x773100, [player + type * 0xa08 + 0x52f4]). In the base game only Act V unlocks her: the
