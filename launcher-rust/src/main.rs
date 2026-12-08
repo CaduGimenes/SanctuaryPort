@@ -33,6 +33,12 @@ fn main() {
     if let Some(dir) = startup::cli_data_dir(&args) {
         let _ = std::fs::create_dir_all(&dir);
         std::env::set_var("SANCTUARY_DATA_DIR", &dir);
+    } else if std::env::var_os("SANCTUARY_DATA_DIR").is_none_or(|dir| dir.is_empty()) {
+        // Under RecompLauncher: its data folder for the game (RECOMPLAUNCHER_DATA), unless
+        // --data-dir or SANCTUARY_DATA_DIR says otherwise.
+        if let Some(dir) = std::env::var_os("RECOMPLAUNCHER_DATA").filter(|dir| !dir.is_empty()) {
+            std::env::set_var("SANCTUARY_DATA_DIR", dir);
+        }
     }
     let ini_edits = match startup::cli_ini_edits(&args) {
         Ok(edits) => edits,
