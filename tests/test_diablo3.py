@@ -776,7 +776,8 @@ class Diablo3PatchTests(unittest.TestCase):
             graphics_options.PC_CAMERA_ZOOM, graphics_options.FAR_CAMERA_ZOOM, *self.TEXT_PATCHES,
             'Disable target outline', 'Disable hit flash',  # Graphics > More (PR #124)
             'Quit Game in Main Menu',  # GitHub #129
-            'A New Dawn after Act IV'}  # GitHub #108
+            'A New Dawn after Act IV',  # GitHub #108
+            'HP Bar First-Frame Shift Fix'}
         self.assertEqual(names, expected)
         # The sizes, frame limits and reflection sizes are Presets of parameterised patches: each is
         # checked as the entries (1.47, 1.00) it stands for.
@@ -787,7 +788,8 @@ class Diablo3PatchTests(unittest.TestCase):
                     | {self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
                        graphics_options.FOREGROUND_CAP_PATCH, graphics_options.FAST_FOREGROUND_CAP_PATCH,
                        graphics_options.CLOTH_STEP_PATCH, graphics_options.FAR_CAMERA_ZOOM, *self.TEXT_PATCHES,
-                       'Quit Game in Main Menu', 'A New Dawn after Act IV'}
+                       'Quit Game in Main Menu', 'A New Dawn after Act IV',
+                       'HP Bar First-Frame Shift Fix'}
                     or meta.get('Name').startswith(graphics_options.MSAA_PREFIX)):
                 continue
             if meta.get('Name') in ('Disable target outline', 'Disable hit flash'):
