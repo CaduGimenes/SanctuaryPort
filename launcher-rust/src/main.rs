@@ -9,12 +9,19 @@ use sanctuaryport_launcher::core::env::{environment_of, game_environment};
 use sanctuaryport_launcher::core::i18n::{launcher_language, system_language};
 use sanctuaryport_launcher::core::installation::Installation;
 use sanctuaryport_launcher::core::launch::port_command;
-use sanctuaryport_launcher::core::paths::Paths;
+use sanctuaryport_launcher::core::paths::{default_port_dir, Paths};
 use sanctuaryport_launcher::core::platform;
 use sanctuaryport_launcher::core::release::ReleaseId;
 use sanctuaryport_launcher::core::settings::load_app_settings;
 use sanctuaryport_launcher::startup::{self, Route};
 use sanctuaryport_launcher::{ui, APP_NAME};
+
+fn exe_dir() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf))
+        .unwrap_or_else(|| PathBuf::from("."))
+}
 
 fn main() {
     // First, so `--version`, the update installer and start-up errors print in a terminal (and
@@ -37,6 +44,12 @@ fn main() {
         // Under RecompLauncher: its data folder for the game (RECOMPLAUNCHER_DATA), unless
         // --data-dir or SANCTUARY_DATA_DIR says otherwise.
         if let Some(dir) = std::env::var_os("RECOMPLAUNCHER_DATA").filter(|dir| !dir.is_empty()) {
+            // Before, the data was in the port folder (Windows): copied over once, if new.
+            let old = std::env::var_os("SANCTUARY_PORT_DIR")
+                .filter(|port| !port.is_empty())
+                .map(PathBuf::from)
+                .unwrap_or_else(|| default_port_dir(&exe_dir()));
+            startup::adopt_old_data(&old, Path::new(&dir));
             std::env::set_var("SANCTUARY_DATA_DIR", dir);
         }
     }
@@ -47,10 +60,7 @@ fn main() {
             std::process::exit(2);
         }
     };
-    let exe_dir = std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(Path::to_path_buf))
-        .unwrap_or_else(|| PathBuf::from("."));
+    let exe_dir = exe_dir();
     // The environment and the folders derived once, for every route; a packaged port, or the
     // checkout a cargo build sits in (`launcher-rust/target/...`).
     let (route, context) = startup::start(&args, &exe_dir, std::env::vars_os(), cfg!(windows));

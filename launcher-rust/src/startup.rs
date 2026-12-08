@@ -237,6 +237,54 @@ pub fn log_failure(data_dir: &Path, text: &str) {
     }
 }
 
+/// Under RecompLauncher the data folder became its `RECOMPLAUNCHER_DATA` (0.7.8); before, it was
+/// the port folder (Windows). A new folder with no settings and no saves starts as a copy of the
+/// old one's `settings.json`, `sanctuary.ini` and `user/` (saves, trophies, logs), so a player
+/// finds their characters. The old folder is left as it is, and a `sanctuary.ini` RecompLauncher
+/// already wrote is kept, as is any file already in the new `user/`. Whether anything was copied.
+pub fn adopt_old_data(old: &Path, new: &Path) -> bool {
+    let same = |a: &Path, b: &Path| match (a.canonicalize(), b.canonicalize()) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => a == b,
+    };
+    let had_data = old.join("settings.json").is_file() || old.join("user").join("savedata").is_dir();
+    let no_saves = |dir: &Path| {
+        std::fs::read_dir(dir.join("user").join("savedata"))
+            .map_or(true, |mut entries| entries.next().is_none())
+    };
+    let fresh = !new.join("settings.json").exists() && no_saves(new);
+    if same(old, new) || !had_data || !fresh {
+        return false;
+    }
+    if std::fs::create_dir_all(new).is_err() {
+        return false;
+    }
+    for file in ["settings.json", "sanctuary.ini"] {
+        let (from, to) = (old.join(file), new.join(file));
+        if from.is_file() && !to.exists() {
+            let _ = std::fs::copy(&from, &to);
+        }
+    }
+    if old.join("user").is_dir() {
+        let _ = copy_tree(&old.join("user"), &new.join("user"));
+    }
+    true
+}
+
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else if !target.exists() {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
 /// The steps between the arguments and the window, in the Python `main`'s order: the settings,
 /// the Linux menu entry and what a finished update left behind. The language is the window's
 /// (`State::new`).

@@ -14,22 +14,6 @@ here=$(dirname -- "$(readlink -f -- "$0")")
 share=$here/usr/share/sanctuary
 
 export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-if [[ -z ${SANCTUARY_DATA_DIR:-} ]]; then
-    if [[ -n ${RECOMPLAUNCHER_DATA:-} ]]; then
-        SANCTUARY_DATA_DIR=$RECOMPLAUNCHER_DATA
-    elif [[ -n ${APPIMAGE:-} ]]; then
-        beside=$(dirname -- "$APPIMAGE")/SanctuaryPort-data
-        if [[ -d $beside ]]; then
-            SANCTUARY_DATA_DIR=$beside
-        else
-            SANCTUARY_DATA_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/sanctuaryport
-        fi
-    else
-        SANCTUARY_DATA_DIR=$here/SanctuaryPort-data
-    fi
-fi
-export SANCTUARY_DATA_DIR
-export SANCTUARY_PREBUILT=1
 # Folders on the command line are made absolute here: the launcher starts in the image's folder.
 args=() custom_dir=0 next_is_dir=0
 for arg in "$@"; do
@@ -37,6 +21,35 @@ for arg in "$@"; do
     case $arg in --data-dir) custom_dir=1 next_is_dir=1 ;; --game|--update) next_is_dir=1 ;; esac
     args+=("$arg")
 done
+if [[ -z ${SANCTUARY_DATA_DIR:-} ]]; then
+    if [[ -n ${APPIMAGE:-} ]]; then
+        beside=$(dirname -- "$APPIMAGE")/SanctuaryPort-data
+        if [[ -d $beside ]]; then
+            usual=$beside
+        else
+            usual=${XDG_DATA_HOME:-$HOME/.local/share}/sanctuaryport
+        fi
+    else
+        usual=$here/SanctuaryPort-data
+    fi
+    SANCTUARY_DATA_DIR=$usual
+    if [[ -n ${RECOMPLAUNCHER_DATA:-} ]]; then
+        SANCTUARY_DATA_DIR=$RECOMPLAUNCHER_DATA
+        # Before 0.7.8 the data stayed in the usual folder under RecompLauncher too: a new folder
+        # with no settings and no saves starts as a copy of it (not with --data-dir). The old
+        # folder is left as it is.
+        if ((!custom_dir)) && [[ -f $usual/settings.json || -d $usual/user/savedata ]] \
+            && [[ ! -e $SANCTUARY_DATA_DIR/settings.json ]] \
+            && [[ -z $(ls -A -- "$SANCTUARY_DATA_DIR/user/savedata" 2>/dev/null) ]]; then
+            mkdir -p -- "$SANCTUARY_DATA_DIR"
+            for file in settings.json sanctuary.ini user; do
+                if [[ -e $usual/$file ]]; then cp -Rn -- "$usual/$file" "$SANCTUARY_DATA_DIR/" || true; fi
+            done
+        fi
+    fi
+fi
+export SANCTUARY_DATA_DIR
+export SANCTUARY_PREBUILT=1
 ((custom_dir)) || mkdir -p "$SANCTUARY_DATA_DIR"
 
 cd -- "$share"
