@@ -743,7 +743,7 @@ class Diablo3PatchTests(unittest.TestCase):
             self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
             graphics_options.FOREGROUND_CAP_PATCH, graphics_options.FAST_FOREGROUND_CAP_PATCH,
             graphics_options.CLOTH_STEP_PATCH, graphics_options.COOP_EFFECTS,
-            graphics_options.PC_CAMERA_ZOOM, *self.TEXT_PATCHES,
+            graphics_options.PC_CAMERA_ZOOM, graphics_options.FAR_CAMERA_ZOOM, *self.TEXT_PATCHES,
             'Disable target outline', 'Disable hit flash'}  # Graphics > More (PR #124)
         self.assertEqual(names, expected)
         # The sizes, frame limits and reflection sizes are Presets of parameterised patches: each is
@@ -754,7 +754,7 @@ class Diablo3PatchTests(unittest.TestCase):
             if (meta.get('Name') in self.OFFLINE_NAMES | self.CHEATS
                     | {self.SMOOTH, self.MYSTIC, graphics_options.FIXED_SCALE_PATCH,
                        graphics_options.FOREGROUND_CAP_PATCH, graphics_options.FAST_FOREGROUND_CAP_PATCH,
-                       graphics_options.CLOTH_STEP_PATCH, *self.TEXT_PATCHES}
+                       graphics_options.CLOTH_STEP_PATCH, graphics_options.FAR_CAMERA_ZOOM, *self.TEXT_PATCHES}
                     or meta.get('Name').startswith(graphics_options.MSAA_PREFIX)):
                 continue
             if meta.get('Name') in ('Disable target outline', 'Disable hit flash'):
