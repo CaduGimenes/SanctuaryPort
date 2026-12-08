@@ -969,6 +969,7 @@ void Init(const Vulkan::Instance& instance, vk::Format format, u32 image_count) 
         ImFontConfig merge;
         merge.MergeMode = true;
         cjk_font_merged = io.Fonts->AddFontFromFileTTF(cjk.c_str(), 18.0f, &merge) != nullptr;
+        std::printf("Overlay: %s for the menu's labels: %s\n", cjk_font_merged ? "font" : "no font", cjk.c_str());
     }
 
     const vk::Instance vk_instance = instance.GetInstance();
