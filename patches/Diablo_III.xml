@@ -708,6 +708,20 @@
             <Line Type="bytes" Address="0x9b76f0" Value="31c0c3" Pattern="55 48 89 e5 41 56 53 49 89 fe e8 ?? ?? ?? ?? 31 db f6 40 04 40 75 35 bf 15 00 00 00 e8 ?? ?? ?? ?? 85 c0 75 27 be c0 f4 ff ff" At="0"/>
         </PatchList>
     </Metadata>
+    <!-- Permanent Nephalem Glory (GitHub #145): the console's power globes give the Nephalem Glory buff
+         (power Console_PowerGlobe_v2_x1, SNO 365919), whose time runs out unless more globes are picked up.
+         Every buff is taken off through eboot 0xae0660 (rdi = the buff: +4 removed flag, +0x20 its power,
+         as the glory removal at 0x8a927b checks). The patch jumps from its entry to a cave that returns
+         without doing anything for a buff of that power and otherwise runs the entry it replaced. Once the
+         first globe is picked up, the buff stays for the rest of the game. -->
+    <Metadata Title="Diablo III" Name="Cheat: Permanent Nephalem Glory" Note="Once you pick up the first power globe of a game, its Nephalem Glory never runs out." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Value="817f205f950500 7501 c3 55 4889e5 4157 e9{rel:gloryrest:0}" Target="glory_cave"/>
+            <Line Type="bytes" Address="0x00ee0660" Value="e9{rel:glory_cave:0} 90" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 58 41 89 d4 48 8b 15 ?? ?? ?? ?? 49 89 fd 45 89 c7" At="0"/>
+        </PatchList>
+        <Cave Name="glory_cave" Size="21"/>
+        <Target Name="gloryrest" Address="0x00ee0666" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 58 41 89 d4 48 8b 15 ?? ?? ?? ?? 49 89 fd 45 89 c7" At="6"/>
+    </Metadata>
     <!-- Gold is not spent: every change of a currency goes through 0x4f9f60 (player, rsi = amount, signed;
          edx = currency, 0 gold; ecx = reason), which refuses a change that would leave less than 0 and then
          adds the amount (0x58cbd0, rdx = amount). The patch calls a cave in place of the three moves that

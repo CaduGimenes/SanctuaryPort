@@ -34,7 +34,8 @@ class Diablo3PatchTests(unittest.TestCase):
               'Cheat: Unlock all difficulties', 'Cheat: Infinite resource', 'Cheat: Infinite health',
               'Cheat: No durability loss', 'Cheat: Gold is never spent', 'Cheat: Monster density x2',
               'Cheat: Monster density x3', 'Cheat: Monster density x5', 'Cheat: Legendary drop rate x2',
-              'Cheat: Legendary drop rate x5', 'Cheat: Legendary drop rate x10'}
+              'Cheat: Legendary drop rate x5', 'Cheat: Legendary drop rate x10',
+              'Cheat: Permanent Nephalem Glory'}
     MYSTIC = 'Mystic only from Act V (story order)'
     # 1.47 native of the Lua QuestRangeValid (0xa83f10): the QuestRange SNO looked up by name, then -1 checked.
     MYSTIC_SITE = bytes.fromhex('554889e55350 4889f8 bf3a000000 4889c6 e84affdbff 89c3 83fbff 7438 beffffffff')
@@ -284,6 +285,39 @@ class Diablo3PatchTests(unittest.TestCase):
         self.assertEqual(site, 0x98396b)
         self.assertEqual(value[:1], b'\xe9')
         self.assertEqual(site + 5 + int.from_bytes(value[1:], 'little', signed=True), 0x983b29)
+
+    def test_cheat_permanent_nephalem_glory(self):
+        # The buff removal 0xae0660 jumps from its entry to a cave that returns at once for a buff of the
+        # glory power (Console_PowerGlobe_v2_x1, SNO 365919, at +0x20) and otherwise runs the 6 bytes it
+        # replaced (push rbp; mov rbp,rsp; push r15) and goes on at 0xae0666 (GitHub #145).
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        caves = {}
+        writes = {offset + patches.EBOOT_BASE: data for offset, data in patches.compile_patches(
+            xml, ['Cheat: Permanent Nephalem Glory'], '01.47', [(0, 0x1800000)], caves=caves)}
+        self.cheat('Cheat: Permanent Nephalem Glory')
+        cave = caves['glory_cave'] + patches.EBOOT_BASE
+        self.assertEqual(set(writes), {0xee0660, cave})
+        site = writes[0xee0660]
+        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e990'))
+        self.assertEqual(0xee0660 + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        code = writes[cave]
+        self.assertEqual(code[:16], bytes.fromhex('817f20') + (365919).to_bytes(4, 'little') +
+                         bytes.fromhex('7501c3 554889e5 4157'))
+        self.assertEqual(code[16:17], b'\xe9')
+        self.assertEqual(cave + 21 + int.from_bytes(code[17:21], 'little', signed=True), 0xee0666)
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_glory_cave_keeps_the_glory_buff(self):
+        # The wrapper: eax = 7, call the cave with rdi = the buff; the glory buff returns at once.
+        import ctypes
+        wrapper = bytes.fromhex('b807000000 e8') + (0x40 - 0x0a).to_bytes(4, 'little', signed=True) + b'\xc3'
+        run, memory = self.run_cave('Cheat: Permanent Nephalem Glory', 'glory_cave', wrapper,
+                                    ctypes.c_int, [ctypes.c_void_p])
+        buff = (ctypes.c_int * 16)()
+        buff[8] = 365919
+        self.assertEqual(run(ctypes.addressof(buff)), 7)
+        del run
+        memory.close()
 
     def test_cheat_cube_keeps_materials(self):
         # The two currency changes (call 0x4f9f60) of the ingredient commit 0x9c1f00 become 5-byte nops.

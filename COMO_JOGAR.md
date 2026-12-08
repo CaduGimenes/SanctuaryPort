@@ -159,7 +159,8 @@ Nome do jogador (o que o jogo mostra para você, como o nome de usuário do PS4)
 - Opcionais na página **Jogo**: cosméticos de edições de outras plataformas (asas, mascote e moldura
   que já estão nos arquivos do PS4), a Mística só a partir do Ato V (ordem da história) e uma seção
   **Trapaças**, desligada por padrão (velocidade +25%, coleta automática, Cubo de Kanai sem gastar
-  material, todas as dificuldades).
+  material, todas as dificuldades, vida e recurso infinitos, sem desgaste, ouro nunca gasto, densidade
+  de monstros x2/x3/x5, lendários x2/x5/x10, Nephalem Glory permanente a partir do primeiro orbe).
 - Somente offline (sem PSN e sem co-op online).
 - Windows 10/11 e Linux (inclusive SteamOS e Steam Deck): jogado pela comunidade em placas NVIDIA,
   AMD e Intel. Cada versão também é testada no Wine antes de sair.

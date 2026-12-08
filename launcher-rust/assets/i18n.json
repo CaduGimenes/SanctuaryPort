@@ -2836,7 +2836,8 @@
    "Not used with FSR 4, which smooths edges itself.": "Não é usado com FSR 4, que já suaviza as bordas.",
    "Quit Game in Main Menu": "Sair do jogo no menu principal",
    "A New Dawn after Act IV": "A New Dawn após o Ato IV",
-   "HP Bar First-Frame Shift Fix": "Correção do salto da barra de vida no primeiro quadro"
+   "HP Bar First-Frame Shift Fix": "Correção do salto da barra de vida no primeiro quadro",
+   "Permanent Nephalem Glory": "Nephalem Glory permanente"
   },
   "es": {
    "The launcher cannot write to {}, so it cannot replace itself there. Open the releases page to download the new version by hand?": "El launcher no puede escribir en {}, así que no puede reemplazarse ahí. ¿Abrir la página de releases para descargar la versión nueva a mano?",
@@ -3471,7 +3472,8 @@
    "Not used with FSR 4, which smooths edges itself.": "No se usa con FSR 4, que ya suaviza los bordes.",
    "Quit Game in Main Menu": "Salir del juego en el menú principal",
    "A New Dawn after Act IV": "A New Dawn tras el Acto IV",
-   "HP Bar First-Frame Shift Fix": "Corrección del salto de la barra de vida en el primer fotograma"
+   "HP Bar First-Frame Shift Fix": "Corrección del salto de la barra de vida en el primer fotograma",
+   "Permanent Nephalem Glory": "Nephalem Glory permanente"
   },
   "pl": {
    "Polish": "Polski",
@@ -3960,7 +3962,8 @@
    "Not used with FSR 4, which smooths edges itself.": "Nieużywane z FSR 4, który sam wygładza krawędzie.",
    "Quit Game in Main Menu": "Wyjście z gry w menu głównym",
    "A New Dawn after Act IV": "A New Dawn po Akcie IV",
-   "HP Bar First-Frame Shift Fix": "Poprawka przesunięcia paska zdrowia w pierwszej klatce"
+   "HP Bar First-Frame Shift Fix": "Poprawka przesunięcia paska zdrowia w pierwszej klatce",
+   "Permanent Nephalem Glory": "Stała Nephalem Glory"
   },
   "fr": {
    "Polish": "Polonais",
@@ -4198,7 +4201,8 @@
    "Not used with FSR 4, which smooths edges itself.": "Inutilisé avec FSR 4, qui adoucit déjà les bords.",
    "Quit Game in Main Menu": "Quitter le jeu dans le menu principal",
    "A New Dawn after Act IV": "A New Dawn après l’Acte IV",
-   "HP Bar First-Frame Shift Fix": "Correction du décalage de la barre de vie à la première image"
+   "HP Bar First-Frame Shift Fix": "Correction du décalage de la barre de vie à la première image",
+   "Permanent Nephalem Glory": "Nephalem Glory permanente"
   },
   "de": {
    "Polish": "Polnisch",
@@ -4427,7 +4431,8 @@
    "Not used with FSR 4, which smooths edges itself.": "Mit FSR 4 nicht genutzt, das Kanten selbst glättet.",
    "Quit Game in Main Menu": "Spiel beenden im Hauptmenü",
    "A New Dawn after Act IV": "A New Dawn nach Akt IV",
-   "HP Bar First-Frame Shift Fix": "Korrektur des Lebensbalken-Sprungs im ersten Frame"
+   "HP Bar First-Frame Shift Fix": "Korrektur des Lebensbalken-Sprungs im ersten Frame",
+   "Permanent Nephalem Glory": "Dauerhafte Nephalem Glory"
   },
   "it": {
    "Polish": "Polacco",
@@ -4654,7 +4659,8 @@
    "Not used with FSR 4, which smooths edges itself.": "Non usato con FSR 4, che ammorbidisce già i bordi.",
    "Quit Game in Main Menu": "Esci dal gioco nel menu principale",
    "A New Dawn after Act IV": "A New Dawn dopo l’Atto IV",
-   "HP Bar First-Frame Shift Fix": "Correzione dello spostamento della barra della vita al primo fotogramma"
+   "HP Bar First-Frame Shift Fix": "Correzione dello spostamento della barra della vita al primo fotogramma",
+   "Permanent Nephalem Glory": "Nephalem Glory permanente"
   },
   "tr": {
    "Polish": "Lehçe",
@@ -4879,7 +4885,8 @@
    "Not used with FSR 4, which smooths edges itself.": "FSR 4 ile kullanılmaz; kenarları zaten o yumuşatır.",
    "Quit Game in Main Menu": "Ana menüde oyundan çık",
    "A New Dawn after Act IV": "IV. Perde sonrası A New Dawn",
-   "HP Bar First-Frame Shift Fix": "Can çubuğunun ilk karede kaymasını düzelt"
+   "HP Bar First-Frame Shift Fix": "Can çubuğunun ilk karede kaymasını düzelt",
+   "Permanent Nephalem Glory": "Kalıcı Nephalem Glory"
   },
   "ar": {
    "Polish": "البولندية",
@@ -5103,7 +5110,8 @@
    "Not used with FSR 4, which smooths edges itself.": "لا يُستخدم مع FSR 4 الذي يُنعّم الحواف بنفسه.",
    "Quit Game in Main Menu": "الخروج من اللعبة في القائمة الرئيسية",
    "A New Dawn after Act IV": "A New Dawn بعد الفصل الرابع",
-   "HP Bar First-Frame Shift Fix": "إصلاح انزياح شريط الصحة في الإطار الأول"
+   "HP Bar First-Frame Shift Fix": "إصلاح انزياح شريط الصحة في الإطار الأول",
+   "Permanent Nephalem Glory": "Nephalem Glory دائمة"
   },
   "zh": {
    "Polish": "波兰语",
@@ -5714,7 +5722,8 @@
    "Not used with FSR 4, which smooths edges itself.": "使用 FSR 4 时不启用，FSR 4 自带边缘平滑。",
    "Quit Game in Main Menu": "在主菜单中退出游戏",
    "A New Dawn after Act IV": "第四幕后的 A New Dawn",
-   "HP Bar First-Frame Shift Fix": "修复生命条首帧偏移"
+   "HP Bar First-Frame Shift Fix": "修复生命条首帧偏移",
+   "Permanent Nephalem Glory": "永久 Nephalem Glory"
   },
   "ja": {
    "Polish": "ポーランド語",
@@ -5939,7 +5948,8 @@
    "Not used with FSR 4, which smooths edges itself.": "FSR 4 使用時は無効（FSR 4 自体が輪郭を滑らかにします）。",
    "Quit Game in Main Menu": "メインメニューにゲーム終了を追加",
    "A New Dawn after Act IV": "第4幕後の A New Dawn",
-   "HP Bar First-Frame Shift Fix": "体力バーの最初のフレームのずれを修正"
+   "HP Bar First-Frame Shift Fix": "体力バーの最初のフレームのずれを修正",
+   "Permanent Nephalem Glory": "Nephalem Glory を永続化"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -6164,7 +6174,8 @@
    "Not used with FSR 4, which smooths edges itself.": "FSR 4 사용 시에는 쓰지 않습니다. FSR 4가 직접 가장자리를 다듬습니다.",
    "Quit Game in Main Menu": "메인 메뉴에서 게임 종료",
    "A New Dawn after Act IV": "4막 이후 A New Dawn",
-   "HP Bar First-Frame Shift Fix": "체력 바 첫 프레임 밀림 수정"
+   "HP Bar First-Frame Shift Fix": "체력 바 첫 프레임 밀림 수정",
+   "Permanent Nephalem Glory": "영구 Nephalem Glory"
   },
   "id": {
    "Polish": "Polandia",
@@ -6688,7 +6699,8 @@
    "Not used with FSR 4, which smooths edges itself.": "Tidak dipakai dengan FSR 4, yang sudah menghaluskan tepi.",
    "Quit Game in Main Menu": "Keluar dari game di menu utama",
    "A New Dawn after Act IV": "A New Dawn setelah Babak IV",
-   "HP Bar First-Frame Shift Fix": "Perbaikan geseran bar nyawa di frame pertama"
+   "HP Bar First-Frame Shift Fix": "Perbaikan geseran bar nyawa di frame pertama",
+   "Permanent Nephalem Glory": "Nephalem Glory permanen"
   },
   "cs": {
    "Trophies": "Trofeje",
@@ -7271,7 +7283,8 @@
    "Not used with FSR 4, which smooths edges itself.": "S FSR 4 se nepoužívá, to vyhlazuje hrany samo.",
    "Quit Game in Main Menu": "Ukončit hru v hlavní nabídce",
    "A New Dawn after Act IV": "A New Dawn po Aktu IV",
-   "HP Bar First-Frame Shift Fix": "Oprava posunu ukazatele zdraví v prvním snímku"
+   "HP Bar First-Frame Shift Fix": "Oprava posunu ukazatele zdraví v prvním snímku",
+   "Permanent Nephalem Glory": "Trvalá Nephalem Glory"
   }
  },
  "ru": {
@@ -7864,7 +7877,8 @@
   "Not used with FSR 4, which smooths edges itself.": "Не используется с FSR 4, который сам сглаживает края.",
   "Quit Game in Main Menu": "Выход из игры в главном меню",
   "A New Dawn after Act IV": "A New Dawn после акта IV",
-  "HP Bar First-Frame Shift Fix": "Исправление сдвига полоски здоровья в первом кадре"
+  "HP Bar First-Frame Shift Fix": "Исправление сдвига полоски здоровья в первом кадре",
+  "Permanent Nephalem Glory": "Постоянная Nephalem Glory"
  },
  "windows_languages": {
   "25": "ru",

@@ -83,7 +83,7 @@ Then follow [Getting your game ready](#getting-your-game-ready) with your own du
 | ✅ Updates | from their own folder, read over the game in place: nothing is copied, on any drive (microSD cards on the ROG Ally / Steam Deck included); the base game is never changed |
 | ✅ Windows 10 / 11, Linux, SteamOS | played by the community on NVIDIA, AMD and Intel graphics, Steam Deck / Steam Machine and ROG Ally; every release is also tested under Wine |
 | ✅ Cosmetics of other platform editions | optional, on the Game page: wings, pet and portrait frame of another console edition that are already in the PS4 data (your saves are backed up first) |
-| 🧪 Cheats | optional and off by default, on the Game page under *Cheats*: movement speed +25%, auto pickup, Kanai's Cube keeps materials, all difficulties unlocked |
+| 🧪 Cheats | optional and off by default, on the Game page under *Cheats*: movement speed +25%, auto pickup, Kanai's Cube keeps materials, all difficulties unlocked, infinite health and resource, no durability loss, gold never spent, monster density x2/x3/x5, legendary drop rate x2/x5/x10, permanent Nephalem Glory (after the first power globe) |
 | ✅ Story order | optional: the Mystic joins only from Act V, as before she became account-wide in Act I (Game page) |
 | ❌ Online play / PSN | offline only |
 
