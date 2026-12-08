@@ -264,7 +264,8 @@ anti-aliasing, in-game Image) runs on the finished frame at its copy to the disp
 
 The profile's `SANCTUARY_MENU_HIDE=vsync,engine_fps,readbacks` leaves out of the in-game menu what the
 profile fixes or the game lacks. Development: `SANCTUARY_OPEN_MENU_AFTER=<seconds>[:<tab>]` opens the
-menu in scripted runs; `SANCTUARY_VIDEO_OUT_SIZE=WxH` changes the size `sceVideoOutGetResolutionStatus`
+menu in scripted runs; `SANCTUARY_CHOICE_ANSWER=<index>` answers every list drawn over the game
+(save list, invitations) with that item 3 s after it opens (`-2`: cancel); `SANCTUARY_VIDEO_OUT_SIZE=WxH` changes the size `sceVideoOutGetResolutionStatus`
 reports (Diablo III ignores it).
 
 ## Local co-op (up to 4 players)
@@ -692,5 +693,10 @@ HTTP and resolver calls the game was traced making; sockets are `runtime_net.c`'
   moment, and gets that name's account. Only for servers among people who trust each other.
 - Signed in, the LAN mode's address limit does not apply: the server and other players may be anywhere.
   No host name is looked up except the server's, and UPnP stays refused.
-- No TLS, invitations or push events: a friend's new game shows after the next start.
+- Invitations: the pause menu's *Invite friends...* lists the friends connected to the server over
+  the game; the friend gets *Invitation from <name>* (Join their game / Decline), and joining hands
+  the game the same SESSION_INVITATION event a PS4 sends. The host must be unpaused for the friend
+  to enter. Other push events are not read: a friend's new game shows after the next start. No TLS.
+- Two instances on one machine (testing): give each its own `SANCTUARY_LAN_IP` (127.0.0.2,
+  127.0.0.3), as for LAN play; with the same address both bind port 3074 and joining fails.
 - Server ports: TCP 31313, 31315, 31316 and 3074; UDP 31317 and 31318.

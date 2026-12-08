@@ -32,6 +32,14 @@ static unsigned addons_ready;
 unsigned runtime_content_addons_ready(void) { return addons_ready; }
 static const char *online_name;
 const char *runtime_online_name(void) { return online_name; }
+static int online_events; /* accepted invitations waiting for the game */
+int runtime_online_events(void) { return online_events; }
+int runtime_online_take_event(void *event) {
+    if (!online_events) return -1;
+    const int32_t type=0x10000002; /* SESSION_INVITATION */
+    --online_events; memcpy(event,&type,4);
+    return 0;
+}
 static struct { int count; int32_t event[2]; } heard;
 static ABI void heard_event(const int32_t *event, void *arg) {
     assert(arg==&heard);
@@ -209,6 +217,12 @@ int main(void) {
     assert(system_event(sys_event)==0 && sys_event[0]==0x10000003);
     assert(system_status(status)==0 && (memcpy(&pending,status,4),pending)==0);
     assert(system_event(sys_event)==SYSTEM_NO_EVENT && system_event(NULL)==SYSTEM_PARAMETER);
+    /* An accepted invitation is counted and handed over like the system's own events. */
+    online_events=1;
+    assert(system_status(status)==0 && (memcpy(&pending,status,4),pending)==1);
+    assert(system_event(sys_event)==0 && sys_event[0]==0x10000002);
+    assert(system_status(status)==0 && (memcpy(&pending,status,4),pending)==0);
+    assert(system_event(sys_event)==SYSTEM_NO_EVENT);
 
     float ratio=0; assert(safe_area(&ratio)==0 && ratio==1.0f && safe_area(NULL)==SYSTEM_PARAMETER);
     puts("services test: ok");

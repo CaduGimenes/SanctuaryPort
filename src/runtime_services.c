@@ -176,12 +176,13 @@ static int pending_event(void) {
 static ABI int32_t system_status(unsigned char *status) {
     if (!status) return SYSTEM_PARAMETER;
     memset(status,0,12); /* no overlay, foreground, normal CPU mode */
-    const int32_t events=pending_event() ? 1 : 0;
+    const int32_t events=(pending_event() ? 1 : 0)+runtime_online_events();
     memcpy(status,&events,4); /* event_num */
     return 0;
 }
 static ABI int32_t system_event(void *event) {
     if (!event) return SYSTEM_PARAMETER;
+    if (!runtime_online_take_event(event)) { note("SystemService: session invitation event sent (joining a friend)"); return 0; }
     const int32_t type=pending_event();
     if (!type) return SYSTEM_NO_EVENT;
     pthread_mutex_lock(&lock); entitlement_event_sent=1; pthread_mutex_unlock(&lock);

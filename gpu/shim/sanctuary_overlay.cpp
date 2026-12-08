@@ -84,6 +84,7 @@ std::vector<std::string> choice_items;
 int choice_index = 0;
 std::atomic<int> choice_result{-1}; // -1 open, -2 cancelled, else the chosen index
 std::atomic<u32> choice_owner{0};    // a joining player's gamepad: only it answers (0: any)
+std::chrono::steady_clock::time_point choice_opened;  // SANCTUARY_CHOICE_ANSWER
 // Save pictures: decoded by BeginChoice, made textures on the present thread (null = none).
 // Closed lists' textures wait in choice_retired until the backend has destroyed them.
 std::vector<SanctuaryPng::Image> choice_pictures;
@@ -1303,9 +1304,22 @@ void BeginChoice(const std::string& title, const std::vector<std::string>& items
     choice_result = -1;
     choice_owner = 0;
     choice_active = true;
+    choice_opened = std::chrono::steady_clock::now();
 }
 
 int PollChoice() {
+    // Development: SANCTUARY_CHOICE_ANSWER=<index> answers every list with that item (-2: cancel)
+    // 3 s after it opens (scripted runs, whose pad file reaches the game but not the lists).
+    static const char* answer = std::getenv("SANCTUARY_CHOICE_ANSWER");
+    if (answer && answer[0]) {
+        std::scoped_lock lock{imgui_mutex};
+        if (choice_active && std::chrono::steady_clock::now() - choice_opened >= std::chrono::seconds(3)) {
+            const int index = std::atoi(answer);
+            choice_result = index >= 0 && index < int(choice_items.size()) ? index : -2;
+            choice_active = false;
+            RetireChoiceTextures();
+        }
+    }
     return choice_result;
 }
 

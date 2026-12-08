@@ -62,6 +62,10 @@ const char *runtime_online_name(void);
 void runtime_online_configure(const char *serial, const char *user);
 void runtime_online_patch(uint8_t *image, uint64_t size);
 uintptr_t runtime_online_resolve(const char *name);
+/* Received invitations: asks the player about one (polled through SystemService's status) and
+ * returns how many accepted ones wait; take_event fills a SESSION_INVITATION system event. */
+int runtime_online_events(void);
+int runtime_online_take_event(void *event);
 void runtime_file_report(void);
 void runtime_file_configure(const char *app0, const char *user);
 int runtime_file_mount(const char *guest, const char *host);
