@@ -31,7 +31,8 @@ class Diablo3PatchTests(unittest.TestCase):
     SMOOTH = 'Experimental: Smooth character motion above 60 FPS'
     CHEATS = {'Cheat: Movement speed +25%', 'Cheat: Auto pickup', "Cheat: Kanai's Cube keeps materials",
               'Cheat: Unlock all difficulties', 'Cheat: Infinite resource', 'Cheat: Infinite health',
-              'Cheat: No durability loss', 'Cheat: Gold is never spent'}
+              'Cheat: No durability loss', 'Cheat: Gold is never spent', 'Cheat: Monster density x2',
+              'Cheat: Monster density x3', 'Cheat: Monster density x5'}
     MYSTIC = 'Mystic only from Act V (story order)'
     # 1.47 native of the Lua QuestRangeValid (0xa83f10): the QuestRange SNO looked up by name, then -1 checked.
     MYSTIC_SITE = bytes.fromhex('554889e55350 4889f8 bf3a000000 4889c6 e84affdbff 89c3 83fbff 7438 beffffffff')
@@ -363,6 +364,30 @@ class Diablo3PatchTests(unittest.TestCase):
         self.assertEqual(15 + 7, code.index(b'\x9d'))
         self.assertEqual(code[18:20], bytes.fromhex('7902'))
         self.assertEqual(20 + 2, code.index(b'\x9d'))
+    def test_cheat_monster_density(self):
+        # The spawn of a population item calls a cave in place of the end of its count (0xa9725c,
+        # 10 bytes): the same four instructions, then imul ebx,ebx,density for monster items ([r13] = 1).
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        (meta,) = [m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('Name') == 'Cheat: Monster density']
+        self.assertEqual(meta.get('isEnabled'), 'false')
+        self.assert_found_by_signature(meta, 'Cheat: Monster density')
+        presets = {p.get('Name'): p.get('density') for p in meta.iter('Preset')}
+        self.assertEqual(presets, {'Cheat: Monster density x2': '2', 'Cheat: Monster density x3': '3',
+                                   'Cheat: Monster density x5': '5'})
+        self.assertFalse(set(presets) & set(patches.selected_patches(xml, '01.47', '')))
+        for name, factor in presets.items():
+            caves = {}
+            writes = {offset + patches.EBOOT_BASE: data for offset, data in
+                      patches.compile_patches(xml, [name], '01.47', [(0, 0x1800000)], caves=caves)}
+            cave = caves['density_cave'] + patches.EBOOT_BASE
+            self.assertEqual(set(writes), {0xe9725c, cave})
+            site = writes[0xe9725c]
+            self.assertEqual(site[:1], b'\xe8')
+            self.assertEqual(0xe9725c + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+            self.assertEqual(site[5:], bytes.fromhex('0f1f440000'))
+            self.assertEqual(writes[cave], bytes.fromhex('85c00f95c00fb6c001c341837d000175036bdb') +
+                             bytes([int(factor)]) + b'\xc3')
+
     def test_mystic_patch_is_off_and_hides_only_the_act_i_unlock(self):
         # GitHub #79: off by default; the call to the cave replaces the mov ebx,eax / cmp ebx,-1 after
         # the QuestRange lookup, and the cave turns A1_MysticUnlock's SNO into -1 (no such range:
