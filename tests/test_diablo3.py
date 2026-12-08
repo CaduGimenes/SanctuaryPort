@@ -30,7 +30,8 @@ class Diablo3PatchTests(unittest.TestCase):
     OFFLINE_NAMES = {'Offline Seasons', 'Offline: no sign-in warning', *SEASONS, *EVENTS}
     SMOOTH = 'Experimental: Smooth character motion above 60 FPS'
     CHEATS = {'Cheat: Movement speed +25%', 'Cheat: Auto pickup', "Cheat: Kanai's Cube keeps materials",
-              'Cheat: Unlock all difficulties'}
+              'Cheat: Unlock all difficulties', 'Cheat: Infinite resource', 'Cheat: Infinite health',
+              'Cheat: No durability loss', 'Cheat: Gold is never spent'}
     MYSTIC = 'Mystic only from Act V (story order)'
     # 1.47 native of the Lua QuestRangeValid (0xa83f10): the QuestRange SNO looked up by name, then -1 checked.
     MYSTIC_SITE = bytes.fromhex('554889e55350 4889f8 bf3a000000 4889c6 e84affdbff 89c3 83fbff 7438 beffffffff')
@@ -299,6 +300,69 @@ class Diablo3PatchTests(unittest.TestCase):
         # 0x496370 returns 0 (xor eax,eax; ret).
         writes = self.cheat('Cheat: Unlock all difficulties')
         self.assertEqual(writes, {0x9b8ba0: bytes.fromhex('b801000000c3'), 0x896370: bytes.fromhex('31c0c3')})
+    HERO = b'Pin(TeamID - 1, 0, 1) * Pin(3 - TeamID, 0, 1)'
+    HERO_NONE = b'Pin(TeamID#NONE - 1, 0, 1) * Pin(3 - TeamID#NONE, 0, 1)'
+
+    def formula_sites(self, writes):
+        """{lea operand address: formula text it now points at} for a formula cheat."""
+        caves = set(self.caves.values())
+        out = {}
+        for site, value in writes.items():
+            if site in caves:
+                continue
+            self.assertEqual(len(value), 4)
+            target = site + 4 + int.from_bytes(value, 'little', signed=True)
+            self.assertIn(target, caves)
+            text = writes[target]
+            self.assertTrue(text.endswith(b'\0'))
+            out[site] = text[:-1]
+        return out
+
+    def test_cheat_infinite_resource(self):
+        # Resource_Cost_Reduction_Percent_Total (lea 0x758851) is 1 for heroes; Resource_Regen_Total
+        # (lea 0x74d519) gets 100000 per second more. Both take the resource as parameter: TeamID#NONE.
+        sites = self.formula_sites(self.cheat('Cheat: Infinite resource'))
+        self.assertEqual(set(sites), {0xb58854, 0xb4d51c})
+        self.assertTrue(sites[0xb58854].startswith(b'1.0 - ((1.0 - Resource_Cost_Reduction_Percent) * '))
+        self.assertTrue(sites[0xb58854].endswith(b' * (1 - ' + self.HERO_NONE + b')'))
+        self.assertTrue(sites[0xb4d51c].startswith(b'(Resource_Regen_Stop_Regen ? 0 : '))
+        self.assertTrue(sites[0xb4d51c].endswith(b') + 100000 * ' + self.HERO_NONE))
+
+    def test_cheat_infinite_health(self):
+        # Armor_Total (lea 0x74aef0) +1e9, Resistance_Total (lea 0x74c073, per damage type) +1e8 and
+        # Hitpoints_Regen_Per_Second_Total (lea 0x74ccb6) +1e9, for team 2 only.
+        sites = self.formula_sites(self.cheat('Cheat: Infinite health'))
+        self.assertEqual(set(sites), {0xb4aef3, 0xb4c076, 0xb4ccb9})
+        self.assertTrue(sites[0xb4aef3].startswith(b'FLOOR((Armor + Armor_Item_Total'))
+        self.assertTrue(sites[0xb4aef3].endswith(b' + 1000000000 * ' + self.HERO))
+        self.assertTrue(sites[0xb4c076].startswith(b'(Resistance + Resistance_All#NONE'))
+        self.assertTrue(sites[0xb4c076].endswith(b' + 100000000 * ' + self.HERO_NONE))
+        self.assertTrue(sites[0xb4ccb9].startswith(b'((Hitpoints_Regen_Per_Second_Subtotal'))
+        self.assertTrue(sites[0xb4ccb9].endswith(b' + 1000000000 * ' + self.HERO))
+
+    def test_cheat_no_durability_loss(self):
+        # 0x5b76f0, "does this item lose durability", answers 0 (xor eax,eax; ret).
+        self.assertEqual(self.cheat('Cheat: No durability loss'), {0x9b76f0: bytes.fromhex('31c0c3')})
+
+    def test_cheat_gold_is_never_spent(self):
+        # The currency change 0x4f9f60 calls a cave in place of its three argument moves (0x4f9f95, 9
+        # bytes); the cave does them and zeroes rdx (the amount) for gold (r15d = 0) going down, keeping
+        # the flags (pushfq/popfq) the setg after it reads.
+        writes = self.cheat('Cheat: Gold is never spent')
+        cave = self.caves['gold_cave']
+        self.assertEqual(set(writes), {0x8f9f95, cave})
+        site = writes[0x8f9f95]
+        self.assertEqual(len(site), 9)
+        self.assertEqual(site[:1], b'\xe8')
+        self.assertEqual(0x8f9f95 + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        code = writes[cave]
+        self.assertTrue(code.startswith(bytes.fromhex('4c89e7 4489fe 4889da 9c')))
+        self.assertTrue(code.endswith(bytes.fromhex('31d2 9d c3')))
+        # The two skips land on the popfq.
+        self.assertEqual(code[13:15], bytes.fromhex('7507'))
+        self.assertEqual(15 + 7, code.index(b'\x9d'))
+        self.assertEqual(code[18:20], bytes.fromhex('7902'))
+        self.assertEqual(20 + 2, code.index(b'\x9d'))
     def test_mystic_patch_is_off_and_hides_only_the_act_i_unlock(self):
         # GitHub #79: off by default; the call to the cave replaces the mov ebx,eax / cmp ebx,-1 after
         # the QuestRange lookup, and the cave turns A1_MysticUnlock's SNO into -1 (no such range:
