@@ -218,7 +218,7 @@ SANCTUARY_GAME_DIR=~/Games/PS4/CUSA00243 SANCTUARY_PATCH_DIR=~/Games/PS4/CUSA002
   *Match my controller*). Your game files are never changed.
 - **In-game port menu:** `Insert` (or R3 + L2). **Screenshot:** `F12` (`user/screenshots/`).
 - **Quit from the game's own menu:** *Main Menu* → *Quit* (below *More*) closes the game after asking, and an
-  autosave in progress finishes first (patch *Quit Game in Main Menu*, on by default, 1.47 only). *More* no
+  autosave in progress finishes first (patch *Quit Game in Main Menu*, on by default, 1.00 and 1.47). *More* no
   longer lists *Import Save*, which needs PlayStation Network and would erase every hero.
 
 ## Known issues

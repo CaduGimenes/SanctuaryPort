@@ -727,23 +727,26 @@ class Diablo3PatchTests(unittest.TestCase):
         self.assertEqual([i for i, b in enumerate(bytes.fromhex(theme.get('Value'))) if b], [8, 9])
 
     def test_quit_in_main_menu_asks_the_runtime_for_its_safe_quit(self):
-        # GitHub #129: the confirmation's accept callback becomes mov edi, status; jmp [exit's GOT slot].
-        # The status is the one runtime.c's exit turns into the port's safe quit.
+        # GitHub #129, one Metadata per build (1.47, 1.00): the confirmation's accept callback becomes
+        # mov edi, status; jmp exit (the game's own import, found from the call that ends _start). The
+        # status is the one runtime.c's exit turns into the port's safe quit.
         xml = ROOT / 'patches' / 'Diablo_III.xml'
-        meta = next(m for m in ET.parse(xml).getroot().iter('Metadata')
-                    if m.get('Name') == 'Quit Game in Main Menu')
-        self.assertEqual(meta.get('isEnabled'), 'true')
-        lines = list(meta.iter('Line'))
-        self.assertEqual(len(lines), 4)
-        callback = bytes.fromhex(lines[3].get('Value'))
-        self.assertEqual(callback[:1] + callback[5:7], bytes.fromhex('bf ff25'))
+        metas = [m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('Name') == 'Quit Game in Main Menu']
+        self.assertEqual(len(metas), 2)
         runtime = (ROOT / 'src' / 'runtime.c').read_text()
         status = int(re.search(r'#define RUNTIME_QUIT_STATUS (0x[0-9a-fA-F]+)', runtime).group(1), 16)
-        self.assertEqual(int.from_bytes(callback[1:5], 'little'), status)
-        # Each line writes no more than its signature covers.
-        for line in lines:
-            pattern = line.get('Pattern').split()
-            self.assertLessEqual(int(line.get('At')) + len(bytes.fromhex(line.get('Value'))), len(pattern))
+        for meta in metas:
+            self.assertEqual(meta.get('isEnabled'), 'true')
+            lines = list(meta.iter('Line'))
+            callback = lines[-1].get('Value').replace(' ', '')
+            self.assertEqual(callback, 'bf' + status.to_bytes(4, 'little').hex() + 'e9{rel:exitstub:0}')
+            self.assertEqual([t.get('Name') for t in meta.iter('Target')], ['exitstub'])
+            # Each line writes no more than its signature covers.
+            for line in lines:
+                size = len(bytes.fromhex(re.sub(r'\{[^}]*\}', '00000000', line.get('Value').replace(' ', ''))))
+                self.assertLessEqual(int(line.get('At')) + size, len(line.get('Pattern').split()))
+        # On by default, it is selected once, not once per build.
+        self.assertEqual(patches.selected_patches(xml, '01.47', '').count('Quit Game in Main Menu'), 1)
 
     def test_a_patch_per_built_in_size(self):
         xml = ROOT / 'patches' / 'Diablo_III.xml'

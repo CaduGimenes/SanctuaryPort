@@ -429,7 +429,7 @@ code does not expect: the view trails the hero, and a teleport leaves it behind 
 
 ## Quit in the main menu (GitHub #129)
 
-The patch *Quit Game in Main Menu* (on by default, 1.47) puts a **Quit** entry in the main menu, below *More*.
+The patch *Quit Game in Main Menu* (on by default; one Metadata for 1.47, one for 1.00) puts a **Quit** entry in the main menu, below *More*.
 It reuses what the PS4 demo build left in the eboot:
 
 - The menu item list has 28 entries (label switch at `0x2ff350`, visibility switch at `0x2ff520`,
@@ -443,7 +443,15 @@ It reuses what the PS4 demo build left in the eboot:
   (`0x3082e0`) posted the demo's event `0x1d`, which faults in the full game. It now calls the game's
   own `exit` import with status `0x5155`. The runtime's `exit` (`src/runtime.c`, `RUNTIME_QUIT_STATUS`)
   turns that status into the port's safe quit: it waits up to 30 s for an autosave in progress, then
-  writes the run report and closes.
+  writes the run report and closes. The jump goes to exit's PLT entry, found from the `exit` call
+  that ends `_start` (Target `exitstub`), so no GOT address is written into the patch.
+- 1.00 has the same pieces with 19 entries: *Import Save* is 14 and *Quit Demo* 16 (label switch at
+  `0x251c42`, visibility switch at `0x251dee` with its table at `0x251f40`, selection switch at
+  `0x255b9d`). Entry 14 is sent to the case that returns 0 (hidden), entry 16 to the end of the
+  default case, `cmp eax, ebx; sete al` with eax still 0, which shows it in menu 0. The dialog is
+  built at `0x253fe0`; its accept callback (`0xca43f0`) posted event `0x14` and gets the same exit call.
+- Builds between 1.00 and 1.47 have neither layout's signatures unless they match one of them; there
+  the patch is left out and the menu stays as it was.
 
 ## Xbox button icons
 

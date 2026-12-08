@@ -625,7 +625,8 @@ def selected_patches(xml, app_version, extra, only=False):
     only: extra is the whole selection (the launcher's), without the file's defaults but with
     the ALWAYS_ON ones."""
     metas=[m for m in ET.parse(xml).getroot().iter('Metadata') if m.get('AppVer')==app_version]
-    names=[] if only else [m.get('Name') for m in metas if m.get('isEnabled','false').lower()=='true']
+    # dict.fromkeys: a patch with one Metadata per build (Diablo III 1.00 and 1.47) is named once.
+    names=[] if only else list(dict.fromkeys(m.get('Name') for m in metas if m.get('isEnabled','false').lower()=='true'))
     names+=[n for n in (n.strip() for n in extra.split(';')) if n and n not in names]
     names+=[m.get('Name') for m in metas if m.get('Name') in ALWAYS_ON and m.get('Name') not in names]
     exclusive=[n for n in names if n.startswith(EXCLUSIVE_PREFIX)]
@@ -690,7 +691,8 @@ def default_enabled(xmls, app_version):
         except (OSError, ET.ParseError):
             continue
         names += [m.get('Name') for m in root.iter('Metadata')
-                  if m.get('AppVer') == app_version and m.get('isEnabled', 'false').lower() == 'true']
+                  if m.get('AppVer') == app_version and m.get('isEnabled', 'false').lower() == 'true'
+                  and m.get('Name') not in names]
     return names
 
 

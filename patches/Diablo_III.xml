@@ -256,10 +256,26 @@
             <Line Type="bytes" Address="0x006ff6c1" Value="00" Pattern="c1 e9 cf fe ff ff 41 83 fe 01 0f 94 c1 e9 c3 fe ff ff 31 c9" At="9"/>
             <!-- Its label: ConsolePause:Quit (every language has it) instead of ConsoleDemo:QuitDemo. -->
             <Line Type="bytes" Address="0x006ff4ac" Value="ecd2cd00" Pattern="48 8d 35 c5 36 d1 00 eb 61 48 8d 35 fb 36 d1 00 eb 58 48 8d 35 07 37 d1" At="12"/>
-            <!-- The confirmation's accept callback: exit(0x5155) through the game's own exit import (GOT 0x1409a10),
-                 which the port turns into its safe quit, instead of the demo's event (it faults in the full game). -->
-            <Line Type="bytes" Address="0x007082e0" Value="bf55510000ff2525171001" Pattern="8b 17 bf 1d 00 00 00 31 f6 31 c9 e9 c0 12 e3 ff c3" At="0"/>
+            <!-- The confirmation's accept callback: exit(0x5155) through the game's own exit import, which the
+                 port turns into its safe quit, instead of the demo's event (it faults in the full game). -->
+            <Line Type="bytes" Address="0x007082e0" Value="bf55510000 e9{rel:exitstub:0}" Pattern="8b 17 bf 1d 00 00 00 31 f6 31 c9 e9 ?? ?? ?? ?? c3" At="0"/>
         </PatchList>
+        <!-- exitstub: the game's exit import (its PLT entry), found from the exit call that ends _start. -->
+        <Target Name="exitstub" Address="0x0040142b" Pattern="89 c3 89 df e8 ?? ?? ?? ?? 89 df e8 ?? ?? ?? ??" At="12" Ref="1" Tail="0"/>
+    </Metadata>
+    <!-- The same for 1.00 (US disc), whose main menu has 19 items: Import Save 14, the demo's Quit 16. Visibility
+         switch at 0x251dee (table 0x251f40): Import Save hidden (the case that returns 0), Quit sent to the
+         "(eax = 0) == menu" end of the default case, 0x251e32, so it shows in the main menu (0). Label switch at
+         0x251c42: item 16's lea points at ConsolePause:Quit. The confirmation (0x253fe0) accepts with 0xca43f0,
+         the demo's event 0x14. -->
+    <Metadata Title="Diablo III" Name="Quit Game in Main Menu" Note="The main menu gets a Quit entry below More (GitHub #129), for the 1.00 game." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="true">
+        <PatchList>
+            <Line Type="bytes" Address="0x00651f78" Value="fafefffffafefffff2feffff" Pattern="c7 fe ff ff fa fe ff ff 12 ff ff ff 33 ff ff ff 54 ff ff ff 81 ff ff ff e8 fe ff ff e8 fe ff ff e8 fe ff ff e8 fe ff ff af ff ff ff e8 fe ff ff ca ff ff ff e8 fe ff ff f1 ff ff ff fa fe ff ff fa fe ff ff fa fe ff ff fa fe ff ff" At="56"/>
+            <Line Type="bytes" Address="0x00651d19" Value="7acab800" Pattern="48 8d 35 2e c5 b8 00 eb 3d 48 8d 35 64 c5 b8 00 eb 34 48 8d 35 70 c5 b8 00 eb 2b" At="12"/>
+            <Line Type="bytes" Address="0x010a43f0" Value="bf55510000 e9{rel:exitstub:0}" Pattern="8b 17 bf 14 00 00 00 31 f6 31 c9 e9 ?? ?? ?? ?? c3" At="0"/>
+        </PatchList>
+        <!-- exitstub: the game's exit import (its PLT entry), found from the exit call that ends _start. -->
+        <Target Name="exitstub" Address="0x0040151b" Pattern="89 c3 89 df e8 ?? ?? ?? ?? 89 df e8 ?? ?? ?? ??" At="12" Ref="1" Tail="0"/>
     </Metadata>
     <Metadata Title="Diablo III" Name="Disable hit flash" Note="Suppresses the flash when something is hit." Author="aug0ustus" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
         <PatchList>

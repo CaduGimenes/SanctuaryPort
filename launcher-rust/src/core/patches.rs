@@ -174,9 +174,11 @@ fn preset_of(patch: roxmltree::Node, preset: roxmltree::Node) -> PatchMeta {
 /// The patches the XML has for this app version, in file order. A parameterised patch (Params=, whose
 /// values run.py works out or a Preset names, scripts/patches.py) is listed as its Presets: the names
 /// that can be ticked ("Offline Seasons - Season 30"), which select the patch with those values.
+/// A patch with one Metadata per build of the game (Diablo III 1.00 and 1.47) is listed once, as its first.
 pub fn game_patch_metas(xml: &Path, app_version: &str) -> Result<Vec<PatchMeta>, PatchError> {
     let text = std::fs::read_to_string(xml)?;
     let doc = parse(&text).map_err(|e| PatchError::Xml(e.to_string()))?;
+    let mut seen = std::collections::HashSet::new();
     Ok(metadata(&doc)
         .filter(|n| n.attribute("AppVer") == Some(app_version))
         .flat_map(|n| {
@@ -189,6 +191,7 @@ pub fn game_patch_metas(xml: &Path, app_version: &str) -> Result<Vec<PatchMeta>,
                 vec![meta_of(n)]
             }
         })
+        .filter(|m| seen.insert(m.name.clone()))
         .collect())
 }
 
@@ -273,6 +276,9 @@ mod tests {
             assert!(offered.iter().all(|meta| meta.name != name), "{name}");
         }
         assert!(game_patch_metas(&diablo_xml(), "01.00").unwrap().is_empty());
+        // A patch with one Metadata per build of the game (1.00 and 1.47) is listed once (GitHub #129).
+        let quit = metas.iter().filter(|meta| meta.name == "Quit Game in Main Menu").count();
+        assert_eq!(quit, 1);
     }
 
     #[test]

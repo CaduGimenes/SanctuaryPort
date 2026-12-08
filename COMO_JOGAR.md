@@ -126,7 +126,7 @@ mudar no launcher, em **Controles**):
 
 Sair do jogo pelo menu do próprio jogo: **Menu principal → Sair** (abaixo de *Mais*). O jogo pergunta antes, e um
 salvamento em andamento termina antes de fechar (ajuste *Quit Game in Main Menu*, ligado por padrão,
-só na atualização 1.47). O menu *Mais* deixa de mostrar *Importar jogo salvo*, que precisa da PlayStation Network
+na versão 1.00 e na atualização 1.47). O menu *Mais* deixa de mostrar *Importar jogo salvo*, que precisa da PlayStation Network
 e apagaria todos os heróis.
 
 Nome do herói: ao criar, digite no teclado e aperte Enter (ou ✕ / A no controle).
