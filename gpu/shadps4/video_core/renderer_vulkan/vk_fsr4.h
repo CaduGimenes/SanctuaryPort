@@ -29,6 +29,9 @@ public:
         vk::Image image;
         vk::ImageView view;
         u32 width, height;
+        /// The image's own format (FSR 4.1.2 describes its resources with it; the v07 and
+        /// 4.1.1 paths do not read it).
+        vk::Format format = vk::Format::eUndefined;
     };
     struct Frame {
         vk::CommandBuffer cmdbuf;

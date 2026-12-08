@@ -229,6 +229,18 @@ anti-aliasing, in-game Image) runs on the finished frame at its copy to the disp
   a frame, more than the 60 FPS budget has left: real frames drop to 45-53. Stats:
   `SANCTUARY_FRAME_STATS=1`; `SANCTUARY_FG_SHOT_GENERATED=1` screenshots the generated frames.
 - Not done: DLSS (the path exists, untested: no NVIDIA card here).
+- FSR 4 through AMD's FidelityFX SDK (PR #144, Windows only; `temporal_aa=fsr412`, or
+  `fsr412_lite` for handhelds and integrated GPUs; launcher Graphics > Upscaling, in-game Image):
+  the same display path as FSR 3, through AMD's FidelityFX API (`vk_fsr412.cpp`, headers from SDK
+  2.4.0 in `gpu/third_party/ffx_api`). The player puts `amd_fidelityfx_loader_vk.dll` and
+  `amd_fidelityfx_upscaler_vk.dll` from AMD's FidelityFX SDK release (GPUOpen) next to the game;
+  they are not in the repository or the release. They are loaded from the executable's folder
+  (or its `bin\`) only, or from `SANCTUARY_FFX_LOADER_VK` (a full path). The newest FSR 4 provider
+  the loader lists is used (`SANCTUARY_FSR4_VERSION`: the first whose name contains this text;
+  `SANCTUARY_FSR4_LITE=1`: prefer a Lite one; `SANCTUARY_FSR4_ALLOW_FSR3=1`: accept an FSR 3
+  provider when there is no FSR 4 one). Without the loader or an FSR 4 provider (always on Linux,
+  where AMD ships no loader) the setting turns to FSR 3.1 after one frame (`Upscaler: falling back
+  to FSR 3.1` in the log, the reason in the in-game Image tab). Not tested here (no Windows + RDNA 4).
 - Debug: `SANCTUARY_DEBUG_MOTION=1` (motion overlay; toggles 1<<20..23 depth / view z / reprojected
   frame / error map), `SANCTUARY_CAMERA_TRACE=1`, `SANCTUARY_CAMERA_FREEZE=1`,
   `SANCTUARY_DUMP_TRIGGER/_DIR/_FRAMES` (FSR inputs and output as raw files).

@@ -817,6 +817,43 @@ fn anti_aliasing_section_says_what_the_choices_do() {
     assert!(!state.store.flag("fsr1"));
 }
 
+#[test]
+fn fsr4_fidelityfx_choice_is_windows_only_and_kept() {
+    // PR #144: `temporal_aa=fsr412` / `fsr412_lite` (FSR 4 through AMD's FidelityFX SDK).
+    use sanctuaryport_launcher::ui::pages::graphics;
+    let dir = tempfile::tempdir().unwrap();
+    let mut state = state(dir.path());
+    state.lang = "en".into();
+    open(&mut state, Page::Graphics);
+    let offered: Vec<&str> = graphics::UPSCALING.iter().map(|(id, _, _)| *id).collect();
+    for id in ["fsr412", "fsr412_lite"] {
+        assert_eq!(offered.contains(&id), cfg!(windows), "{id}");
+        state.store.set("temporal_aa", id.into());
+        if cfg!(windows) {
+            assert_eq!(graphics::upscaling_now(&state), id);
+            assert_eq!(graphics::anti_aliasing_now(&state), "Now: FSR 4 smooths edges.");
+        } else {
+            // Shown as the FSR 3 the game falls back to; the stored value stays.
+            assert_eq!(graphics::upscaling_now(&state), "fsr3");
+            assert_eq!(graphics::anti_aliasing_now(&state), "Now: FSR 3 smooths edges.");
+        }
+        assert_eq!(state.store.text("temporal_aa"), id);
+        let _ = app::update(&mut state, Message::Upscaling(id.into()));
+        assert_eq!(state.store.text("temporal_aa"), if cfg!(windows) { id } else { "off" });
+    }
+    // Every language has the new strings.
+    for en in [
+        graphics::FSR4_HINT,
+        graphics::FSR4_LITE_HINT,
+        graphics::FXAA_OFF_HINT_FSR4,
+        "Now: FSR 4 smooths edges.",
+    ] {
+        for lang in ["pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs", "ru"] {
+            assert_ne!(tr(lang, en), en, "{lang}: {en}");
+        }
+    }
+}
+
 // --- Game page (Task 26) ---
 
 use sanctuaryport_launcher::core::i18n::tr;

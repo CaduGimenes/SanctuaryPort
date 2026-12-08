@@ -12,10 +12,16 @@
 namespace SanctuarySettings {
 
 enum Upscaler : int { UpscalerOff = 0, UpscalerFsr3 = 1, UpscalerFsr4 = 2, UpscalerFsr411 = 3,
-                      UpscalerTaa = 4, UpscalerDlss = 5, UpscalerCount };
-/// FSR 4 v07 or FSR 4.1.1: the same inputs, settings and placement in the frame.
+                      UpscalerTaa = 4, UpscalerDlss = 5, UpscalerFsr412 = 6,
+                      UpscalerFsr412Lite = 7, UpscalerCount };
+/// FSR 4 v07, FSR 4.1.1, or FSR 4.1.2 (full or Lite): the same inputs, settings and placement in the frame.
 inline bool IsFsr4(int upscaler) {
-    return upscaler == UpscalerFsr4 || upscaler == UpscalerFsr411;
+    return upscaler == UpscalerFsr4 || upscaler == UpscalerFsr411 ||
+           upscaler == UpscalerFsr412 || upscaler == UpscalerFsr412Lite;
+}
+/// FSR 4.1.2 (full or Lite): AMD's FidelityFX SDK loader, Diablo III's display path.
+inline bool IsFsr412(int upscaler) {
+    return upscaler == UpscalerFsr412 || upscaler == UpscalerFsr412Lite;
 }
 enum Preset : int { NativeAA = 0, Quality, Balanced, Performance, UltraPerformance, PresetCount };
 enum GtaoQuality : int { GtaoOff = 0, GtaoLow = 1, GtaoHigh = 2, GtaoCount };
