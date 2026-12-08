@@ -2809,7 +2809,13 @@
    "Evade: hold with the movement keys": "Esquivar: segure com as teclas de movimento",
    "Wheel turn speed": "Velocidade de giro da roda",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Velocidade com que as teclas de girar a roda movem a seleção nas rodas do jogo (equipamento, habilidades) enquanto seguradas. Um toque curto, ou um clique da roda do mouse, move um pequeno passo, então todos os espaços podem ser alcançados. Também no menu do jogo.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nenhuma DLC encontrada. O Necromante e as outras DLCs precisam dos próprios PKGs instalados aqui (as suas cópias) e do update 1.46 ou mais novo do jogo."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nenhuma DLC encontrada. O Necromante e as outras DLCs precisam dos próprios PKGs instalados aqui (as suas cópias) e do update 1.46 ou mais novo do jogo.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Precisa das DLLs do FidelityFX SDK da AMD junto ao jogo; sem elas, usa o FSR 3.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Um FSR 4 mais leve para portáteis; precisa das mesmas DLLs.",
+   "Now: FSR 4 smooths edges.": "Agora: o FSR 4 suaviza as bordas.",
+   "Not used with FSR 4, which smooths edges itself.": "Não é usado com FSR 4, que já suaviza as bordas."
   },
   "es": {
    "The launcher cannot write to {}, so it cannot replace itself there. Open the releases page to download the new version by hand?": "El launcher no puede escribir en {}, así que no puede reemplazarse ahí. ¿Abrir la página de releases para descargar la versión nueva a mano?",
@@ -3417,7 +3423,13 @@
    "Evade: hold with the movement keys": "Esquivar: mantén pulsada con las teclas de movimiento",
    "Wheel turn speed": "Velocidad de giro de la rueda",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Velocidad a la que las teclas de girar la rueda mueven la selección por las ruedas del juego (equipo, habilidades) mientras se mantienen pulsadas. Una pulsación corta, o un paso de la rueda del ratón, la mueve un pequeño paso, así se llega a todas las ranuras. También en el menú del juego.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "No se encontraron DLC. El Nigromante y los demás DLC necesitan sus propios PKG instalados aquí (tus copias) y la actualización 1.46 o posterior del juego."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "No se encontraron DLC. El Nigromante y los demás DLC necesitan sus propios PKG instalados aquí (tus copias) y la actualización 1.46 o posterior del juego.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Necesita las DLL del FidelityFX SDK de AMD junto al juego; sin ellas se usa FSR 3.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Un FSR 4 más ligero para portátiles; necesita las mismas DLL.",
+   "Now: FSR 4 smooths edges.": "Ahora: FSR 4 suaviza los bordes.",
+   "Not used with FSR 4, which smooths edges itself.": "No se usa con FSR 4, que ya suaviza los bordes."
   },
   "pl": {
    "Polish": "Polski",
@@ -3879,7 +3891,13 @@
    "Evade: hold with the movement keys": "Unik: przytrzymaj z klawiszami ruchu",
    "Wheel turn speed": "Szybkość obracania koła",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Jak szybko klawisze obracania koła przesuwają zaznaczenie po kołach gry (ekwipunek, umiejętności), gdy są przytrzymane. Krótkie naciśnięcie lub jeden skok kółka myszy przesuwa je o mały krok, więc można wybrać każde miejsce. Również w menu w grze.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nie znaleziono DLC. Nekromanta i inne DLC wymagają zainstalowania tutaj ich własnych PKG (twoich kopii) oraz aktualizacji gry 1.46 lub nowszej."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nie znaleziono DLC. Nekromanta i inne DLC wymagają zainstalowania tutaj ich własnych PKG (twoich kopii) oraz aktualizacji gry 1.46 lub nowszej.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Wymaga bibliotek DLL z FidelityFX SDK od AMD obok gry; bez nich używany jest FSR 3.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Lżejszy FSR 4 dla urządzeń przenośnych; wymaga tych samych DLL.",
+   "Now: FSR 4 smooths edges.": "Teraz: FSR 4 wygładza krawędzie.",
+   "Not used with FSR 4, which smooths edges itself.": "Nieużywane z FSR 4, który sam wygładza krawędzie."
   },
   "fr": {
    "Polish": "Polonais",
@@ -4090,7 +4108,13 @@
    "Evade: hold with the movement keys": "Esquive : maintenir avec les touches de déplacement",
    "Wheel turn speed": "Vitesse de rotation de la roue",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Vitesse à laquelle les touches de rotation font tourner la sélection sur les roues du jeu (équipement, compétences) tant qu'elles sont maintenues. Un appui bref, ou un cran de la molette de la souris, la déplace d'un petit pas : chaque emplacement est accessible. Aussi dans le menu en jeu.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Aucun DLC trouvé. Le Nécromancien et les autres DLC demandent leurs propres PKG installés ici (vos copies), et la mise à jour 1.46 ou plus récente du jeu."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Aucun DLC trouvé. Le Nécromancien et les autres DLC demandent leurs propres PKG installés ici (vos copies), et la mise à jour 1.46 ou plus récente du jeu.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Nécessite les DLL du FidelityFX SDK d'AMD à côté du jeu ; sans elles, FSR 3 est utilisé.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Un FSR 4 plus léger pour les consoles portables ; nécessite les mêmes DLL.",
+   "Now: FSR 4 smooths edges.": "Actuellement : FSR 4 adoucit les bords.",
+   "Not used with FSR 4, which smooths edges itself.": "Inutilisé avec FSR 4, qui adoucit déjà les bords."
   },
   "de": {
    "Polish": "Polnisch",
@@ -4292,7 +4316,13 @@
    "Evade: hold with the movement keys": "Ausweichen: mit den Bewegungstasten gedrückt halten",
    "Wheel turn speed": "Drehgeschwindigkeit des Rads",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Wie schnell die Rad-Drehtasten die Auswahl auf den Rädern des Spiels (Ausrüstung, Fertigkeiten) bewegen, solange sie gehalten werden. Ein kurzer Druck oder eine Raste des Mausrads bewegt sie einen kleinen Schritt, so ist jeder Platz erreichbar. Auch im Spielmenü.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Keine DLCs gefunden. Der Totenbeschwörer und die anderen DLCs brauchen ihre eigenen PKGs, hier installiert (deine Kopien), und das Spiel-Update 1.46 oder neuer."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Keine DLCs gefunden. Der Totenbeschwörer und die anderen DLCs brauchen ihre eigenen PKGs, hier installiert (deine Kopien), und das Spiel-Update 1.46 oder neuer.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Braucht die DLLs aus AMDs FidelityFX SDK neben dem Spiel; ohne sie wird FSR 3 genutzt.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Ein leichteres FSR 4 für Handhelds; braucht dieselben DLLs.",
+   "Now: FSR 4 smooths edges.": "Jetzt: FSR 4 glättet die Kanten.",
+   "Not used with FSR 4, which smooths edges itself.": "Mit FSR 4 nicht genutzt, das Kanten selbst glättet."
   },
   "it": {
    "Polish": "Polacco",
@@ -4492,7 +4522,13 @@
    "Evade: hold with the movement keys": "Schivata: tieni premuto con i tasti di movimento",
    "Wheel turn speed": "Velocità di rotazione della ruota",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Quanto velocemente i tasti di rotazione spostano la selezione sulle ruote del gioco (equipaggiamento, abilità) mentre sono premuti. Una pressione breve, o uno scatto della rotellina del mouse, la sposta di un piccolo passo, così ogni slot è raggiungibile. Anche nel menu di gioco.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nessun DLC trovato. Il Negromante e gli altri DLC richiedono i propri PKG installati qui (le tue copie) e l'aggiornamento 1.46 o successivo del gioco."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nessun DLC trovato. Il Negromante e gli altri DLC richiedono i propri PKG installati qui (le tue copie) e l'aggiornamento 1.46 o successivo del gioco.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Richiede le DLL del FidelityFX SDK di AMD accanto al gioco; senza, si usa FSR 3.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Un FSR 4 più leggero per le console portatili; richiede le stesse DLL.",
+   "Now: FSR 4 smooths edges.": "Ora: FSR 4 ammorbidisce i bordi.",
+   "Not used with FSR 4, which smooths edges itself.": "Non usato con FSR 4, che ammorbidisce già i bordi."
   },
   "tr": {
    "Polish": "Lehçe",
@@ -4690,7 +4726,13 @@
    "Evade: hold with the movement keys": "Kaçınma: hareket tuşlarıyla birlikte basılı tut",
    "Wheel turn speed": "Çark dönüş hızı",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Çark döndürme tuşları basılı tutulduğunda seçimin oyunun çarklarında (ekipman, yetenekler) ne kadar hızlı ilerleyeceği. Kısa bir basış veya fare tekerleğinin bir adımı onu küçük bir adım ilerletir, böylece her yuvaya ulaşılabilir. Oyun içi menüde de var.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "DLC bulunamadı. Necromancer ve diğer DLC'lerin kendi PKG dosyalarının buraya yüklenmesi (kendi kopyalarınız) ve oyunun 1.46 veya daha yeni güncellemesi gerekir."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "DLC bulunamadı. Necromancer ve diğer DLC'lerin kendi PKG dosyalarının buraya yüklenmesi (kendi kopyalarınız) ve oyunun 1.46 veya daha yeni güncellemesi gerekir.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Oyunun yanında AMD FidelityFX SDK DLL'leri gerekir; yoksa FSR 3 kullanılır.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "El konsolları için daha hafif bir FSR 4; aynı DLL'leri gerektirir.",
+   "Now: FSR 4 smooths edges.": "Şu an: kenarları FSR 4 yumuşatıyor.",
+   "Not used with FSR 4, which smooths edges itself.": "FSR 4 ile kullanılmaz; kenarları zaten o yumuşatır."
   },
   "ar": {
    "Polish": "البولندية",
@@ -4887,7 +4929,13 @@
    "Evade: hold with the movement keys": "المراوغة: اضغط باستمرار مع مفاتيح الحركة",
    "Wheel turn speed": "سرعة تدوير العجلة",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "مدى سرعة تحريك مفاتيح تدوير العجلة للتحديد حول عجلات اللعبة (المعدات، المهارات) أثناء الضغط عليها. الضغطة القصيرة، أو نقرة واحدة من عجلة الفأرة، تحركه خطوة صغيرة، لذا يمكن الوصول إلى كل خانة. موجود أيضًا في قائمة اللعبة.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "لم يُعثر على إضافات. يحتاج مستحضر الأرواح والإضافات الأخرى إلى تثبيت حزم PKG الخاصة بها هنا (نسخك) وإلى تحديث اللعبة 1.46 أو أحدث."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "لم يُعثر على إضافات. يحتاج مستحضر الأرواح والإضافات الأخرى إلى تثبيت حزم PKG الخاصة بها هنا (نسخك) وإلى تحديث اللعبة 1.46 أو أحدث.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "يتطلب ملفات DLL من AMD FidelityFX SDK بجوار اللعبة؛ بدونها يُستخدم FSR 3.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "إصدار أخف من FSR 4 للأجهزة المحمولة؛ يتطلب ملفات DLL نفسها.",
+   "Now: FSR 4 smooths edges.": "الآن: FSR 4 يُنعّم الحواف.",
+   "Not used with FSR 4, which smooths edges itself.": "لا يُستخدم مع FSR 4 الذي يُنعّم الحواف بنفسه."
   },
   "zh": {
    "Polish": "波兰语",
@@ -5471,7 +5519,13 @@
    "Evade: hold with the movement keys": "闪避：与移动键一起按住",
    "Wheel turn speed": "轮盘转动速度",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "按住转动轮盘键时，选择在游戏轮盘（装备、技能）上移动的速度。短按一次或鼠标滚轮滚动一格会移动一小步，因此每个栏位都能选到。游戏内菜单中也有此设置。",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "未找到追加内容。死灵法师和其他追加内容需要在此安装各自的 PKG（你自己的副本），并需要游戏 1.46 或更高版本的更新。"
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "未找到追加内容。死灵法师和其他追加内容需要在此安装各自的 PKG（你自己的副本），并需要游戏 1.46 或更高版本的更新。",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "需要将 AMD FidelityFX SDK 的 DLL 放在游戏旁边；没有时使用 FSR 3。",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "适合掌机的轻量版 FSR 4；需要相同的 DLL。",
+   "Now: FSR 4 smooths edges.": "当前：由 FSR 4 平滑边缘。",
+   "Not used with FSR 4, which smooths edges itself.": "使用 FSR 4 时不启用，FSR 4 自带边缘平滑。"
   },
   "ja": {
    "Polish": "ポーランド語",
@@ -5669,7 +5723,13 @@
    "Evade: hold with the movement keys": "回避：移動キーと一緒に押し続ける",
    "Wheel turn speed": "ホイールの回転速度",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "ホイール回転キーを押し続けたときに、ゲームのホイール（装備、スキル）上で選択が動く速さ。短く押すか、マウスホイールを1目盛り回すと小さく1歩動くので、すべてのスロットを選べます。ゲーム内メニューにもあります。",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "追加コンテンツが見つかりません。ネクロマンサーなどの追加コンテンツは、それぞれの PKG をここにインストール（ご自身のコピー）し、ゲームのアップデート 1.46 以降が必要です。"
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "追加コンテンツが見つかりません。ネクロマンサーなどの追加コンテンツは、それぞれの PKG をここにインストール（ご自身のコピー）し、ゲームのアップデート 1.46 以降が必要です。",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "ゲームと同じフォルダーに AMD FidelityFX SDK の DLL が必要です。ない場合は FSR 3 を使います。",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "携帯機向けの軽い FSR 4。同じ DLL が必要です。",
+   "Now: FSR 4 smooths edges.": "現在：FSR 4 が輪郭を滑らかにしています。",
+   "Not used with FSR 4, which smooths edges itself.": "FSR 4 使用時は無効（FSR 4 自体が輪郭を滑らかにします）。"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -5867,7 +5927,13 @@
    "Evade: hold with the movement keys": "회피: 이동 키와 함께 누르고 있기",
    "Wheel turn speed": "휠 회전 속도",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "휠 회전 키를 누르고 있을 때 게임의 휠(장비, 기술)에서 선택이 움직이는 속도입니다. 짧게 누르거나 마우스 휠을 한 칸 돌리면 작게 한 걸음 움직이므로 모든 칸을 선택할 수 있습니다. 게임 내 메뉴에도 있습니다.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "추가 콘텐츠가 없습니다. 강령술사와 다른 추가 콘텐츠는 각자의 PKG를 여기에 설치해야 하며(본인 소유 사본), 게임 업데이트 1.46 이상이 필요합니다."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "추가 콘텐츠가 없습니다. 강령술사와 다른 추가 콘텐츠는 각자의 PKG를 여기에 설치해야 하며(본인 소유 사본), 게임 업데이트 1.46 이상이 필요합니다.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "게임 옆에 AMD FidelityFX SDK DLL이 필요합니다. 없으면 FSR 3를 사용합니다.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "휴대용 기기용 가벼운 FSR 4입니다. 같은 DLL이 필요합니다.",
+   "Now: FSR 4 smooths edges.": "현재: FSR 4가 가장자리를 다듬습니다.",
+   "Not used with FSR 4, which smooths edges itself.": "FSR 4 사용 시에는 쓰지 않습니다. FSR 4가 직접 가장자리를 다듬습니다."
   },
   "id": {
    "Polish": "Polandia",
@@ -6364,7 +6430,13 @@
    "Evade: hold with the movement keys": "Menghindar: tahan bersama tombol gerak",
    "Wheel turn speed": "Kecepatan putar roda",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Seberapa cepat tombol putar roda menggerakkan pilihan di roda game (perlengkapan, skill) saat ditahan. Tekan singkat, atau satu langkah roda mouse, menggerakkannya satu langkah kecil, jadi setiap slot bisa dicapai. Juga ada di menu dalam game.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Tidak ada add-on. Necromancer dan add-on lainnya memerlukan PKG masing-masing dipasang di sini (salinan Anda), serta pembaruan game 1.46 atau lebih baru."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Tidak ada add-on. Necromancer dan add-on lainnya memerlukan PKG masing-masing dipasang di sini (salinan Anda), serta pembaruan game 1.46 atau lebih baru.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Perlu DLL FidelityFX SDK dari AMD di samping game; tanpanya FSR 3 dipakai.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "FSR 4 yang lebih ringan untuk perangkat genggam; perlu DLL yang sama.",
+   "Now: FSR 4 smooths edges.": "Sekarang: FSR 4 menghaluskan tepi.",
+   "Not used with FSR 4, which smooths edges itself.": "Tidak dipakai dengan FSR 4, yang sudah menghaluskan tepi."
   },
   "cs": {
    "Trophies": "Trofeje",
@@ -6920,7 +6992,13 @@
    "Evade: hold with the movement keys": "Úhyb: držte spolu s klávesami pohybu",
    "Wheel turn speed": "Rychlost otáčení kola",
    "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Jak rychle klávesy otáčení kola posouvají výběr po kolech hry (vybavení, dovednosti), když jsou drženy. Krátký stisk nebo jeden krok kolečka myši ho posune o malý krok, takže lze vybrat každé místo. Také v herní nabídce.",
-   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nebyly nalezeny žádné doplňky. Nekromant a ostatní doplňky potřebují své vlastní PKG nainstalované zde (vaše kopie) a aktualizaci hry 1.46 nebo novější."
+   "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Nebyly nalezeny žádné doplňky. Nekromant a ostatní doplňky potřebují své vlastní PKG nainstalované zde (vaše kopie) a aktualizaci hry 1.46 nebo novější.",
+   "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+   "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+   "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Potřebuje knihovny DLL z AMD FidelityFX SDK vedle hry; bez nich se použije FSR 3.",
+   "A lighter FSR 4 for handhelds; needs the same DLLs.": "Lehčí FSR 4 pro kapesní zařízení; potřebuje stejné DLL.",
+   "Now: FSR 4 smooths edges.": "Nyní: hrany vyhlazuje FSR 4.",
+   "Not used with FSR 4, which smooths edges itself.": "S FSR 4 se nepoužívá, to vyhlazuje hrany samo."
   }
  },
  "ru": {
@@ -7486,7 +7564,13 @@
   "Evade: hold with the movement keys": "Уклонение: удерживайте вместе с клавишами движения",
   "Wheel turn speed": "Скорость поворота колеса",
   "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.": "Как быстро клавиши поворота колеса двигают выбор по колёсам игры (снаряжение, умения), пока они зажаты. Короткое нажатие или один щелчок колёсика мыши сдвигает его на небольшой шаг, так что можно выбрать любую ячейку. Также в меню игры.",
-  "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Дополнения не найдены. Некроманту и другим дополнениям нужны их собственные PKG, установленные здесь (ваши копии), и обновление игры 1.46 или новее."
+  "No add-ons found. The Necromancer and the other add-ons need their own PKGs installed here (your copies), and the game's update 1.46 or later.": "Дополнения не найдены. Некроманту и другим дополнениям нужны их собственные PKG, установленные здесь (ваши копии), и обновление игры 1.46 или новее.",
+  "FSR 4 (AMD FidelityFX SDK)": "FSR 4 (AMD FidelityFX SDK)",
+  "FSR 4 Lite (AMD FidelityFX SDK)": "FSR 4 Lite (AMD FidelityFX SDK)",
+  "Needs AMD's FidelityFX SDK DLLs next to the game; without them FSR 3 is used.": "Нужны DLL из AMD FidelityFX SDK рядом с игрой; без них используется FSR 3.",
+  "A lighter FSR 4 for handhelds; needs the same DLLs.": "Облегчённый FSR 4 для портативных устройств; нужны те же DLL.",
+  "Now: FSR 4 smooths edges.": "Сейчас: края сглаживает FSR 4.",
+  "Not used with FSR 4, which smooths edges itself.": "Не используется с FSR 4, который сам сглаживает края."
  },
  "windows_languages": {
   "25": "ru",

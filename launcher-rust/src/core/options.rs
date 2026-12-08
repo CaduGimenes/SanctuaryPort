@@ -161,6 +161,11 @@ pub static D3_GLYPH_STYLES: &[Choice] = &[
 pub static TEMPORAL_AA: &[Choice] = &[
     c("off", "Off"),
     c("fsr3", "FSR 3 (experimental)"),
+    // PR #144: FSR 4 through AMD's FidelityFX SDK (its loader is Windows only).
+    #[cfg(windows)]
+    c("fsr412", "FSR 4 (AMD FidelityFX SDK)"),
+    #[cfg(windows)]
+    c("fsr412_lite", "FSR 4 Lite (AMD FidelityFX SDK)"),
 ];
 
 pub static UPSCALERS: &[Choice] = &[
