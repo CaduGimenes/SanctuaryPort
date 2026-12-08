@@ -123,7 +123,7 @@ pub fn launcher_checks(state: &State, lang: &str) -> Vec<CheckRow> {
         check_row(
             state,
             "discord_presence",
-            tr(lang, "Show Discord Rich Presence"),
+            tr(lang, "Show Discord Rich Presence (experimental)"),
             tr(
                 lang,
                 "Shows your class, level, difficulty, and current map on your Discord profile.",
