@@ -2846,7 +2846,14 @@
    "HP Bar First-Frame Shift Fix": "Correção do salto da barra de vida no primeiro quadro",
    "Permanent Nephalem Glory": "Nephalem Glory permanente",
    "Development Hell and Quality Well": "Development Hell e Quality Well",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Mostra sua classe, nível, dificuldade e mapa atual no seu perfil do Discord."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Mostra sua classe, nível, dificuldade e mapa atual no seu perfil do Discord.",
+   "Off (game SSAO)": "Desligado (SSAO do jogo)",
+   "Low": "Baixo",
+   "High": "Alto",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Adiciona sombras de contato na cena 3D; Baixo é mais leve para GPUs integradas.",
+   "Offline season": "Temporada offline",
+   "Season": "Temporada",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Heróis sazonais offline: a temporada em que o jogo roda. Vale a partir da próxima abertura. Desligado: sem temporada."
   },
   "es": {
    "The launcher cannot write to {}, so it cannot replace itself there. Open the releases page to download the new version by hand?": "El launcher no puede escribir en {}, así que no puede reemplazarse ahí. ¿Abrir la página de releases para descargar la versión nueva a mano?",
@@ -3491,7 +3498,14 @@
    "HP Bar First-Frame Shift Fix": "Corrección del salto de la barra de vida en el primer fotograma",
    "Permanent Nephalem Glory": "Nephalem Glory permanente",
    "Development Hell and Quality Well": "Development Hell y Quality Well",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Muestra tu clase, nivel, dificultad y mapa actual en tu perfil de Discord."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Muestra tu clase, nivel, dificultad y mapa actual en tu perfil de Discord.",
+   "Off (game SSAO)": "Desactivado (SSAO del juego)",
+   "Low": "Bajo",
+   "High": "Alto",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Añade sombras de contacto a la escena 3D; Bajo es más ligero para GPU integradas.",
+   "Offline season": "Temporada sin conexión",
+   "Season": "Temporada",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Héroes de temporada sin conexión: la temporada con la que corre el juego. Se aplica en el próximo inicio. Desactivado: sin temporada."
   },
   "pl": {
    "Polish": "Polski",
@@ -3991,7 +4005,14 @@
    "Permanent Nephalem Glory": "Stała Nephalem Glory",
    "Development Hell and Quality Well": "Development Hell i Quality Well",
    "Show Discord Rich Presence (experimental)": "Pokaż Discord Rich Presence (eksperymentalne)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Pokazuje Twoją klasę, poziom, poziom trudności i aktualną mapę na profilu Discord."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Pokazuje Twoją klasę, poziom, poziom trudności i aktualną mapę na profilu Discord.",
+   "Off (game SSAO)": "Wył. (SSAO gry)",
+   "Low": "Niskie",
+   "High": "Wysokie",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Dodaje cienie kontaktowe w scenie 3D; Niskie jest lżejsze dla zintegrowanych GPU.",
+   "Offline season": "Sezon offline",
+   "Season": "Sezon",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Bohaterowie sezonowi offline: sezon, w którym działa gra. Działa od następnego uruchomienia. Wył.: bez sezonu."
   },
   "fr": {
    "Polish": "Polonais",
@@ -4241,7 +4262,16 @@
    "Permanent Nephalem Glory": "Nephalem Glory permanente",
    "Development Hell and Quality Well": "Development Hell et Quality Well",
    "Show Discord Rich Presence (experimental)": "Afficher Discord Rich Presence (expérimental)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Affiche votre classe, niveau, difficulté et carte actuelle sur votre profil Discord."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Affiche votre classe, niveau, difficulté et carte actuelle sur votre profil Discord.",
+   "Off (game SSAO)": "Désactivé (SSAO du jeu)",
+   "Low": "Faible",
+   "High": "Élevé",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Ajoute des ombres de contact à la scène 3D ; Faible est plus léger pour les GPU intégrés.",
+   "Offline season": "Saison hors ligne",
+   "Season": "Saison",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Héros saisonniers hors ligne : la saison utilisée par le jeu. Prend effet au prochain lancement. Désactivé : aucune saison.",
+   "60 FPS (the game's own)": "60 FPS (celui du jeu)",
+   "Unlimited": "Illimité"
   },
   "de": {
    "Polish": "Polnisch",
@@ -4482,7 +4512,16 @@
    "Permanent Nephalem Glory": "Dauerhafte Nephalem Glory",
    "Development Hell and Quality Well": "Development Hell und Quality Well",
    "Show Discord Rich Presence (experimental)": "Discord Rich Presence anzeigen (experimentell)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Zeigt deine Klasse, Stufe, Schwierigkeit und aktuelle Karte in deinem Discord-Profil an."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Zeigt deine Klasse, Stufe, Schwierigkeit und aktuelle Karte in deinem Discord-Profil an.",
+   "Off (game SSAO)": "Aus (SSAO des Spiels)",
+   "Low": "Niedrig",
+   "High": "Hoch",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Fügt der 3D-Szene Kontaktschatten hinzu; Niedrig ist sparsamer für integrierte GPUs.",
+   "Offline season": "Offline-Saison",
+   "Season": "Saison",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Saisonhelden offline: die Saison, mit der das Spiel läuft. Gilt ab dem nächsten Start. Aus: keine Saison.",
+   "60 FPS (the game's own)": "60 FPS (Standard des Spiels)",
+   "Unlimited": "Unbegrenzt"
   },
   "it": {
    "Polish": "Polacco",
@@ -4721,7 +4760,16 @@
    "Permanent Nephalem Glory": "Nephalem Glory permanente",
    "Development Hell and Quality Well": "Development Hell e Quality Well",
    "Show Discord Rich Presence (experimental)": "Mostra Discord Rich Presence (sperimentale)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Mostra la tua classe, livello, difficoltà e mappa attuale sul tuo profilo Discord."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Mostra la tua classe, livello, difficoltà e mappa attuale sul tuo profilo Discord.",
+   "Off (game SSAO)": "Disattivo (SSAO del gioco)",
+   "Low": "Basso",
+   "High": "Alto",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Aggiunge ombre di contatto alla scena 3D; Basso è più leggero per le GPU integrate.",
+   "Offline season": "Stagione offline",
+   "Season": "Stagione",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Eroi stagionali offline: la stagione con cui gira il gioco. Ha effetto al prossimo avvio. Disattivo: nessuna stagione.",
+   "60 FPS (the game's own)": "60 FPS (quello del gioco)",
+   "Unlimited": "Illimitato"
   },
   "tr": {
    "Polish": "Lehçe",
@@ -4958,7 +5006,16 @@
    "Permanent Nephalem Glory": "Kalıcı Nephalem Glory",
    "Development Hell and Quality Well": "Development Hell ve Quality Well",
    "Show Discord Rich Presence (experimental)": "Discord Rich Presence’ı Göster (deneysel)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord profilinizde sınıfınızı, seviyenizi, zorluk derecenizi ve mevcut haritanızı gösterir."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord profilinizde sınıfınızı, seviyenizi, zorluk derecenizi ve mevcut haritanızı gösterir.",
+   "Off (game SSAO)": "Kapalı (oyunun SSAO'su)",
+   "Low": "Düşük",
+   "High": "Yüksek",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "3B sahneye temas gölgeleri ekler; Düşük, tümleşik GPU'lar için daha hafiftir.",
+   "Offline season": "Çevrimdışı sezon",
+   "Season": "Sezon",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Çevrimdışı sezonluk kahramanlar: oyunun çalıştığı sezon. Bir sonraki açılışta geçerli olur. Kapalı: sezon yok.",
+   "60 FPS (the game's own)": "60 FPS (oyunun varsayılanı)",
+   "Unlimited": "Sınırsız"
   },
   "ar": {
    "Polish": "البولندية",
@@ -5194,7 +5251,16 @@
    "Permanent Nephalem Glory": "Nephalem Glory دائمة",
    "Development Hell and Quality Well": "Development Hell و Quality Well",
    "Show Discord Rich Presence (experimental)": "إظهار حالة Discord Rich Presence (تجريبي)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "يعرض فئتك ومستواك ومستوى الصعوبة والخريطة الحالية في ملفك الشخصي على Discord."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "يعرض فئتك ومستواك ومستوى الصعوبة والخريطة الحالية في ملفك الشخصي على Discord.",
+   "Off (game SSAO)": "إيقاف (SSAO الخاص باللعبة)",
+   "Low": "منخفض",
+   "High": "مرتفع",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "يضيف ظلال التلامس إلى المشهد ثلاثي الأبعاد؛ «منخفض» أخف على وحدات الرسوميات المدمجة.",
+   "Offline season": "الموسم دون اتصال",
+   "Season": "الموسم",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "الأبطال الموسميون دون اتصال: الموسم الذي تعمل به اللعبة. يسري عند التشغيل التالي. إيقاف: بلا موسم.",
+   "60 FPS (the game's own)": "60 FPS (الافتراضي في اللعبة)",
+   "Unlimited": "غير محدود"
   },
   "zh": {
    "Polish": "波兰语",
@@ -5816,7 +5882,14 @@
    "HP Bar First-Frame Shift Fix": "修复生命条首帧偏移",
    "Permanent Nephalem Glory": "永久 Nephalem Glory",
    "Development Hell and Quality Well": "Development Hell 和 Quality Well",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "在您的 Discord 个人资料中显示职业、等级、难度和当前地图。"
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "在您的 Discord 个人资料中显示职业、等级、难度和当前地图。",
+   "Off (game SSAO)": "关闭（游戏自带 SSAO）",
+   "Low": "低",
+   "High": "高",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "在 3D 场景中添加接触阴影；“低”对集成显卡的负担更小。",
+   "Offline season": "离线赛季",
+   "Season": "赛季",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "离线赛季英雄：游戏运行的赛季。下次启动时生效。关闭：无赛季。"
   },
   "ja": {
    "Polish": "ポーランド語",
@@ -6053,7 +6126,16 @@
    "Permanent Nephalem Glory": "Nephalem Glory を永続化",
    "Development Hell and Quality Well": "Development Hell と Quality Well",
    "Show Discord Rich Presence (experimental)": "Discord Rich Presence を表示（実験的）",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord のプロフィールにクラス、レベル、難易度、現在のマップを表示します。"
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord のプロフィールにクラス、レベル、難易度、現在のマップを表示します。",
+   "Off (game SSAO)": "オフ（ゲームの SSAO）",
+   "Low": "低",
+   "High": "高",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "3D シーンに接触シャドウを加えます。「低」は内蔵 GPU 向けの軽い設定です。",
+   "Offline season": "オフラインシーズン",
+   "Season": "シーズン",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "オフラインのシーズンヒーロー：ゲームが使うシーズンです。次回の起動から有効になります。オフ：シーズンなし。",
+   "60 FPS (the game's own)": "60 FPS（ゲーム標準）",
+   "Unlimited": "無制限"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -6290,7 +6372,16 @@
    "Permanent Nephalem Glory": "영구 Nephalem Glory",
    "Development Hell and Quality Well": "Development Hell 와 Quality Well",
    "Show Discord Rich Presence (experimental)": "Discord Rich Presence 표시 (실험적)",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord 프로필에 직업, 레벨, 난이도 및 현재 지도를 표시합니다."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Discord 프로필에 직업, 레벨, 난이도 및 현재 지도를 표시합니다.",
+   "Off (game SSAO)": "끔 (게임 SSAO)",
+   "Low": "낮음",
+   "High": "높음",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "3D 장면에 접촉 그림자를 더합니다. '낮음'은 내장 GPU에 더 가볍습니다.",
+   "Offline season": "오프라인 시즌",
+   "Season": "시즌",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "오프라인 시즌 영웅: 게임이 사용하는 시즌입니다. 다음 실행부터 적용됩니다. 끔: 시즌 없음.",
+   "60 FPS (the game's own)": "60 FPS (게임 기본값)",
+   "Unlimited": "무제한"
   },
   "id": {
    "Polish": "Polandia",
@@ -6825,7 +6916,15 @@
    "HP Bar First-Frame Shift Fix": "Perbaikan geseran bar nyawa di frame pertama",
    "Permanent Nephalem Glory": "Nephalem Glory permanen",
    "Development Hell and Quality Well": "Development Hell dan Quality Well",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Menampilkan kelas, level, tingkat kesulitan, dan peta saat ini di profil Discord Anda."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Menampilkan kelas, level, tingkat kesulitan, dan peta saat ini di profil Discord Anda.",
+   "Off (game SSAO)": "Mati (SSAO game)",
+   "Low": "Rendah",
+   "High": "Tinggi",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Menambahkan bayangan kontak di adegan 3D; Rendah lebih ringan untuk GPU terintegrasi.",
+   "Offline season": "Musim offline",
+   "Season": "Musim",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Pahlawan musiman offline: musim yang dijalankan game. Berlaku pada peluncuran berikutnya. Mati: tanpa musim.",
+   "60 FPS (the game's own)": "60 FPS (bawaan game)"
   },
   "cs": {
    "Trophies": "Trofeje",
@@ -7419,7 +7518,15 @@
    "HP Bar First-Frame Shift Fix": "Oprava posunu ukazatele zdraví v prvním snímku",
    "Permanent Nephalem Glory": "Trvalá Nephalem Glory",
    "Development Hell and Quality Well": "Development Hell a Quality Well",
-   "Shows your class, level, difficulty, and current map on your Discord profile.": "Zobrazí na vašem profilu na Discordu vaši třídu, úroveň, obtížnost a aktuální mapu."
+   "Shows your class, level, difficulty, and current map on your Discord profile.": "Zobrazí na vašem profilu na Discordu vaši třídu, úroveň, obtížnost a aktuální mapu.",
+   "Off (game SSAO)": "Vypnuto (SSAO hry)",
+   "Low": "Nízké",
+   "High": "Vysoké",
+   "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Přidává kontaktní stíny do 3D scény; Nízké je šetrnější k integrovaným GPU.",
+   "Offline season": "Offline sezóna",
+   "Season": "Sezóna",
+   "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Sezónní hrdinové offline: sezóna, se kterou hra běží. Projeví se při příštím spuštění. Vypnuto: bez sezóny.",
+   "60 FPS (the game's own)": "60 FPS (výchozí ve hře)"
   }
  },
  "ru": {
@@ -8022,7 +8129,14 @@
   "HP Bar First-Frame Shift Fix": "Исправление сдвига полоски здоровья в первом кадре",
   "Permanent Nephalem Glory": "Постоянная Nephalem Glory",
   "Development Hell and Quality Well": "Development Hell и Quality Well",
-  "Shows your class, level, difficulty, and current map on your Discord profile.": "Показывает в профиле Discord ваш класс, уровень, сложность и текущую карту."
+  "Shows your class, level, difficulty, and current map on your Discord profile.": "Показывает в профиле Discord ваш класс, уровень, сложность и текущую карту.",
+  "Off (game SSAO)": "Выкл. (SSAO игры)",
+  "Low": "Низкое",
+  "High": "Высокое",
+  "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.": "Добавляет контактные тени в 3D-сцене; «Низкое» легче для встроенных GPU.",
+  "Offline season": "Офлайн-сезон",
+  "Season": "Сезон",
+  "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Сезонные герои офлайн: сезон, с которым работает игра. Вступает в силу при следующем запуске. Выкл.: без сезона."
  },
  "windows_languages": {
   "25": "ru",

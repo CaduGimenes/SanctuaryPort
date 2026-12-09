@@ -109,7 +109,7 @@ pub static FRAME_RATES: &[Choice] = &[
     c("60", "60 FPS (the game's own)"),
     c("90", "90 FPS"),
     c("120", "120 FPS"),
-    c("0", "200 FPS (the game's maximum)"),
+    c("0", "200 FPS"),
     // GitHub #123: 240 Hz screens. Past the game's own maximum: run.py adds the faster second
     // limiter and the cloth time step (FAST_FOREGROUND_CAP_PATCH, CLOTH_STEP_PATCH).
     c("240", "240 FPS"),
