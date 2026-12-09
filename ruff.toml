@@ -1,0 +1,6 @@
+# Python checks (CI: ruff check .): only the rules that find mistakes (undefined and unused names,
+# duplicate definitions, syntax errors), not style. The vendored code is left alone.
+extend-exclude = ["third_party", "gpu/third_party", "gpu/shadps4"]
+
+[lint]
+select = ["F", "E9"]

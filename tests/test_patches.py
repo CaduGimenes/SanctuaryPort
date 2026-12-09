@@ -6,8 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from patches import (compile_patches, external_patches, external_selection, compile_external,
-                     game_profile, selected_patches, patch_requirements, GAMES, merge_patch_files,
-                     resolution_names, default_enabled)
+                     game_profile, selected_patches, resolution_names, default_enabled)
 
 DIABLO = ROOT / 'patches/Diablo_III.xml'
 WIPEOUT = ROOT / 'patches/WipEout_Omega_Collection.xml'

@@ -1,7 +1,7 @@
 # Builds the port and runs its tests on every pull request and every push to main: the runtime and
 # GPU core on Ubuntu 24.04 (as the release, .github/workflows/release.yml), the Python and launcher
-# tests, the launcher's formatting (cargo fmt --check) and the Windows cross-build. No game files are
-# used: tests that need a dump skip themselves.
+# tests, ruff on the Python, the launcher's formatting (cargo fmt --check) and the Windows
+# cross-build. No game files are used: tests that need a dump skip themselves.
 name: ci
 
 on:
@@ -32,6 +32,8 @@ jobs:
         run: bash build.sh --test
       - name: Python tests
         run: python3 -m unittest discover -s tests
+      - name: Python checks
+        run: pipx run ruff==0.17.6 check .
       - name: Launcher tests
         run: |
           source "$HOME/.cargo/env"

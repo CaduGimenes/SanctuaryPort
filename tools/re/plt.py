@@ -1,4 +1,4 @@
-import sys,re,subprocess
+import sys,re
 sys.path.insert(0, sys.argv[1])
 from link_libc import module
 m=module(sys.argv[2])

@@ -649,7 +649,7 @@ class Diablo3PatchTests(unittest.TestCase):
         value = lambda at: struct.unpack_from('<i', memory, at)[0]
         def call(sno):
             struct.pack_into('<i', memory, result, sno)
-            return native(b'X1_WestmHub_MysticUnlock')
+            return native(b'X1_WestmHub_MysticUnlock')  # noqa: F821 (deleted only after the calls)
         self.assertEqual(call(1234), 1234)
         self.assertEqual(value(count), 2)  # the native's lookup, then the cave's own
         self.assertEqual(value(group), 0x3a)

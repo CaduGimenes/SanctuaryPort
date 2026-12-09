@@ -1,5 +1,5 @@
 """Cross-module identity and TLS relocation tests without game binaries."""
-from paths import ROOT
+import paths  # noqa: F401 (puts scripts/ on sys.path)
 import json
 from pathlib import Path
 import struct

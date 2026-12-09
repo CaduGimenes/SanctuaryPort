@@ -1,4 +1,4 @@
-from paths import ROOT
+import paths  # noqa: F401 (puts scripts/ on sys.path)
 import os
 import struct
 import tempfile

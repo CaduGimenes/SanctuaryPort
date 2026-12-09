@@ -5,7 +5,6 @@ for i,l in enumerate(lines):
     m=re.match(r'\s+([0-9a-f]+):',l)
     if m: idx[int(m.group(1),16)]=i
 addrs=sorted(idx)
-import bisect
 def start(a):
     i=idx[a]
     while i>0:

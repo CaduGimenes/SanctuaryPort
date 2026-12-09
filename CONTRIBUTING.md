@@ -57,7 +57,8 @@ changes stay behind `_WIN32` / `cfg(windows)` or in `packaging/windows/`.
 ## Code style
 
 - Follow the style of the file you change; keep comments in English and about *why*.
-- C and C++: `-Wall -Wextra` clean. Rust: `cargo fmt` and no clippy warnings.
+- C and C++: `-Wall -Wextra` clean. Rust: `cargo fmt` and no clippy warnings. Python: `ruff check .`
+  clean (`ruff.toml`: errors only, no style rules).
 - Runtime switches are `SANCTUARY_*` environment variables; document new ones in
   [docs/DIABLO3.md](docs/DIABLO3.md).
 - Add or update tests with the change.
