@@ -311,6 +311,15 @@ Without `SANCTUARY_PAD_PROFILES` (`run.sh`, scripted runs) seat n is folder n, a
 first controller SDL lists, as before profiles.
 `sceUserServiceGetUserName` gives the profile's name. Trophies stay shared by all profiles.
 
+### Gamepads in the background
+
+SDL drops gamepad events while no window of the process has the focus, so a controller stops
+playing as soon as another window is clicked. `pad_background=1` in sanctuary.ini (launcher
+Controls > Gamepad, in-game menu Game > Controller; `SANCTUARY_PAD_BACKGROUND=1`) sets
+`SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS` before the gamepad subsystem starts
+(`gpu/shim/window.cpp`), and again from the window thread when the menu changes it. Keyboard and
+mouse still follow the focus: SDL clears their state when the window loses it.
+
 ## FXAA
 
 `fxaa=1` in sanctuary.ini (launcher Graphics > Anti-aliasing, in-game menu Image) runs

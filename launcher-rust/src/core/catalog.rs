@@ -411,6 +411,8 @@ pub static SETTINGS: &[Setting] = &[
     ini("mouse_aim_style", Pick(AIM_STYLES), Text("0"), true, 24),
     ini("mouse_aim_sensitivity", Kind::Int, Int(100), true, 25),
     ini("mouse_lock", Kind::Int, Int(1), true, 23),
+    // Gamepads keep playing while another window has the focus (SDL's joystick background hint).
+    ini("pad_background", Kind::Int, Int(0), true, 64),
     ini("vibration", Kind::Int, Int(100), true, 21),
     ini(
         "menu_confirm_swap",
@@ -624,15 +626,16 @@ mod tests {
                 "cheat_very_hard"
             ]
         );
-        assert_eq!(keys.last(), Some(&"far_camera_zoom"));
+        assert_eq!(keys.last(), Some(&"pad_background"));
         let shown: Vec<_> = rows.iter().filter(|s| s.written).map(|s| s.key).collect();
         assert_eq!(shown, SHOWN_INI_KEYS.iter().copied().collect::<Vec<_>>());
     }
 
     #[test]
-    fn shown_ini_keys_are_the_60_controls_of_the_window() {
-        // Includes GTAO, Game MSAA, the Effects switches and the wheel turn speed.
-        assert_eq!(SHOWN_INI_KEYS.len(), 60);
+    fn shown_ini_keys_are_the_61_controls_of_the_window() {
+        // Includes GTAO, Game MSAA, the Effects switches, the wheel turn speed and the gamepad in
+        // the background.
+        assert_eq!(SHOWN_INI_KEYS.len(), 61);
         for seeded in ["monitor", "hdr", "glyph_style"] {
             assert!(SHOWN_INI_KEYS.contains(&seeded), "{seeded}");
         }

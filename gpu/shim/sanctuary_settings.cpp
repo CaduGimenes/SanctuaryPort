@@ -140,6 +140,8 @@ void Set(Values& v, const std::string& key, const std::string& value) {
         v.mouse_prompt_distance = value.empty() ? 48 : std::clamp(i, 16, 200);
     } else if (key == "mouse_lock") {
         v.mouse_lock = value.empty() || i != 0;
+    } else if (key == "pad_background") {
+        v.pad_background = i != 0;
     } else if (key == "mouse_aim_style") {
         v.mouse_aim_style = std::clamp(i, 0, 1);
     } else if (key == "mouse_aim_sensitivity") {
@@ -204,6 +206,7 @@ void Load() {
         {"SANCTUARY_RCAS", "rcas"},                        {"SANCTUARY_FRAMES_AHEAD", "frames_queued"},
         {"SANCTUARY_ANISOTROPY", "anisotropy"},            {"SANCTUARY_VIBRATION", "vibration"},
         {"SANCTUARY_MOUSE_PROMPT_DISTANCE", "mouse_prompt_distance"}, {"SANCTUARY_MOUSE_LOCK", "mouse_lock"},
+        {"SANCTUARY_PAD_BACKGROUND", "pad_background"},
         {"SANCTUARY_MOUSE_AIM_STYLE", "mouse_aim_style"}, {"SANCTUARY_VSYNC", "vsync"}, {"SANCTUARY_MOUSE_AIM_SENSITIVITY", "mouse_aim_sensitivity"},
         {"SANCTUARY_WHEEL_TURN_SPEED", "wheel_turn_speed"},
         {"SANCTUARY_GTAO", "gtao"},
@@ -380,6 +383,7 @@ static void SaveOwnKeys(FILE* file) {
                        "mouse_aim_sensitivity=%d\nwheel_turn_speed=%d\n",
                  v.anisotropy.load(), v.vibration.load(), v.mouse_prompt_distance.load(), int(v.mouse_lock.load()),
                  v.mouse_aim_style.load(), v.mouse_aim_sensitivity.load(), v.wheel_turn_speed.load());
+    std::fprintf(file, "pad_background=%d\n", int(v.pad_background.load()));
     // Read by run.sh at start.
     std::fprintf(file, "live_resolution=%s\n", v.live_resolution < 0 ? "auto"
                                                   : v.live_resolution ? "1" : "0");

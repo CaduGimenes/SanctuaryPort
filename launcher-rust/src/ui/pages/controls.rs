@@ -85,6 +85,7 @@ pub const ACTION_NAMES: &[(&str, &str)] = &[
 
 const KEY_NOTE: &str = "Click a box, then press a key, click a mouse button or turn the wheel (it gives up after {} seconds). An input already used by another button swaps with it; the arrow puts one button back on its default. Touchpad right opens the game's pause menu. Insert always opens the port's menu and cannot be bound. Applied when the game starts.";
 const MOUSE_LOCK_HINT: &str = "While you play, the mouse stays in the game window, so a click cannot land on another monitor or app. The in-game menu and switching windows get it back. Also in the in-game menu.";
+const PAD_BACKGROUND_HINT: &str = "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.";
 const WHEEL_SPEED_HINT: &str = "How fast the Turn wheel keys move the selection around the game's wheels (equipment, skills) while held. A short press, or one notch of the mouse wheel, moves it one small step, so every slot can be reached. Also in the in-game menu.";
 const VIBRATION_HINT: &str = "Strength of the gamepad's vibration; 0% turns it off.";
 const CONFIRM_HINT: &str = "Which button confirms choices in save/load dialogs and menu lists. Default: Cross confirms, Circle cancels. Swapped: Circle confirms, Cross cancels. Does not change gameplay or combat controls.";
@@ -1156,6 +1157,13 @@ fn gamepad_section<'a>(state: &State, lang: &str) -> Element<'a, Message> {
             &tr(lang, "Vibration"),
             slider("vibration", 0.0, 100.0, "%", ini_number(state, "vibration")),
             Some(&tr(lang, VIBRATION_HINT)),
+        ),
+        checkbox(
+            state.rtl,
+            "pad_background",
+            &tr(lang, "Gamepad works when the game is in the background"),
+            state.store.flag("pad_background"),
+            Some(&tr(lang, PAD_BACKGROUND_HINT)),
         ),
         row(
             state.rtl,

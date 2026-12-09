@@ -182,6 +182,9 @@ walking.
   *Ask*, so that player picks one in the game when joining.
 - **Button icons:** **Controls → Gamepad → In-game button icons**: *Xbox*, *Match my controller* or
   *Keyboard & mouse keys*. Your game files are never changed.
+- **Gamepad in the background:** **Controls → Gamepad → Gamepad works when the game is in the
+  background** (also in the in-game menu) keeps the controller playing while another window has the
+  focus. Keyboard and mouse still need the game window. Off by default.
 
 ## Known issues
 
