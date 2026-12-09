@@ -35,7 +35,7 @@ class Diablo3PatchTests(unittest.TestCase):
               'Cheat: No durability loss', 'Cheat: Gold is never spent', 'Cheat: Monster density x2',
               'Cheat: Monster density x3', 'Cheat: Monster density x5', 'Cheat: Legendary drop rate x2',
               'Cheat: Legendary drop rate x5', 'Cheat: Legendary drop rate x10',
-              'Cheat: Permanent Nephalem Glory'}
+              'Cheat: Permanent Nephalem Glory', 'Cheat: Development Hell and Quality Well'}
     MYSTIC = 'Mystic only from Act V (story order)'
     # 1.47 native of the Lua QuestRangeValid (0xa83f10): the QuestRange SNO looked up by name, then -1 checked.
     MYSTIC_SITE = bytes.fromhex('554889e55350 4889f8 bf3a000000 4889c6 e84affdbff 89c3 83fbff 7438 beffffffff')
@@ -326,6 +326,44 @@ class Diablo3PatchTests(unittest.TestCase):
         request[1] = 97435
         self.assertEqual(run(ctypes.addressof(request), ctypes.addressof(record), 1800), 1234)
         self.assertEqual(record[0x70 // 4], 1800)
+        del run
+        memory.close()
+
+    def test_cheat_development_hell_and_quality_well(self):
+        # The script maker 0x9dbe60 jumps from its entry to a cave that returns -1 (no script) for
+        # dev_hell_percent (SNO 222710) and QA_well_percent (SNO 230287) and otherwise runs the 6 bytes it
+        # replaced (push rbp; mov rbp,rsp; push r15) and goes on at 0x9dbe66 (GitHub #147).
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        caves = {}
+        writes = {offset + patches.EBOOT_BASE: data for offset, data in patches.compile_patches(
+            xml, ['Cheat: Development Hell and Quality Well'], '01.47', [(0, 0x1800000)], caves=caves)}
+        self.cheat('Cheat: Development Hell and Quality Well')
+        cave = caves['secret_cave'] + patches.EBOOT_BASE
+        self.assertEqual(set(writes), {0xddbe60, cave})
+        site = writes[0xddbe60]
+        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e990'))
+        self.assertEqual(0xddbe60 + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        code = writes[cave]
+        self.assertEqual(code[:22], bytes.fromhex('81ff') + (230287).to_bytes(4, 'little') + bytes.fromhex('7413 81ff') +
+                         (222710).to_bytes(4, 'little') + bytes.fromhex('740b 554889e5 4157'))
+        self.assertEqual(code[22:23], b'\xe9')
+        self.assertEqual(cave + 27 + int.from_bytes(code[23:27], 'little', signed=True), 0xddbe66)
+        self.assertEqual(code[27:], bytes.fromhex('b8ffffffff c3'))
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_secret_cave_drops_the_two_scripts(self):
+        # The wrapper: edi = the script SNO, call the cave (at 0x40) and return. The cave's jump back is
+        # aimed at the wrapper's 0x06, which undoes the entry's pushes and returns 7 in place of the rest
+        # of the real function.
+        import ctypes
+        wrapper = bytes.fromhex('e8') + (0x40 - 0x05).to_bytes(4, 'little', signed=True) + \
+            bytes.fromhex('c3 415f 5d b807000000 c3')
+        run, memory = self.run_cave('Cheat: Development Hell and Quality Well', 'secret_cave', wrapper,
+                                    ctypes.c_int, [ctypes.c_int])
+        memory[0x40 + 23:0x40 + 27] = (0x06 - (0x40 + 27)).to_bytes(4, 'little', signed=True)
+        self.assertEqual(run(222710), -1)
+        self.assertEqual(run(230287), -1)
+        self.assertEqual(run(0x359b6), 7)
         del run
         memory.close()
 

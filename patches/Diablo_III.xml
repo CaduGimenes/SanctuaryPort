@@ -724,6 +724,23 @@
         <Cave Name="glory_cave" Size="29"/>
         <Target Name="gloryrest" Address="0x00ed9d04" Pattern="49 8b 45 10 41 89 44 1c 48 48 c1 e8 20 48 8b 8d ?? ?? ?? ?? 41 89 4c 1c 70 49 8b 4d 28 41 89 4c 1c 74 48 c1 e9 20 45 89 74 1c 68" At="29"/>
     </Metadata>
+    <!-- Development Hell and Quality Well (GitHub #147): Act I's secret levels have their portals
+         (the fourth crypt in the Cemetery of the Forsaken, the well) placed in the world, each with a Lua
+         script that runs when it spawns: Script\dev_hell_percent.scr (SNO 222710) and
+         Script\QA_well_percent.scr (SNO 230287), in ServerCommon.cpk. In a campaign game both delete their
+         portal; in an adventure game QA_well_percent deletes it when 0.0 <= a random float (always) and
+         dev_hell_percent keeps it only when the random float is <= 0.0 (never). An actor's script is made by
+         0x9dbe60 (edi = the script SNO), which returns the script's id or -1 when the actor has none
+         (0x9dbdd9 then goes on without one). The patch jumps from its entry to a cave that returns -1 for
+         these two scripts, so the portals stay, and otherwise runs the 6 bytes it replaced. -->
+    <Metadata Title="Diablo III" Name="Cheat: Development Hell and Quality Well" Note="The portals of Act I's secret levels, Development Hell (a crypt in the Cemetery of the Forsaken) and the Quality Well, are always there." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+        <PatchList>
+            <Line Type="bytes" Value="81ff8f830300 7413 81fff6650300 740b 554889e5 4157 e9{rel:secretrest:0} b8ffffffff c3" Target="secret_cave"/>
+            <Line Type="bytes" Address="0x00ddbe60" Value="e9{rel:secret_cave:0} 90" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 38 48 8b 1d ?? ?? ?? ?? 41 89 fd 48 8d 7d c0 48 89 55 b0 41 89 f4 48 8b 03 48 89 45 d0 e8 ?? ?? ?? ?? bf 23 00 00 00" At="0"/>
+        </PatchList>
+        <Cave Name="secret_cave" Size="33"/>
+        <Target Name="secretrest" Address="0x00ddbe66" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 38 48 8b 1d ?? ?? ?? ?? 41 89 fd 48 8d 7d c0 48 89 55 b0 41 89 f4 48 8b 03 48 89 45 d0 e8 ?? ?? ?? ?? bf 23 00 00 00" At="6"/>
+    </Metadata>
     <!-- Gold is not spent: every change of a currency goes through 0x4f9f60 (player, rsi = amount, signed;
          edx = currency, 0 gold; ecx = reason), which refuses a change that would leave less than 0 and then
          adds the amount (0x58cbd0, rdx = amount). The patch calls a cave in place of the three moves that

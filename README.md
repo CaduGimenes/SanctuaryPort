@@ -135,7 +135,7 @@ shortcut uses `Play SanctuaryPort.exe`, which starts the game without a console 
 | ✅ Cosmetics of other console editions | a pet, wings, a portrait frame and an armor look already in your data (saves backed up first) |
 | ✅ Story order | optional: the Mystic joins only from Act V |
 | 🧪 *A New Dawn* after Act IV | optional: plays Act IV's ending cinematic, which the console version skips |
-| 🧪 Cheats | optional, off by default: movement speed +25%, auto pickup, Kanai's Cube keeps materials, all difficulties, infinite health and resource, no durability loss, gold never spent, monster density x2/x3/x5, legendary drop rate x2/x5/x10, permanent Nephalem Glory |
+| 🧪 Cheats | optional, off by default: movement speed +25%, auto pickup, Kanai's Cube keeps materials, all difficulties, infinite health and resource, no durability loss, gold never spent, monster density x2/x3/x5, legendary drop rate x2/x5/x10, permanent Nephalem Glory, Development Hell and Quality Well |
 | 🧪 LAN play | the game's own local network mode; nothing goes online |
 | 🧪 Discord Rich Presence | off by default (**Advanced → Launcher**): shows friends your class, level, difficulty and map; recognised builds only, otherwise the game and the time played |
 | ❌ Online play / PSN | no internet play |

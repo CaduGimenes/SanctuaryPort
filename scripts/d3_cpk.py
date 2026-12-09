@@ -37,6 +37,17 @@ def fnv1a64(name):
     return h
 
 
+def _decrypt(data):
+    """A chunk whose size has bit 15 set is XORed with a 64-bit key stream that the ciphertext
+    feeds, one byte at a time (the 1.47 eboot's chunk reader, 0x869af0)."""
+    key = 0x873AE8E53C11D761
+    out = bytearray(len(data))
+    for i, byte in enumerate(data):
+        out[i] = byte ^ (key & 0xFF)
+        key = key >> 8 | byte << 56
+    return bytes(out)
+
+
 class Archive:
     def __init__(self, path):
         self.path = path
@@ -88,10 +99,11 @@ class Archive:
             low, high, stored = struct.unpack_from('<3H', blob, pos)
             if stored == 0:
                 break
-            if stored & 0x8000:
-                raise ValueError('encrypted chunk')
             size = low | high << 16
-            chunk = zlib.decompressobj().decompress(blob[pos + 6:pos + 6 + (stored & 0x7FFF)])
+            data = blob[pos + 6:pos + 6 + (stored & 0x7FFF)]
+            if stored & 0x8000:
+                data = _decrypt(data)
+            chunk = zlib.decompressobj().decompress(data)
             out += chunk.ljust(size, b'\0')[:size] if size else chunk
             pos += 6 + (stored & 0x7FFF)
         return out
