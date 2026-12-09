@@ -49,6 +49,7 @@ private:
     int display_mode = -1; ///< applied SanctuarySettings display mode (window thread)
     bool mouse_locked = false; ///< relative mouse mode on (window thread)
     bool cursor_shown = false; ///< the system cursor is visible (window thread)
+    bool pad_background = false; ///< SDL's joystick background hint applied (window thread)
     void ApplyDisplayMode(int mode);
     int text_state{};
     u32 text_owner{};

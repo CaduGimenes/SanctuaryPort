@@ -343,8 +343,9 @@ mod tests {
         // A parked key is not written; the upscaler and its preset are shown, so they are.
         assert!(!out.contains_key("object_motion"));
         assert!(out.contains_key("upscaler") && out.contains_key("preset"));
-        // Includes GTAO, MSAA samples, the Effects switches and the wheel turn speed.
-        assert_eq!(out.len(), 61);
+        // Includes GTAO, MSAA samples, the Effects switches, the wheel turn speed and the gamepad
+        // in the background.
+        assert_eq!(out.len(), 62);
         assert_eq!(out.keys().next().unwrap(), "display_mode");
     }
 

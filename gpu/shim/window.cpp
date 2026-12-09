@@ -46,6 +46,10 @@ static bool StartSize(s32& width, s32& height) {
 
 WindowSDL::WindowSDL(s32 width_, s32 height_, const char* title) : width{width_}, height{height_} {
     // Gamepads are sampled by runtime_pad.c; their events are pumped here with the window's.
+    // SDL drops gamepad events while no window of ours has the focus unless this hint is on; it is
+    // set before the gamepad subsystem opens its devices, and PollEvents follows later changes.
+    pad_background = SanctuarySettings::Get().pad_background.load(std::memory_order_relaxed);
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, pad_background ? "1" : "0");
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         UNREACHABLE_MSG("Failed to initialize SDL video: {}", SDL_GetError());
     }
@@ -178,6 +182,11 @@ bool WindowSDL::PollEvents() {
     }
     if (const int mode = SanctuarySettings::Get().display_mode; mode != display_mode) {
         ApplyDisplayMode(mode);
+    }
+    if (const bool background = SanctuarySettings::Get().pad_background.load(std::memory_order_relaxed);
+        background != pad_background) {
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, background ? "1" : "0");
+        pad_background = background;
     }
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
