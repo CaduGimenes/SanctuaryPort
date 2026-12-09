@@ -710,17 +710,19 @@
     </Metadata>
     <!-- Permanent Nephalem Glory (GitHub #145): the console's power globes give the Nephalem Glory buff
          (power Console_PowerGlobe_v2_x1, SNO 365919), whose time runs out unless more globes are picked up.
-         Every buff is taken off through eboot 0xae0660 (rdi = the buff: +4 removed flag, +0x20 its power,
-         as the glory removal at 0x8a927b checks). The patch jumps from its entry to a cave that returns
-         without doing anything for a buff of that power and otherwise runs the entry it replaced. Once the
-         first globe is picked up, the buff stays for the rest of the game. -->
-    <Metadata Title="Diablo III" Name="Cheat: Permanent Nephalem Glory" Note="Once you pick up the first power globe of a game, its Nephalem Glory never runs out." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
+         A buff is made by 0xad7fc0, which fills its record (r12+rbx) from the request in r13 (+4 the power)
+         and keeps its length in ticks at +0x70 (0xad9cfb, after its start tick at +0x68); the buff ends
+         once the tick passes start + length. The patch jumps from that store to a cave that writes
+         0x20000000 ticks (about 100 days at 60 a second) for a glory buff, so the game keeps the buff and
+         all it gives as if the globe was just picked up. Taking the buff off is left alone: it still goes
+         at death or at the end of the game, until the next globe. -->
+    <Metadata Title="Diablo III" Name="Cheat: Permanent Nephalem Glory" Note="Once you pick up a power globe, its Nephalem Glory never runs out (until death or the end of the game)." Author="SanctuaryPort" PatchVer="1.1" AppVer="01.47" AppElf="eboot.bin" isEnabled="false">
         <PatchList>
-            <Line Type="bytes" Value="817f205f950500 7501 c3 55 4889e5 4157 e9{rel:gloryrest:0}" Target="glory_cave"/>
-            <Line Type="bytes" Address="0x00ee0660" Value="e9{rel:glory_cave:0} 90" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 58 41 89 d4 48 8b 15 ?? ?? ?? ?? 49 89 fd 45 89 c7" At="0"/>
+            <Line Type="bytes" Value="41817d045f950500 7505 b900000020 41894c1c70 498b4d28 e9{rel:gloryrest:0}" Target="glory_cave"/>
+            <Line Type="bytes" Address="0x00ed9cfb" Value="e9{rel:glory_cave:0} 0f1f4000" Pattern="49 8b 45 10 41 89 44 1c 48 48 c1 e8 20 48 8b 8d ?? ?? ?? ?? 41 89 4c 1c 70 49 8b 4d 28 41 89 4c 1c 74 48 c1 e9 20 45 89 74 1c 68" At="20"/>
         </PatchList>
-        <Cave Name="glory_cave" Size="21"/>
-        <Target Name="gloryrest" Address="0x00ee0666" Pattern="55 48 89 e5 41 57 41 56 41 55 41 54 53 48 83 ec 58 41 89 d4 48 8b 15 ?? ?? ?? ?? 49 89 fd 45 89 c7" At="6"/>
+        <Cave Name="glory_cave" Size="29"/>
+        <Target Name="gloryrest" Address="0x00ed9d04" Pattern="49 8b 45 10 41 89 44 1c 48 48 c1 e8 20 48 8b 8d ?? ?? ?? ?? 41 89 4c 1c 70 49 8b 4d 28 41 89 4c 1c 74 48 c1 e9 20 45 89 74 1c 68" At="29"/>
     </Metadata>
     <!-- Gold is not spent: every change of a currency goes through 0x4f9f60 (player, rsi = amount, signed;
          edx = currency, 0 gold; ecx = reason), which refuses a change that would leave less than 0 and then

@@ -287,35 +287,45 @@ class Diablo3PatchTests(unittest.TestCase):
         self.assertEqual(site + 5 + int.from_bytes(value[1:], 'little', signed=True), 0x983b29)
 
     def test_cheat_permanent_nephalem_glory(self):
-        # The buff removal 0xae0660 jumps from its entry to a cave that returns at once for a buff of the
-        # glory power (Console_PowerGlobe_v2_x1, SNO 365919, at +0x20) and otherwise runs the 6 bytes it
-        # replaced (push rbp; mov rbp,rsp; push r15) and goes on at 0xae0666 (GitHub #145).
+        # The store of a new buff's length (mov [r12+rbx+0x70],ecx at 0xad9cfb, then mov rcx,[r13+0x28])
+        # jumps to a cave that writes 0x20000000 ticks for the glory power (Console_PowerGlobe_v2_x1,
+        # SNO 365919, at r13+4), does the two moves it replaced and goes on at 0xad9d04 (GitHub #145).
         xml = ROOT / 'patches' / 'Diablo_III.xml'
         caves = {}
         writes = {offset + patches.EBOOT_BASE: data for offset, data in patches.compile_patches(
             xml, ['Cheat: Permanent Nephalem Glory'], '01.47', [(0, 0x1800000)], caves=caves)}
         self.cheat('Cheat: Permanent Nephalem Glory')
         cave = caves['glory_cave'] + patches.EBOOT_BASE
-        self.assertEqual(set(writes), {0xee0660, cave})
-        site = writes[0xee0660]
-        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e990'))
-        self.assertEqual(0xee0660 + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        self.assertEqual(set(writes), {0xed9cfb, cave})
+        site = writes[0xed9cfb]
+        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e9 0f1f4000'))
+        self.assertEqual(0xed9cfb + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
         code = writes[cave]
-        self.assertEqual(code[:16], bytes.fromhex('817f20') + (365919).to_bytes(4, 'little') +
-                         bytes.fromhex('7501c3 554889e5 4157'))
-        self.assertEqual(code[16:17], b'\xe9')
-        self.assertEqual(cave + 21 + int.from_bytes(code[17:21], 'little', signed=True), 0xee0666)
+        self.assertEqual(code[:24], bytes.fromhex('41817d04') + (365919).to_bytes(4, 'little') +
+                         bytes.fromhex('7505 b900000020 41894c1c70 498b4d28'))
+        self.assertEqual(code[24:25], b'\xe9')
+        self.assertEqual(cave + 29 + int.from_bytes(code[25:29], 'little', signed=True), 0xed9d04)
 
     @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
-    def test_glory_cave_keeps_the_glory_buff(self):
-        # The wrapper: eax = 7, call the cave with rdi = the buff; the glory buff returns at once.
+    def test_glory_cave_sets_the_length(self):
+        # The wrapper: r13 = the request (rdi), r12 = the record (rsi), rbx = 0, ecx = the length the game
+        # computed (edx), jump to the cave, whose jump back is aimed at the wrapper's 0x14: return rcx
+        # (the request's +0x28, which the cave loads) and read the record's length.
         import ctypes
-        wrapper = bytes.fromhex('b807000000 e8') + (0x40 - 0x0a).to_bytes(4, 'little', signed=True) + b'\xc3'
+        wrapper = bytes.fromhex('53 4154 4155 4989fd 4989f4 31db 89d1 e9') + \
+            (0x40 - 0x14).to_bytes(4, 'little', signed=True) + bytes.fromhex('4889c8 415d 415c 5b c3')
         run, memory = self.run_cave('Cheat: Permanent Nephalem Glory', 'glory_cave', wrapper,
-                                    ctypes.c_int, [ctypes.c_void_p])
-        buff = (ctypes.c_int * 16)()
-        buff[8] = 365919
-        self.assertEqual(run(ctypes.addressof(buff)), 7)
+                                    ctypes.c_int64, [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int])
+        memory[0x40 + 25:0x40 + 29] = (0x14 - (0x40 + 29)).to_bytes(4, 'little', signed=True)
+        request = (ctypes.c_int * 16)()
+        record = (ctypes.c_int * 64)()
+        request[10] = 1234
+        request[1] = 365919
+        self.assertEqual(run(ctypes.addressof(request), ctypes.addressof(record), 1800), 1234)
+        self.assertEqual(record[0x70 // 4], 0x20000000)
+        request[1] = 97435
+        self.assertEqual(run(ctypes.addressof(request), ctypes.addressof(record), 1800), 1234)
+        self.assertEqual(record[0x70 // 4], 1800)
         del run
         memory.close()
 
