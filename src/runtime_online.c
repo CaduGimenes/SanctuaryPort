@@ -930,19 +930,64 @@ static ABI int32_t invitation_open(const uint8_t *param) {
     if (!r) start(choose ? load_friends : send_invitation);
     return r;
 }
+/* The invitation texts in the game's language (SANCTUARY_LANGUAGE, the PS4 system language code,
+ * as runtime_services.c reads it); English for the others. */
+enum { T_UNREACHABLE, T_NO_FRIENDS, T_INVITE, T_SENT_TO, T_SENT, T_NOT_SENT, T_JOINING, T_EXPIRED, T_FROM,
+       T_JOIN, T_DECLINE, T_COUNT };
+static const char *const english_words[T_COUNT]={
+    "Could not reach the server","No friends are connected to the server","Invite a friend",
+    "Invitation sent to %s","Invitations sent","The invitation could not be sent","Joining %s's game",
+    "The invitation from %s has expired","Invitation from %s","Join their game","Decline"};
+static const struct { int lang; const char *t[T_COUNT]; } invite_words[]={
+    {17,{"Não foi possível conectar ao servidor","Nenhum amigo está conectado ao servidor","Convidar um amigo",
+         "Convite enviado para %s","Convites enviados","Não foi possível enviar o convite","Entrando no jogo de %s",
+         "O convite de %s expirou","Convite de %s","Entrar no jogo","Recusar"}},
+    {7,{"Não foi possível ligar ao servidor","Nenhum amigo está ligado ao servidor","Convidar um amigo",
+        "Convite enviado para %s","Convites enviados","Não foi possível enviar o convite","A entrar no jogo de %s",
+        "O convite de %s expirou","Convite de %s","Entrar no jogo","Recusar"}},
+    {3,{"No se pudo conectar con el servidor","No hay amigos conectados al servidor","Invitar a un amigo",
+        "Invitación enviada a %s","Invitaciones enviadas","No se pudo enviar la invitación","Uniéndote a la partida de %s",
+        "La invitación de %s ha caducado","Invitación de %s","Unirse a su partida","Rechazar"}},
+    {20,{"No se pudo conectar con el servidor","No hay amigos conectados al servidor","Invitar a un amigo",
+         "Invitación enviada a %s","Invitaciones enviadas","No se pudo enviar la invitación","Uniéndote a la partida de %s",
+         "La invitación de %s expiró","Invitación de %s","Unirse a su partida","Rechazar"}},
+    {2,{"Impossible de joindre le serveur","Aucun ami n'est connecté au serveur","Inviter un ami",
+        "Invitation envoyée à %s","Invitations envoyées","L'invitation n'a pas pu être envoyée","Vous rejoignez la partie de %s",
+        "L'invitation de %s a expiré","Invitation de %s","Rejoindre sa partie","Refuser"}},
+    {4,{"Server nicht erreichbar","Keine Freunde mit dem Server verbunden","Freund einladen",
+        "Einladung an %s gesendet","Einladungen gesendet","Die Einladung konnte nicht gesendet werden",
+        "Du trittst dem Spiel von %s bei","Die Einladung von %s ist abgelaufen","Einladung von %s","Dem Spiel beitreten",
+        "Ablehnen"}},
+    {5,{"Impossibile raggiungere il server","Nessun amico è connesso al server","Invita un amico",
+        "Invito inviato a %s","Inviti inviati","Impossibile inviare l'invito","Accesso alla partita di %s",
+        "L'invito di %s è scaduto","Invito da %s","Unisciti alla partita","Rifiuta"}},
+    {16,{"Nie można połączyć się z serwerem","Żaden znajomy nie jest połączony z serwerem","Zaproś znajomego",
+         "Wysłano zaproszenie do: %s","Wysłano zaproszenia","Nie udało się wysłać zaproszenia","Dołączanie do gry: %s",
+         "Zaproszenie od %s wygasło","Zaproszenie od %s","Dołącz do gry","Odrzuć"}},
+    {8,{"Не удалось подключиться к серверу","Нет друзей, подключённых к серверу","Пригласить друга",
+        "Приглашение отправлено: %s","Приглашения отправлены","Не удалось отправить приглашение","Подключение к игре %s",
+        "Приглашение от %s истекло","Приглашение от %s","Присоединиться к игре","Отклонить"}},
+};
+static const char *word(int which) {
+    const char *v=getenv("SANCTUARY_LANGUAGE");
+    const int lang=v ? atoi(v) : 1;
+    for (size_t i=0; i<sizeof(invite_words)/sizeof(invite_words[0]); ++i)
+        if (invite_words[i].lang==lang) return invite_words[i].t[which];
+    return english_words[which];
+}
 /* Polled by the game while the dialog runs: shows the list, then sends to the chosen friend. */
 static ABI int32_t invitation_status(void) {
     void *(*work)(void *)=NULL;
-    char text[96]="";
+    char text[192]="";
     pthread_mutex_lock(&inv.lock);
     if (inv.status==2) switch (inv.step) {
     case SEND_LOADED:
-        if (!inv.worker_ok) { snprintf(text,sizeof(text),"Could not reach the server"); dialog_finish(HTTP_NETWORK,1); }
-        else if (!inv.friend_count) { snprintf(text,sizeof(text),"No friends are connected to the server"); dialog_finish(0,1); }
+        if (!inv.worker_ok) { snprintf(text,sizeof(text),"%s",word(T_UNREACHABLE)); dialog_finish(HTTP_NETWORK,1); }
+        else if (!inv.friend_count) { snprintf(text,sizeof(text),"%s",word(T_NO_FRIENDS)); dialog_finish(0,1); }
         else if (inv.ui==UI_NONE) {
             const char *names[MAX_FRIENDS];
             for (int i=0;i<inv.friend_count;++i) names[i]=inv.friends[i];
-            if (sanctuarygpu_choice_begin("Invite a friend",names,NULL,inv.friend_count,0)) { inv.ui=UI_SEND; inv.step=SEND_CHOOSING; }
+            if (sanctuarygpu_choice_begin(word(T_INVITE),names,NULL,inv.friend_count,0)) { inv.ui=UI_SEND; inv.step=SEND_CHOOSING; }
             else dialog_finish(0,1);
         }
         break;
@@ -956,9 +1001,9 @@ static ABI int32_t invitation_status(void) {
         break;
     }
     case SEND_SENT:
-        if (inv.worker_ok && inv.to_count==1) snprintf(text,sizeof(text),"Invitation sent to %s",inv.to[0]);
-        else if (inv.worker_ok) snprintf(text,sizeof(text),"Invitations sent");
-        else snprintf(text,sizeof(text),"The invitation could not be sent");
+        if (inv.worker_ok && inv.to_count==1) snprintf(text,sizeof(text),word(T_SENT_TO),inv.to[0]);
+        else if (inv.worker_ok) snprintf(text,sizeof(text),"%s",word(T_SENT));
+        else snprintf(text,sizeof(text),"%s",word(T_NOT_SENT));
         dialog_finish(inv.worker_ok ? 0 : HTTP_NETWORK,inv.worker_ok ? 0 : 1);
         break;
     }
@@ -1023,7 +1068,7 @@ static void push_event(const uint8_t *body, size_t size) {
 }
 static void *answer_invitation(void *arg) {
     const int join=arg!=NULL;
-    char path[128], text[96];
+    char path[128], text[192];
     pthread_mutex_lock(&inv.lock);
     const Invite invite=inv.asked;
     pthread_mutex_unlock(&inv.lock);
@@ -1046,8 +1091,8 @@ static void *answer_invitation(void *arg) {
     inv.ask=ASK_NONE;
     pthread_mutex_unlock(&inv.lock);
     if (join) {
-        if (ok) snprintf(text,sizeof(text),"Joining %s's game",invite.from);
-        else snprintf(text,sizeof(text),"The invitation from %s has expired",invite.from);
+        if (ok) snprintf(text,sizeof(text),word(T_JOINING),invite.from);
+        else snprintf(text,sizeof(text),word(T_EXPIRED),invite.from);
         sanctuarygpu_notice(text);
     }
     printf("Online: invitation from %s %s (%d)\n",invite.from,join ? "accepted" : "declined",status); fflush(stdout);
@@ -1065,9 +1110,9 @@ int runtime_online_events(void) {
     } else if (inv.ask==ASK_NONE && inv.waiting_count && inv.ui==UI_NONE && sanctuarygpu_overlay_captures_input()==0) {
         inv.asked=inv.waiting[0];
         memmove(inv.waiting,inv.waiting+1,sizeof(Invite)*(size_t)--inv.waiting_count);
-        char title[64];
-        snprintf(title,sizeof(title),"Invitation from %s",inv.asked.from);
-        static const char *const answers[]={"Join their game","Decline"};
+        char title[128];
+        snprintf(title,sizeof(title),word(T_FROM),inv.asked.from);
+        const char *const answers[]={word(T_JOIN),word(T_DECLINE)};
         if (sanctuarygpu_choice_begin(title,answers,NULL,2,0)) { inv.ui=UI_ASK; inv.ask=ASK_SHOWN; }
     }
     const int events=inv.event_count;
