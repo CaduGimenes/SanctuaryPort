@@ -12,7 +12,6 @@ use iced::time::Instant;
 use iced::widget::image::Handle;
 use iced::{Rectangle, Size, Task};
 use iced_test::simulator::simulator;
-use serde_json::json;
 use sanctuaryport_launcher::core::gpu::GpuRow;
 use sanctuaryport_launcher::core::i18n::tr;
 use sanctuaryport_launcher::core::release::{Channel, Release, ReleaseId};
@@ -25,6 +24,7 @@ use sanctuaryport_launcher::ui::lang_menu::LangMessage;
 use sanctuaryport_launcher::ui::pages::Page;
 use sanctuaryport_launcher::ui::update::{Listing, UpdateMessage};
 use sanctuaryport_launcher::ui::version_menu::VersionMessage;
+use serde_json::json;
 
 /// A state over `dir` only, with the splash already gone.
 fn state_in(dir: &Path) -> State {
@@ -61,10 +61,7 @@ fn home_shows_play_and_the_three_chips() {
             "• GPU: not checked",
         ]
     );
-    assert_eq!(
-        home::quick_line(&state),
-        "1920 × 1080 · 60 FPS · Windowed"
-    );
+    assert_eq!(home::quick_line(&state), "1920 × 1080 · 60 FPS · Windowed");
 
     let mut ui = simulator(app::view(&state));
     assert!(ui.find("PLAY").is_ok());

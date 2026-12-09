@@ -44,10 +44,19 @@ const OWN_CHOICE: [&str; 3] = [
 
 /// The seasons whose theme the season patch does not carry, with the event patches that do.
 const THEME_GAPS: [(u32, &[&str]); 4] = [
-    (22, &["Event: Shadow Clones", "Event: Fourth Kanai's Cube Slot"]),
-    (33, &["Event: Shadow Clones", "Event: Fourth Kanai's Cube Slot"]),
+    (
+        22,
+        &["Event: Shadow Clones", "Event: Fourth Kanai's Cube Slot"],
+    ),
+    (
+        33,
+        &["Event: Shadow Clones", "Event: Fourth Kanai's Cube Slot"],
+    ),
     (38, &["Event: Ethereal Items"]),
-    (39, &["Event: Shadow Clones", "Event: Fourth Kanai's Cube Slot"]),
+    (
+        39,
+        &["Event: Shadow Clones", "Event: Fourth Kanai's Cube Slot"],
+    ),
 ];
 
 /// Season 40 and later reuse the rotation of Season 30 on: Light's Calling follows Season 39.
@@ -182,9 +191,15 @@ pub enum Window {
 /// date leaves that side open, so two empty dates mean always.
 pub fn event_window(start: &str, end: &str, today: i64) -> Window {
     let bound = |text: &str| {
-        if text.trim().is_empty() { Ok(None) } else { parse_date(text).map(Some).ok_or(()) }
+        if text.trim().is_empty() {
+            Ok(None)
+        } else {
+            parse_date(text).map(Some).ok_or(())
+        }
     };
-    let (Ok(first), Ok(last)) = (bound(start), bound(end)) else { return Window::Invalid };
+    let (Ok(first), Ok(last)) = (bound(start), bound(end)) else {
+        return Window::Invalid;
+    };
     if first.is_some_and(|first| today < first) || last.is_some_and(|last| today > last) {
         Window::Closed
     } else {
@@ -215,7 +230,13 @@ pub fn apply_tristram(
 /// The season the rotation is on: it starts at `first` on day `start`, and every
 /// `days` days moves to the next season of `numbers` (ascending), wrapping at the end.
 /// A `first` that is not in the list starts at the first entry.
-pub fn rotated_season(numbers: &[u32], first: u32, start: i64, today: i64, days: i64) -> Option<u32> {
+pub fn rotated_season(
+    numbers: &[u32],
+    first: u32,
+    start: i64,
+    today: i64,
+    days: i64,
+) -> Option<u32> {
     if numbers.is_empty() {
         return None;
     }
@@ -241,7 +262,12 @@ mod tests {
     #[test]
     fn manual_changes_nothing() {
         let mut chosen = set(&["Event: Pandemonium"]);
-        apply_mode(&mut chosen, &set(&["Event: Soul Shards"]), SeasonMode::Manual, Some(30));
+        apply_mode(
+            &mut chosen,
+            &set(&["Event: Soul Shards"]),
+            SeasonMode::Manual,
+            Some(30),
+        );
         assert_eq!(chosen, set(&["Event: Pandemonium"]));
     }
 
@@ -254,7 +280,11 @@ mod tests {
             "Event: Challenge Rifts",
             "Event: Double Bounty Bags",
         ]);
-        let mut chosen = set(&["Event: Pandemonium", "Event: Challenge Rifts", "Offline: no sign-in warning"]);
+        let mut chosen = set(&[
+            "Event: Pandemonium",
+            "Event: Challenge Rifts",
+            "Offline: no sign-in warning",
+        ]);
         apply_mode(&mut chosen, &all, SeasonMode::WithEvents, Some(33));
         assert_eq!(
             chosen,
@@ -284,7 +314,11 @@ mod tests {
 
     #[test]
     fn full_ticks_every_event_but_the_players_own_choices() {
-        let all = set(&["Event: Pandemonium", "Event: Soul Shards", "Event: Also in non-seasonal games"]);
+        let all = set(&[
+            "Event: Pandemonium",
+            "Event: Soul Shards",
+            "Event: Also in non-seasonal games",
+        ]);
         let mut chosen = BTreeSet::new();
         apply_mode(&mut chosen, &all, SeasonMode::Full, Some(30));
         assert_eq!(chosen, set(&["Event: Pandemonium", "Event: Soul Shards"]));
@@ -293,20 +327,45 @@ mod tests {
     #[test]
     fn no_season_leaves_the_events_alone() {
         let mut chosen = set(&["Event: Pandemonium"]);
-        apply_mode(&mut chosen, &set(&["Event: Soul Shards"]), SeasonMode::Full, None);
+        apply_mode(
+            &mut chosen,
+            &set(&["Event: Soul Shards"]),
+            SeasonMode::Full,
+            None,
+        );
         assert_eq!(chosen, set(&["Event: Pandemonium"]));
     }
 
     #[test]
     fn the_rotation_moves_every_15_days_and_wraps() {
         let numbers = [14, 15, 30];
-        assert_eq!(rotated_season(&numbers, 15, 100, 100, ROTATION_DAYS), Some(15));
-        assert_eq!(rotated_season(&numbers, 15, 100, 114, ROTATION_DAYS), Some(15));
-        assert_eq!(rotated_season(&numbers, 15, 100, 115, ROTATION_DAYS), Some(30));
-        assert_eq!(rotated_season(&numbers, 15, 100, 130, ROTATION_DAYS), Some(14));
-        assert_eq!(rotated_season(&numbers, 15, 100, 50, ROTATION_DAYS), Some(15), "a date before the start stays");
+        assert_eq!(
+            rotated_season(&numbers, 15, 100, 100, ROTATION_DAYS),
+            Some(15)
+        );
+        assert_eq!(
+            rotated_season(&numbers, 15, 100, 114, ROTATION_DAYS),
+            Some(15)
+        );
+        assert_eq!(
+            rotated_season(&numbers, 15, 100, 115, ROTATION_DAYS),
+            Some(30)
+        );
+        assert_eq!(
+            rotated_season(&numbers, 15, 100, 130, ROTATION_DAYS),
+            Some(14)
+        );
+        assert_eq!(
+            rotated_season(&numbers, 15, 100, 50, ROTATION_DAYS),
+            Some(15),
+            "a date before the start stays"
+        );
         assert_eq!(rotated_season(&[], 15, 100, 130, ROTATION_DAYS), None);
-        assert_eq!(rotated_season(&numbers, 99, 100, 115, ROTATION_DAYS), Some(15), "unknown first season: the first entry");
+        assert_eq!(
+            rotated_season(&numbers, 99, 100, 115, ROTATION_DAYS),
+            Some(15),
+            "unknown first season: the first entry"
+        );
     }
 
     #[test]
@@ -315,9 +374,17 @@ mod tests {
         for days in ROTATION_LENGTHS {
             let at = |today| rotated_season(&numbers, 15, 100, today, days);
             assert_eq!(at(100), Some(15), "{days}");
-            assert_eq!(at(100 + days - 1), Some(15), "{days}: the last day of the first season");
+            assert_eq!(
+                at(100 + days - 1),
+                Some(15),
+                "{days}: the last day of the first season"
+            );
             assert_eq!(at(100 + days), Some(30), "{days}: the next season");
-            assert_eq!(at(100 + 2 * days), Some(14), "{days}: wraps to the first entry");
+            assert_eq!(
+                at(100 + 2 * days),
+                Some(14),
+                "{days}: wraps to the first entry"
+            );
             assert_eq!(at(100 + 3 * days), Some(15), "{days}");
             assert_eq!(days_left(100, 100, days), days, "{days}");
             assert_eq!(days_left(100, 100 + days - 1, days), 1, "{days}");
@@ -361,7 +428,15 @@ mod tests {
         assert_eq!(parse_date("2027-01-03"), Some(20_821));
         assert_eq!(parse_date(" 2027-01-31 "), Some(20_849));
         assert_eq!(parse_date("2024-02-29"), Some(19_782));
-        for bad in ["", "2027-02-30", "2027-13-01", "2027-1", "03-01-2027", "2027-01-03-1", "abc"] {
+        for bad in [
+            "",
+            "2027-02-30",
+            "2027-13-01",
+            "2027-1",
+            "03-01-2027",
+            "2027-01-03-1",
+            "abc",
+        ] {
             assert_eq!(parse_date(bad), None, "{bad}");
         }
     }
@@ -390,20 +465,36 @@ mod tests {
             .collect();
         let mut chosen: BTreeSet<String> = [TRISTRAM_PATCH.to_string()].into();
         apply_mode(&mut chosen, &available, SeasonMode::WithEvents, Some(30));
-        assert!(chosen.contains(TRISTRAM_PATCH), "a season mode must not untick it");
+        assert!(
+            chosen.contains(TRISTRAM_PATCH),
+            "a season mode must not untick it"
+        );
         let mut chosen = BTreeSet::new();
         apply_mode(&mut chosen, &available, SeasonMode::Full, Some(30));
-        assert!(!chosen.contains(TRISTRAM_PATCH), "a full season must not tick it");
+        assert!(
+            !chosen.contains(TRISTRAM_PATCH),
+            "a full season must not tick it"
+        );
         assert!(chosen.contains("Event: Soul Shards"));
     }
 
     #[test]
     fn the_tristram_patch_follows_its_check_box_and_dates() {
         let available: BTreeSet<String> = [TRISTRAM_PATCH.to_string()].into();
-        let (first, last) = (parse_date("2027-01-03").unwrap(), parse_date("2027-01-31").unwrap());
+        let (first, last) = (
+            parse_date("2027-01-03").unwrap(),
+            parse_date("2027-01-31").unwrap(),
+        );
         let run = |wanted, today| {
             let mut chosen = BTreeSet::new();
-            apply_tristram(&mut chosen, &available, wanted, "2027-01-03", "2027-01-31", today);
+            apply_tristram(
+                &mut chosen,
+                &available,
+                wanted,
+                "2027-01-03",
+                "2027-01-31",
+                today,
+            );
             chosen.contains(TRISTRAM_PATCH)
         };
         assert!(run(true, first) && run(true, last));
@@ -414,7 +505,14 @@ mod tests {
         apply_tristram(&mut none, &BTreeSet::new(), true, "", "", 1);
         assert!(none.is_empty());
         let mut stale: BTreeSet<String> = [TRISTRAM_PATCH.to_string()].into();
-        apply_tristram(&mut stale, &available, true, "2027-01-03", "2027-01-31", last + 9);
+        apply_tristram(
+            &mut stale,
+            &available,
+            true,
+            "2027-01-03",
+            "2027-01-31",
+            last + 9,
+        );
         assert!(stale.is_empty());
     }
 }

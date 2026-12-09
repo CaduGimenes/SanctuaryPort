@@ -1,8 +1,6 @@
 //! Python spellings the launcher must match byte for byte: `repr`, `int()`, `hex` and
 //! `json.dumps`.
 
-
-
 /// `text` as Python's `repr` spells a string.
 pub(crate) fn py_repr(text: &str) -> String {
     let quote = if text.contains('\'') && !text.contains('"') {

@@ -43,12 +43,7 @@ const ORDER: [Page; 7] = [
 
 /// The pages whose drawer takes 72 % of the window (the Graphics page took the Performance
 /// page's rows and its width).
-const WIDE: [Page; 4] = [
-    Page::Graphics,
-    Page::Trophies,
-    Page::Controls,
-    Page::Log,
-];
+const WIDE: [Page; 4] = [Page::Graphics, Page::Trophies, Page::Controls, Page::Log];
 
 /// A state over `dir` only: data and ini live there.
 fn state_in(dir: &Path) -> State {
@@ -475,10 +470,7 @@ fn rtl_mirrors_the_drawer_rows_and_header() {
     let mut ui = settled_ui(&mut state);
     // A row: its control (the shader cache button) sits to the left of its name.
     let name = ui.find(tr("ar", "Shader cache")).unwrap().bounds();
-    let control = ui
-        .find(tr("ar", "Delete shader cache"))
-        .unwrap()
-        .bounds();
+    let control = ui.find(tr("ar", "Delete shader cache")).unwrap().bounds();
     assert!(
         control.x < name.x,
         "control at {}, name at {}",

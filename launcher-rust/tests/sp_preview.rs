@@ -22,22 +22,37 @@ fn render(state: &State, out: &std::path::Path, name: &str) {
         ..Settings::default()
     };
     // SP_PREVIEW_HEIGHT: a taller window shows every row of a page without scrolling.
-    let height = std::env::var("SP_PREVIEW_HEIGHT").ok().and_then(|h| h.parse().ok()).unwrap_or(800.0);
+    let height = std::env::var("SP_PREVIEW_HEIGHT")
+        .ok()
+        .and_then(|h| h.parse().ok())
+        .unwrap_or(800.0);
     let mut ui = Simulator::with_size(settings, Size::new(1280.0, height), app::view(state));
     let snapshot = ui.snapshot(&theme::theme()).unwrap();
     let scratch = tempfile::tempdir().unwrap();
-    assert!(snapshot.matches_image(scratch.path().join("render.png")).unwrap());
-    let written = std::fs::read_dir(scratch.path()).unwrap().next().unwrap().unwrap().path();
+    assert!(snapshot
+        .matches_image(scratch.path().join("render.png"))
+        .unwrap());
+    let written = std::fs::read_dir(scratch.path())
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
     std::fs::copy(written, out.join(format!("{name}.png"))).unwrap();
 }
 
 #[test]
 #[ignore]
 fn preview_pages() {
-    if std::env::var_os("ICED_TEST_BACKEND").is_none() { std::env::set_var("ICED_TEST_BACKEND", "tiny-skia"); }
+    if std::env::var_os("ICED_TEST_BACKEND").is_none() {
+        std::env::set_var("ICED_TEST_BACKEND", "tiny-skia");
+    }
     let out = PathBuf::from(std::env::var("SP_PREVIEW_DIR").unwrap_or_else(|_| "preview".into()));
     std::fs::create_dir_all(&out).unwrap();
-    let port = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
+    let port = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
     let paths = Paths::from_env(&port, &|name| {
         (name == "SANCTUARY_PORT_DIR").then(|| port.display().to_string())
     });
@@ -54,9 +69,11 @@ fn preview_pages() {
     let _ = app::update(&mut state, Message::ShowPage(Page::Controls));
     let _ = app::update(
         &mut state,
-        Message::Controls(sanctuaryport_launcher::ui::pages::controls::ControlsMessage::Device(
-            sanctuaryport_launcher::ui::pages::controls::Device::Gamepad,
-        )),
+        Message::Controls(
+            sanctuaryport_launcher::ui::pages::controls::ControlsMessage::Device(
+                sanctuaryport_launcher::ui::pages::controls::Device::Gamepad,
+            ),
+        ),
     );
     render(&state, &out, "controls_gamepad");
 }

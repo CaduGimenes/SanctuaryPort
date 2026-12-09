@@ -42,14 +42,16 @@ pub const MORE_OPTIONS: &str = "graphics_more";
 /// The experimental patch that moves characters every frame above 60 FPS (GitHub #24).
 pub const SMOOTH_PATCH: &str = "Experimental: Smooth character motion above 60 FPS";
 pub const SMOOTH_LABEL: &str = "Smooth character motion above 60 FPS";
-pub const SMOOTH_HINT: &str = "Above 60 FPS, characters move on every frame instead of every other one.";
+pub const SMOOTH_HINT: &str =
+    "Above 60 FPS, characters move on every frame instead of every other one.";
 /// The note under the frame rate limit (also on the first-start page).
 pub const FRAME_RATE_HINT: &str = "Above 60 the camera and characters move more smoothly.";
 /// The note under the GTAO quality choice.
 pub const GTAO_HINT: &str =
     "Adds contact shadows in the 3D scene; Low is lighter for integrated GPUs.";
 /// The note under the MSAA samples choice.
-pub const GAME_MSAA_HINT: &str = "2x and 4x smooth edges more; 4x costs about a quarter of the FPS.";
+pub const GAME_MSAA_HINT: &str =
+    "2x and 4x smooth edges more; 4x costs about a quarter of the FPS.";
 /// Graphics > More's patch switches (PR #124); the patch name is the label.
 pub const TARGET_OUTLINE_PATCH: &str = "Disable target outline";
 pub const HIT_FLASH_PATCH: &str = "Disable hit flash";
@@ -59,8 +61,16 @@ pub const HIT_FLASH_HINT: &str = "Removes the flash when something is hit.";
 /// The Upscaling choices: (id, English label, hint). The ids other than `fsr1` are the
 /// `temporal_aa` values.
 pub static UPSCALING: &[(&str, &str, &str)] = &[
-    ("off", "Off", "A plain stretch when the resolution is below the screen."),
-    ("fsr1", "FSR 1", "Enlarges with more detail than a plain stretch."),
+    (
+        "off",
+        "Off",
+        "A plain stretch when the resolution is below the screen.",
+    ),
+    (
+        "fsr1",
+        "FSR 1",
+        "Enlarges with more detail than a plain stretch.",
+    ),
     ("fsr3", "FSR 3", "Also smooths edges; heavy on handhelds."),
     // PR #144: AMD ships the FidelityFX loader for Windows only.
     #[cfg(windows)]
@@ -152,7 +162,12 @@ fn upscaling<'a>(state: &State, lang: &str) -> Element<'a, Message> {
 /// The smooth motion switch: the game patch, ticked like the offline events; nothing when the
 /// patch file does not have it.
 fn smooth_row<'a>(state: &State, lang: &str) -> Element<'a, Message> {
-    if !state.patches.selectable.iter().any(|m| m.name == SMOOTH_PATCH) {
+    if !state
+        .patches
+        .selectable
+        .iter()
+        .any(|m| m.name == SMOOTH_PATCH)
+    {
         return column![].into();
     }
     toggle_row(
@@ -177,16 +192,24 @@ pub fn view(state: &State) -> Element<'_, Message> {
 
     let aspect = min_width(
         SELECT_MIN,
-        pick_list(aspect_options(state), Some(state.aspect.clone()), Message::Aspect)
-            .text_size(SELECT_TEXT)
-            .style(theme::pick_list_dark),
+        pick_list(
+            aspect_options(state),
+            Some(state.aspect.clone()),
+            Message::Aspect,
+        )
+        .text_size(SELECT_TEXT)
+        .style(theme::pick_list_dark),
     );
     let upscaling_hint = UPSCALING
         .iter()
         .find(|(id, _, _)| *id == upscaling_now(state))
         .map_or("", |(_, _, hint)| *hint);
     let fxaa: Element<'_, Message> = if temporal {
-        let off_hint = if is_fsr4(upscaling_now(state)) { FXAA_OFF_HINT_FSR4 } else { FXAA_OFF_HINT };
+        let off_hint = if is_fsr4(upscaling_now(state)) {
+            FXAA_OFF_HINT_FSR4
+        } else {
+            FXAA_OFF_HINT
+        };
         toggle_row(
             state.rtl,
             "FXAA",
@@ -195,7 +218,13 @@ pub fn view(state: &State) -> Element<'_, Message> {
             Some(&hint(off_hint)),
         )
     } else {
-        checkbox(state.rtl, "fxaa", "FXAA", state.store.flag("fxaa"), Some(&hint(FXAA_HINT)))
+        checkbox(
+            state.rtl,
+            "fxaa",
+            "FXAA",
+            state.store.flag("fxaa"),
+            Some(&hint(FXAA_HINT)),
+        )
     };
 
     let mut page = column![
@@ -204,7 +233,9 @@ pub fn view(state: &State) -> Element<'_, Message> {
             state.rtl,
             &tr(lang, "Display mode"),
             select("display_mode", DISPLAY_MODES, &ini("display_mode"), lang),
-            Some(&hint("Borderless: full screen with quick window switching.")),
+            Some(&hint(
+                "Borderless: full screen with quick window switching."
+            )),
         ),
         row(
             state.rtl,
@@ -228,7 +259,9 @@ pub fn view(state: &State) -> Element<'_, Message> {
             state.rtl,
             &restart("Graphics card"),
             select_row(state, lang, "gpu_id"),
-            Some(&hint("On laptops with two cards, choose the dedicated one.")),
+            Some(&hint(
+                "On laptops with two cards, choose the dedicated one.",
+            )),
         ));
     }
     page = page
@@ -270,7 +303,13 @@ pub fn view(state: &State) -> Element<'_, Message> {
         page = page.push(row(
             state.rtl,
             &tr(lang, "Sharpening strength"),
-            slider("rcas_strength", 0.0, 100.0, "%", ini_number(state, "rcas_strength")),
+            slider(
+                "rcas_strength",
+                0.0,
+                100.0,
+                "%",
+                ini_number(state, "rcas_strength"),
+            ),
             None,
         ));
     }
@@ -282,7 +321,12 @@ pub fn view(state: &State) -> Element<'_, Message> {
     ));
 
     let open = state.open_sections.contains(&MORE_OPTIONS);
-    page = page.push(section_fold(state.rtl, &tr(lang, "More options"), open, MORE_OPTIONS));
+    page = page.push(section_fold(
+        state.rtl,
+        &tr(lang, "More options"),
+        open,
+        MORE_OPTIONS,
+    ));
     if open {
         page = page
             .push(checkbox(

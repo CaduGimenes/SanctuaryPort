@@ -186,13 +186,25 @@ fn language_for_launcher(lang: &str) -> &'static str {
 /// launcher's, `lang`, when it is empty) when the folders have its pack, else the first pack they
 /// have; `None` when they have none (no folder, or not Diablo III's layout).
 pub fn game_text_pack(folders: &[PathBuf], language: &str, lang: &str) -> Option<&'static str> {
-    let wanted = if language.is_empty() { language_for_launcher(lang) } else { language };
-    let has = |pack: &str| {
-        folders
-            .iter()
-            .any(|folder| folder.join("CPKs").join(format!("{pack}_Common.cpk")).is_file())
+    let wanted = if language.is_empty() {
+        language_for_launcher(lang)
+    } else {
+        language
     };
-    let pack = |code: &str| LANGUAGE_PACKS.iter().find(|(c, _)| *c == code).map(|(_, p)| *p);
+    let has = |pack: &str| {
+        folders.iter().any(|folder| {
+            folder
+                .join("CPKs")
+                .join(format!("{pack}_Common.cpk"))
+                .is_file()
+        })
+    };
+    let pack = |code: &str| {
+        LANGUAGE_PACKS
+            .iter()
+            .find(|(c, _)| *c == code)
+            .map(|(_, p)| *p)
+    };
     match pack(wanted) {
         Some(chosen) if has(chosen) => Some(chosen),
         _ => LANGUAGE_PACKS.iter().map(|(_, p)| *p).find(|p| has(p)),
@@ -205,7 +217,10 @@ pub struct GameTexts(HashMap<String, String>);
 
 impl GameTexts {
     fn get(&self, label: &str) -> Option<&str> {
-        self.0.get(&label.to_ascii_lowercase()).map(String::as_str).filter(|text| !text.trim().is_empty())
+        self.0
+            .get(&label.to_ascii_lowercase())
+            .map(String::as_str)
+            .filter(|text| !text.trim().is_empty())
     }
 
     /// Trophy `id`'s name and description in the pack's language; `None` unless both are there.
@@ -244,17 +259,28 @@ pub fn game_texts(folders: &[PathBuf], pack: &str) -> GameTexts {
     // {string list: [label hashes]}
     let mut wanted: BTreeMap<String, Vec<(String, u32)>> = BTreeMap::new();
     for label in labels {
-        let Some((file, hash)) = label.split_once('/') else { continue };
-        let Ok(hash) = u32::from_str_radix(hash, 16) else { continue };
-        wanted.entry(file.to_string()).or_default().push((label.to_ascii_lowercase(), hash));
+        let Some((file, hash)) = label.split_once('/') else {
+            continue;
+        };
+        let Ok(hash) = u32::from_str_radix(hash, 16) else {
+            continue;
+        };
+        wanted
+            .entry(file.to_string())
+            .or_default()
+            .push((label.to_ascii_lowercase(), hash));
     }
     // The game folder first and the update over it.
     for folder in folders.iter().rev() {
-        let Ok(mut archive) = Archive::open(&folder.join("CPKs").join(format!("{pack}_CoreCommon.cpk"))) else {
+        let Ok(mut archive) =
+            Archive::open(&folder.join("CPKs").join(format!("{pack}_CoreCommon.cpk")))
+        else {
             continue;
         };
         for (file, labels) in &wanted {
-            let Ok(data) = archive.read(&format!("StringList\\{file}.stl")) else { continue };
+            let Ok(data) = archive.read(&format!("StringList\\{file}.stl")) else {
+                continue;
+            };
             let strings = string_list(&data);
             for (label, hash) in labels {
                 if let Some(text) = strings.get(hash) {
@@ -519,17 +545,25 @@ mod tests {
         use crate::core::d3_cpk::fixtures::{cpk, stl};
         let cpks = folder.join("CPKs");
         fs::create_dir_all(&cpks).unwrap();
-        fs::write(cpks.join(format!("{pack}_Common.cpk")), cpk(&[("x", b"x".to_vec())])).unwrap();
+        fs::write(
+            cpks.join(format!("{pack}_Common.cpk")),
+            cpk(&[("x", b"x".to_vec())]),
+        )
+        .unwrap();
         let mut lists: BTreeMap<&str, Vec<(u32, &str)>> = BTreeMap::new();
         for (label, text) in texts {
             let (file, hash) = label.split_once('/').unwrap();
-            lists.entry(file).or_default().push((u32::from_str_radix(hash, 16).unwrap(), text));
+            lists
+                .entry(file)
+                .or_default()
+                .push((u32::from_str_radix(hash, 16).unwrap(), text));
         }
         let files: Vec<(String, Vec<u8>)> = lists
             .iter()
             .map(|(file, entries)| (format!("StringList\\{file}.stl"), stl(entries)))
             .collect();
-        let files: Vec<(&str, Vec<u8>)> = files.iter().map(|(n, d)| (n.as_str(), d.clone())).collect();
+        let files: Vec<(&str, Vec<u8>)> =
+            files.iter().map(|(n, d)| (n.as_str(), d.clone())).collect();
         fs::write(cpks.join(format!("{pack}_CoreCommon.cpk")), cpk(&files)).unwrap();
     }
 
@@ -544,12 +578,24 @@ mod tests {
             let (name, description) = labels(id);
             for label in [name, description] {
                 let (file, hash) = label.split_once('/').unwrap();
-                assert!(file == "Achievements" || file == "ConsoleAchievements", "{label}");
-                assert!(hash.len() == 8 && u32::from_str_radix(hash, 16).is_ok(), "{label}");
+                assert!(
+                    file == "Achievements" || file == "ConsoleAchievements",
+                    "{label}"
+                );
+                assert!(
+                    hash.len() == 8 && u32::from_str_radix(hash, 16).is_ok(),
+                    "{label}"
+                );
             }
         }
-        assert!(trophy_group(0).unwrap().name_label.starts_with("ConsoleAchievements/"));
-        assert!(trophy_group(1).unwrap().name_label.starts_with("ConsoleAchievements/"));
+        assert!(trophy_group(0)
+            .unwrap()
+            .name_label
+            .starts_with("ConsoleAchievements/"));
+        assert!(trophy_group(1)
+            .unwrap()
+            .name_label
+            .starts_with("ConsoleAchievements/"));
     }
 
     #[test]
@@ -582,18 +628,38 @@ mod tests {
         language_pack(
             game.path(),
             "ruRU",
-            &[(name1, "Тест один"), (text1, "Описание один"), (name2, "Старое имя"), (text2, "Старое описание")],
+            &[
+                (name1, "Тест один"),
+                (text1, "Описание один"),
+                (name2, "Старое имя"),
+                (text2, "Старое описание"),
+            ],
         );
         language_pack(
             update.path(),
             "ruRU",
-            &[(name2, "Тест два"), (text2, "Описание два"), (name45, "Тест 45"), (text45, "Описание 45"), (group1, "Группа")],
+            &[
+                (name2, "Тест два"),
+                (text2, "Описание два"),
+                (name45, "Тест 45"),
+                (text45, "Описание 45"),
+                (group1, "Группа"),
+            ],
         );
         let folders = vec![update.path().to_path_buf(), game.path().to_path_buf()];
         let texts = game_texts(&folders, "ruRU");
-        assert_eq!(texts.trophy(1), Some(("Тест один".into(), "Описание один".into())));
-        assert_eq!(texts.trophy(2), Some(("Тест два".into(), "Описание два".into())));
-        assert_eq!(texts.trophy(45), Some(("Тест 45".into(), "Описание 45".into())));
+        assert_eq!(
+            texts.trophy(1),
+            Some(("Тест один".into(), "Описание один".into()))
+        );
+        assert_eq!(
+            texts.trophy(2),
+            Some(("Тест два".into(), "Описание два".into()))
+        );
+        assert_eq!(
+            texts.trophy(45),
+            Some(("Тест 45".into(), "Описание 45".into()))
+        );
         assert_eq!(texts.group(1).as_deref(), Some("Группа"));
         // Missing texts fall back to the built-in list (None here).
         assert_eq!(texts.trophy(3), None);
@@ -601,7 +667,10 @@ mod tests {
         assert_eq!(texts.trophy(999), None);
         // The game folder alone lacks what only the update has.
         let base = game_texts(&folders[1..], "ruRU");
-        assert_eq!(base.trophy(2), Some(("Старое имя".into(), "Старое описание".into())));
+        assert_eq!(
+            base.trophy(2),
+            Some(("Старое имя".into(), "Старое описание".into()))
+        );
         assert_eq!(base.trophy(45), None);
     }
 
@@ -613,7 +682,11 @@ mod tests {
         let folders = vec![game.path().to_path_buf()];
         assert!(game_texts(&folders, "enUS").is_empty());
         assert!(game_texts(&folders, "ruRU").is_empty());
-        fs::write(game.path().join("CPKs/ruRU_CoreCommon.cpk"), b"not an archive").unwrap();
+        fs::write(
+            game.path().join("CPKs/ruRU_CoreCommon.cpk"),
+            b"not an archive",
+        )
+        .unwrap();
         assert!(game_texts(&folders, "ruRU").is_empty());
         // A blank text is as good as none.
         language_pack(game.path(), "plPL", &[(name1, " "), (text1, "Opis")]);

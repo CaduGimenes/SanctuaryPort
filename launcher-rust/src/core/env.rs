@@ -16,7 +16,6 @@ use crate::core::settings::Settings;
 /// Reads one environment variable; tests pass a closure over a map instead of the process.
 pub type Lookup<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-
 /// AMD hybrid laptops: this Vulkan layer hides the NVIDIA GPU and the game stays black (#263).
 const VULKAN_LAYERS_DISABLE: (&str, &str) = (
     "VK_LOADER_LAYERS_DISABLE",
@@ -462,7 +461,10 @@ mod tests {
             "keyboard": {"name": "Keyboard and mouse", "guid": "keyboard", "profile": "1"}
         }}));
         let env = game_environment(&chosen, &paths, "en", &IndexMap::new(), true);
-        assert_eq!(env["SANCTUARY_PAD_PROFILES"], "3\tg1\tS1\t/dev/a\n1\tkeyboard\t\t");
+        assert_eq!(
+            env["SANCTUARY_PAD_PROFILES"],
+            "3\tg1\tS1\t/dev/a\n1\tkeyboard\t\t"
+        );
     }
 
     #[test]
@@ -563,7 +565,10 @@ mod tests {
             let settings = crate::core::settings::load_app_settings(&paths);
             assert_eq!(settings.get("shader_notes"), Some(&json!(enabled)));
             let env = game_environment(&settings, &paths, "en", &IndexMap::new(), true);
-            assert_eq!(env["SANCTUARY_SHADER_NOTES"], if enabled { "1" } else { "0" });
+            assert_eq!(
+                env["SANCTUARY_SHADER_NOTES"],
+                if enabled { "1" } else { "0" }
+            );
         }
     }
 
@@ -617,7 +622,6 @@ mod tests {
         let env = game_environment(&settings, &paths, "en", &inherited, true);
         assert_eq!(env["SANCTUARY_STREAM_MEMORY"], "host");
     }
-
 
     #[test]
     fn alternative_keys_reach_the_key_map() {
@@ -681,11 +685,6 @@ mod tests {
             "{bound:?}"
         );
     }
-
-
-
-
-
 
     #[test]
     fn game_environment_honors_inherited_spartan_user_dir() {

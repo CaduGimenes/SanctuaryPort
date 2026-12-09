@@ -96,7 +96,11 @@ fn sfo_category(sfo: &[u8]) -> String {
     if sfo.len() < 20 || &sfo[..4] != b"\0PSF" {
         return String::new();
     }
-    let (keys, data, count) = (le32(sfo, 8) as usize, le32(sfo, 12) as usize, le32(sfo, 16) as usize);
+    let (keys, data, count) = (
+        le32(sfo, 8) as usize,
+        le32(sfo, 12) as usize,
+        le32(sfo, 16) as usize,
+    );
     for i in 0..count {
         let e = 20 + i * 16;
         if e + 16 > sfo.len() {
@@ -104,11 +108,18 @@ fn sfo_category(sfo: &[u8]) -> String {
         }
         let key_at = keys + u16::from_le_bytes([sfo[e], sfo[e + 1]]) as usize;
         let (len, at) = (le32(sfo, e + 4) as usize, data + le32(sfo, e + 12) as usize);
-        let key_end = sfo[key_at.min(sfo.len())..].iter().position(|&c| c == 0).map_or(sfo.len(), |n| key_at + n);
+        let key_end = sfo[key_at.min(sfo.len())..]
+            .iter()
+            .position(|&c| c == 0)
+            .map_or(sfo.len(), |n| key_at + n);
         if sfo.get(key_at..key_end) == Some(b"CATEGORY".as_slice()) {
             return sfo
                 .get(at..at + len)
-                .map(|v| String::from_utf8_lossy(v).trim_end_matches('\0').to_string())
+                .map(|v| {
+                    String::from_utf8_lossy(v)
+                        .trim_end_matches('\0')
+                        .to_string()
+                })
                 .unwrap_or_default();
         }
     }
@@ -134,12 +145,15 @@ pub fn read_info(pkg: &Path) -> Result<PkgInfo> {
     }
     let entry_count = be32(&head, 0x10) as usize;
     let table = be32(&head, 0x18) as u64;
-    let content_id = String::from_utf8_lossy(&head[0x40..0x64]).trim_end_matches('\0').to_string();
+    let content_id = String::from_utf8_lossy(&head[0x40..0x64])
+        .trim_end_matches('\0')
+        .to_string();
     if content_id.len() != 36 {
         return Err(InstallError::Corrupt(format!("content id {content_id:?}")));
     }
     let content_type = be32(&head, 0x74);
-    let (pfs_flags, pfs_offset, pfs_size) = (be64(&head, 0x408), be64(&head, 0x410), be64(&head, 0x418));
+    let (pfs_flags, pfs_offset, pfs_size) =
+        (be64(&head, 0x408), be64(&head, 0x410), be64(&head, 0x418));
     let mut raw = vec![0u8; entry_count * 32];
     f.seek(SeekFrom::Start(table))?;
     f.read_exact(&mut raw)?;
@@ -161,13 +175,19 @@ pub fn read_info(pkg: &Path) -> Result<PkgInfo> {
         for (e, raw) in entries.iter_mut().zip(raw.chunks_exact(32)) {
             let at = be32(raw, 4) as usize;
             if e.id >= 0x1000 && at > 0 && at < blob.len() {
-                let end = blob[at..].iter().position(|&c| c == 0).map_or(blob.len(), |n| at + n);
+                let end = blob[at..]
+                    .iter()
+                    .position(|&c| c == 0)
+                    .map_or(blob.len(), |n| at + n);
                 e.name = Some(String::from_utf8_lossy(&blob[at..end]).into_owned());
             }
         }
     }
     let mut category = String::new();
-    if let Some(sfo) = entries.iter().find(|e| e.name.as_deref() == Some("param.sfo")) {
+    if let Some(sfo) = entries
+        .iter()
+        .find(|e| e.name.as_deref() == Some("param.sfo"))
+    {
         let mut blob = vec![0u8; sfo.size as usize];
         f.seek(SeekFrom::Start(u64::from(sfo.offset)))?;
         if f.read_exact(&mut blob).is_ok() {
@@ -212,12 +232,20 @@ fn hmac(key: &[u8], parts: &[&[u8]]) -> [u8; 32] {
 fn ekpfs(content_id: &str) -> [u8; 32] {
     let mut padded = [0u8; 48];
     padded[..content_id.len()].copy_from_slice(content_id.as_bytes());
-    sha256(&[&sha256(&[&1u32.to_be_bytes()]), &sha256(&[&padded]), FAKE_PASSCODE])
+    sha256(&[
+        &sha256(&[&1u32.to_be_bytes()]),
+        &sha256(&[&padded]),
+        FAKE_PASSCODE,
+    ])
 }
 
 /// The (tweak, data) AES keys of the outer PFS image.
 fn xts_keys(ekpfs: &[u8; 32], seed: &[u8; 16], new_crypt: bool) -> ([u8; 16], [u8; 16]) {
-    let base = if new_crypt { hmac(ekpfs, &[seed]) } else { *ekpfs };
+    let base = if new_crypt {
+        hmac(ekpfs, &[seed])
+    } else {
+        *ekpfs
+    };
     let key = hmac(&base, &[&1u32.to_le_bytes(), seed]);
     let mut tweak = [0u8; 16];
     let mut data = [0u8; 16];
@@ -340,7 +368,8 @@ impl<R: ReadAt> ReadAt for Blocks<'_, R> {
                 .get(index)
                 .ok_or_else(|| InstallError::Corrupt("read past a file's blocks".into()))?;
             let n = (buf.len() - done).min((self.block - inside) as usize);
-            self.base.read_at(block * self.block + inside, &mut buf[done..done + n])?;
+            self.base
+                .read_at(block * self.block + inside, &mut buf[done..done + n])?;
             done += n;
             offset += n as u64;
         }
@@ -362,8 +391,13 @@ impl<R: ReadAt> Pfsc<R> {
     fn new(mut base: R) -> Result<Self> {
         let mut h = [0u8; 0x30];
         base.read_at(0, &mut h)?;
-        let (magic, block, block2, offsets, length) =
-            (lei32(&h, 0), lei32(&h, 12), le64(&h, 16), le64(&h, 24), le64(&h, 40));
+        let (magic, block, block2, offsets, length) = (
+            lei32(&h, 0),
+            lei32(&h, 12),
+            le64(&h, 16),
+            le64(&h, 24),
+            le64(&h, 40),
+        );
         if magic != PFSC_MAGIC || block <= 0 || block as u64 != block2 {
             return Err(InstallError::Corrupt("inner image is not PFSC".into()));
         }
@@ -461,12 +495,31 @@ impl Pfs {
                 let mut direct = [0i32; 12];
                 let mut indirect = [0i32; 5];
                 for (k, d) in direct.iter_mut().enumerate() {
-                    *d = lei32(raw, if signed { 0x64 + 36 * k + 32 } else { 0x64 + 4 * k });
+                    *d = lei32(
+                        raw,
+                        if signed {
+                            0x64 + 36 * k + 32
+                        } else {
+                            0x64 + 4 * k
+                        },
+                    );
                 }
                 for (k, d) in indirect.iter_mut().enumerate() {
-                    *d = lei32(raw, if signed { 0x214 + 36 * k + 32 } else { 0x94 + 4 * k });
+                    *d = lei32(
+                        raw,
+                        if signed {
+                            0x214 + 36 * k + 32
+                        } else {
+                            0x94 + 4 * k
+                        },
+                    );
                 }
-                inodes.push(Inode { size: le64(raw, 8), blocks: le32(raw, 0x60), direct, indirect });
+                inodes.push(Inode {
+                    size: le64(raw, 8),
+                    blocks: le32(raw, 0x60),
+                    direct,
+                    indirect,
+                });
             }
         }
         // A wrong key decrypts the inode table to noise: check the root directory looks real.
@@ -474,9 +527,15 @@ impl Pfs {
             root.blocks >= 1 && root.blocks < 1 << 20 && root.direct[0] > 0 && root.size < 1 << 40
         });
         if !sane {
-            return Err(InstallError::Corrupt("unreadable PFS inode table (wrong key?)".into()));
+            return Err(InstallError::Corrupt(
+                "unreadable PFS inode table (wrong key?)".into(),
+            ));
         }
-        Ok(Pfs { block, signed, inodes })
+        Ok(Pfs {
+            block,
+            signed,
+            inodes,
+        })
     }
 
     /// The data blocks of a file (LibOrbisPkg `PfsReader.LoadFile`).
@@ -486,9 +545,16 @@ impl Pfs {
             return Ok((0..n as u64).map(|i| ino.direct[0] as u64 + i).collect());
         }
         if !self.signed {
-            return Err(InstallError::Unsupported("unsigned PFS with scattered blocks".into()));
+            return Err(InstallError::Unsupported(
+                "unsigned PFS with scattered blocks".into(),
+            ));
         }
-        let mut list: Vec<u64> = ino.direct.iter().take(n.min(12)).map(|&b| b as u64).collect();
+        let mut list: Vec<u64> = ino
+            .direct
+            .iter()
+            .take(n.min(12))
+            .map(|&b| b as u64)
+            .collect();
         let per = (self.block / 36) as usize;
         let entry = |img: &mut dyn ReadAt, block: i32, i: usize| -> Result<u64> {
             let mut b = [0u8; 4];
@@ -512,8 +578,18 @@ impl Pfs {
     }
 
     /// Every file below inode `ino` as (path, inode).
-    fn walk(&self, img: &mut dyn ReadAt, ino: usize, path: &str, out: &mut Vec<(String, Inode)>) -> Result<()> {
-        let node = self.inodes.get(ino).ok_or_else(|| InstallError::Corrupt("inode".into()))?.clone();
+    fn walk(
+        &self,
+        img: &mut dyn ReadAt,
+        ino: usize,
+        path: &str,
+        out: &mut Vec<(String, Inode)>,
+    ) -> Result<()> {
+        let node = self
+            .inodes
+            .get(ino)
+            .ok_or_else(|| InstallError::Corrupt("inode".into()))?
+            .clone();
         let mut dirs = Vec::new();
         let mut data = vec![0u8; self.block as usize];
         let start = node.direct[0] as u64;
@@ -521,8 +597,12 @@ impl Pfs {
             img.read_at(self.block * b, &mut data)?;
             let mut o = 0usize;
             while o + 16 <= data.len() {
-                let (number, kind, len, ent) =
-                    (le32(&data, o), lei32(&data, o + 4), le32(&data, o + 8) as usize, le32(&data, o + 12) as usize);
+                let (number, kind, len, ent) = (
+                    le32(&data, o),
+                    lei32(&data, o + 4),
+                    le32(&data, o + 8) as usize,
+                    le32(&data, o + 12) as usize,
+                );
                 if ent == 0 || o + 16 + len > data.len() {
                     break;
                 }
@@ -565,7 +645,10 @@ pub fn target_dir(info: &PkgInfo, games_dir: &Path) -> PathBuf {
     } else if info.is_game() {
         games_dir.join(&info.title_id)
     } else {
-        games_dir.join("addcont").join(&info.title_id).join(&info.label)
+        games_dir
+            .join("addcont")
+            .join(&info.title_id)
+            .join(&info.label)
     }
 }
 
@@ -574,7 +657,11 @@ pub fn target_dir(info: &PkgInfo, games_dir: &Path) -> PathBuf {
 /// A chosen install folder (`chosen`, the `pkg_dir` setting) holds both. Without one, add-ons go
 /// beside the game folder (`<game folder>/../addcont`, where run.py looks first) so they stay on
 /// the game's drive, and only without a game folder into `default_games/addcont`.
-pub fn install_dirs(chosen: &str, game_folder: Option<&Path>, default_games: &Path) -> (PathBuf, PathBuf) {
+pub fn install_dirs(
+    chosen: &str,
+    game_folder: Option<&Path>,
+    default_games: &Path,
+) -> (PathBuf, PathBuf) {
     let chosen = chosen.trim();
     if !chosen.is_empty() {
         let games = PathBuf::from(chosen);
@@ -617,10 +704,22 @@ pub fn install(pkg: &Path, target: &Path, progress: &mut dyn Progress) -> Result
     }
 }
 
-fn install_pfs(pkg: &Path, info: &PkgInfo, target: &Path, progress: &mut dyn Progress) -> Result<u64> {
+fn install_pfs(
+    pkg: &Path,
+    info: &PkgInfo,
+    target: &Path,
+    progress: &mut dyn Progress,
+) -> Result<u64> {
     let file = File::open(pkg)?;
     // The outer PFS: its superblock (seed at 0x370) is never encrypted.
-    let mut outer = OuterImage { file, base: info.pfs_offset, xts: None, start: 0, cache_at: u64::MAX, cache: Vec::new() };
+    let mut outer = OuterImage {
+        file,
+        base: info.pfs_offset,
+        xts: None,
+        start: 0,
+        cache_at: u64::MAX,
+        cache: Vec::new(),
+    };
     let mut seed = [0u8; 16];
     outer.read_at(0x370, &mut seed)?;
     let mut sb = [0u8; 0x40];
@@ -628,7 +727,11 @@ fn install_pfs(pkg: &Path, info: &PkgInfo, target: &Path, progress: &mut dyn Pro
     let block = u64::from(le32(&sb, 0x20));
     let encrypted = u16::from_le_bytes([sb[0x1c], sb[0x1d]]) & 4 != 0;
     if encrypted {
-        let (tweak, data) = xts_keys(&ekpfs(&info.content_id), &seed, info.pfs_flags & (1 << 61) != 0);
+        let (tweak, data) = xts_keys(
+            &ekpfs(&info.content_id),
+            &seed,
+            info.pfs_flags & (1 << 61) != 0,
+        );
         outer.xts = Some(Xts {
             tweak: Aes128::new(GenericArray::from_slice(&tweak)),
             data: Aes128::new(GenericArray::from_slice(&data)),
@@ -640,13 +743,25 @@ fn install_pfs(pkg: &Path, info: &PkgInfo, target: &Path, progress: &mut dyn Pro
     let debug = std::env::var_os("SP_PKG_DEBUG").is_some();
     let outer_pfs = Pfs::read(&mut outer)?;
     if debug {
-        eprintln!("outer: block {:#x} signed {} inodes {} root {:?}", outer_pfs.block, outer_pfs.signed,
-                  outer_pfs.inodes.len(), outer_pfs.inodes.first());
+        eprintln!(
+            "outer: block {:#x} signed {} inodes {} root {:?}",
+            outer_pfs.block,
+            outer_pfs.signed,
+            outer_pfs.inodes.len(),
+            outer_pfs.inodes.first()
+        );
     }
     let mut files = Vec::new();
     outer_pfs.walk(&mut outer, 0, "", &mut files)?;
     if debug {
-        for (p, i) in &files { eprintln!("outer file {p} size {} blocks {} db {:?}", i.size, i.blocks, &i.direct[..3]); }
+        for (p, i) in &files {
+            eprintln!(
+                "outer file {p} size {} blocks {} db {:?}",
+                i.size,
+                i.blocks,
+                &i.direct[..3]
+            );
+        }
     }
     let image = files
         .iter()
@@ -654,7 +769,11 @@ fn install_pfs(pkg: &Path, info: &PkgInfo, target: &Path, progress: &mut dyn Pro
         .map(|(_, i)| i.clone())
         .ok_or_else(|| InstallError::Corrupt("no pfs_image.dat (wrong passcode?)".into()))?;
     let list = outer_pfs.block_list(&mut outer, &image)?;
-    let blocks = Blocks { base: &mut outer, block: outer_pfs.block, list };
+    let blocks = Blocks {
+        base: &mut outer,
+        block: outer_pfs.block,
+        list,
+    };
     let mut inner_img = Pfsc::new(blocks)?;
     let inner = Pfs::read(&mut inner_img)?;
     let mut entries = Vec::new();
@@ -664,7 +783,9 @@ fn install_pfs(pkg: &Path, info: &PkgInfo, target: &Path, progress: &mut dyn Pro
     let only = std::env::var("SP_PKG_ONLY").ok().filter(|s| !s.is_empty());
     let entries: Vec<_> = entries
         .into_iter()
-        .filter(|(p, _)| p.starts_with("/uroot/") && only.as_ref().is_none_or(|o| p.contains(o.as_str())))
+        .filter(|(p, _)| {
+            p.starts_with("/uroot/") && only.as_ref().is_none_or(|o| p.contains(o.as_str()))
+        })
         .collect();
     let total: u64 = entries.iter().map(|(_, i)| i.size).sum();
     let mut done = 0u64;
@@ -676,7 +797,11 @@ fn install_pfs(pkg: &Path, info: &PkgInfo, target: &Path, progress: &mut dyn Pro
             fs::create_dir_all(parent)?;
         }
         let list = inner.block_list(&mut inner_img, node)?;
-        let mut reader = Blocks { base: &mut inner_img, block: inner.block, list };
+        let mut reader = Blocks {
+            base: &mut inner_img,
+            block: inner.block,
+            list,
+        };
         let part = out.with_extension("part~");
         let mut w = std::io::BufWriter::new(File::create(&part)?);
         let mut written = 0u64;
@@ -811,7 +936,10 @@ mod tests {
         };
         let addcont = Path::new("/mnt/h/D3/addcont");
         assert!(!info.is_game());
-        assert_eq!(target_in(&info, home, addcont), addcont.join("CUSA00243").join("D3NECROMANCER000"));
+        assert_eq!(
+            target_in(&info, home, addcont),
+            addcont.join("CUSA00243").join("D3NECROMANCER000")
+        );
         info.category = "gd".into();
         info.content_type = 0x1A;
         assert_eq!(target_in(&info, home, addcont), home.join("CUSA00243"));
@@ -833,6 +961,9 @@ mod tests {
 
     #[test]
     fn ekpfs_depends_on_content_id() {
-        assert_ne!(ekpfs("UP0002-CUSA00242_00-DIABLO3PS4000001"), ekpfs("UP0002-CUSA00242_00-DIABLO3PS4000002"));
+        assert_ne!(
+            ekpfs("UP0002-CUSA00242_00-DIABLO3PS4000001"),
+            ekpfs("UP0002-CUSA00242_00-DIABLO3PS4000002")
+        );
     }
 }

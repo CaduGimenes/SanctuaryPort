@@ -250,18 +250,24 @@ mod tests {
         assert!(metas.iter().any(|meta| meta.name == FIXED_SCALE_PATCH));
         let offered = selectable(&metas);
         assert!(!offered.is_empty());
-        assert!(offered.iter().all(|meta| !meta.name.starts_with(RESOLUTION_PATCH_PREFIX)
-            && !meta.name.starts_with(FRAME_LIMITER_PATCH_PREFIX)
-            && meta.name != FIXED_SCALE_PATCH
-            && !meta.name.starts_with(GAME_MSAA_PATCH_PREFIX)
-            && !meta.name.starts_with(RENDER_TARGETS_PATCH_PREFIX)
-            && meta.name != COOP_EFFECTS_PATCH
-            && meta.name != PC_CAMERA_ZOOM_PATCH));
+        assert!(offered
+            .iter()
+            .all(|meta| !meta.name.starts_with(RESOLUTION_PATCH_PREFIX)
+                && !meta.name.starts_with(FRAME_LIMITER_PATCH_PREFIX)
+                && meta.name != FIXED_SCALE_PATCH
+                && !meta.name.starts_with(GAME_MSAA_PATCH_PREFIX)
+                && !meta.name.starts_with(RENDER_TARGETS_PATCH_PREFIX)
+                && meta.name != COOP_EFFECTS_PATCH
+                && meta.name != PC_CAMERA_ZOOM_PATCH));
         assert!(metas.iter().any(|meta| meta.name == "Game MSAA - 4x"));
-        assert!(metas.iter().any(|meta| meta.name == "PC Render Targets - Shadow Map 2048"));
+        assert!(metas
+            .iter()
+            .any(|meta| meta.name == "PC Render Targets - Shadow Map 2048"));
         assert!(metas.iter().any(|meta| meta.name == COOP_EFFECTS_PATCH));
         assert!(metas.iter().any(|meta| meta.name == PC_CAMERA_ZOOM_PATCH));
-        assert!(offered.iter().any(|meta| meta.name.starts_with("Offline Seasons - Season ")));
+        assert!(offered
+            .iter()
+            .any(|meta| meta.name.starts_with("Offline Seasons - Season ")));
         assert!(offered.iter().any(|meta| meta.name.starts_with("Event: ")));
         // The raised foreground cap is in the file but follows the 200 FPS frame rate (run.py).
         let cap = crate::core::options::FOREGROUND_CAP_PATCH;
@@ -277,7 +283,10 @@ mod tests {
         }
         assert!(game_patch_metas(&diablo_xml(), "01.00").unwrap().is_empty());
         // A patch with one Metadata per build of the game (1.00 and 1.47) is listed once (GitHub #129).
-        let quit = metas.iter().filter(|meta| meta.name == "Quit Game in Main Menu").count();
+        let quit = metas
+            .iter()
+            .filter(|meta| meta.name == "Quit Game in Main Menu")
+            .count();
         assert_eq!(quit, 1);
     }
 
@@ -324,7 +333,11 @@ mod tests {
         let names: Vec<&str> = metas.iter().map(|m| m.name.as_str()).collect();
         assert_eq!(
             names,
-            ["Offline Seasons - Season 14", "Offline Seasons - Season 30", "Event: Pandemonium"]
+            [
+                "Offline Seasons - Season 14",
+                "Offline Seasons - Season 30",
+                "Event: Pandemonium"
+            ]
         );
         assert_eq!(metas[0].note.as_deref(), Some("Season 14"));
         assert_eq!(metas[1].note.as_deref(), Some("Any season"));
@@ -334,7 +347,11 @@ mod tests {
         let seasons: Vec<String> = game_patch_metas(&diablo_xml(), profile.app_version)
             .unwrap()
             .into_iter()
-            .filter_map(|m| m.name.strip_prefix("Offline Seasons - Season ").map(str::to_string))
+            .filter_map(|m| {
+                m.name
+                    .strip_prefix("Offline Seasons - Season ")
+                    .map(str::to_string)
+            })
             .collect();
         let expected: Vec<String> = (14..=40).map(|n: u32| n.to_string()).collect();
         assert_eq!(seasons, expected);
@@ -345,9 +362,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let xml = dir.path().join("deep.xml");
         std::fs::write(&xml, "<a>".repeat(MAX_DEPTH + 1)).unwrap();
-        assert!(matches!(game_patch_metas(&xml, "01.47"), Err(PatchError::Xml(_))));
+        assert!(matches!(
+            game_patch_metas(&xml, "01.47"),
+            Err(PatchError::Xml(_))
+        ));
         std::fs::write(&xml, "<Patch><Metadata").unwrap();
-        assert!(matches!(game_patch_metas(&xml, "01.47"), Err(PatchError::Xml(_))));
+        assert!(matches!(
+            game_patch_metas(&xml, "01.47"),
+            Err(PatchError::Xml(_))
+        ));
         assert!(matches!(
             game_patch_metas(&dir.path().join("missing.xml"), "01.47"),
             Err(PatchError::Io(_))

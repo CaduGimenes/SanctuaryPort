@@ -26,8 +26,7 @@ use crate::core::controls::{
 use crate::core::gpu::connected_gamepad;
 use crate::core::i18n::{tr, tr_fmt};
 use crate::core::ini::INI_DEFAULTS;
-use crate::core::options::{D3_GLYPH_STYLES, MENU_CONFIRM_STYLES,
-};
+use crate::core::options::{D3_GLYPH_STYLES, MENU_CONFIRM_STYLES};
 use crate::core::pad_model::PadModel;
 use crate::core::platform::tool::SystemTools;
 use crate::core::settings::Settings;
@@ -40,8 +39,7 @@ use crate::ui::theme::{self, palette};
 use crate::ui::widgets::button_icon::game_button;
 use crate::ui::widgets::pad_diagram::input_glyph;
 use crate::ui::widgets::{
-    button_icon, checkbox, min_width, row, section, select, slider, SELECT_MIN,
-    SELECT_TEXT,
+    button_icon, checkbox, min_width, row, section, select, slider, SELECT_MIN, SELECT_TEXT,
 };
 
 /// A waiting key box gives up after this long.
@@ -718,7 +716,9 @@ pub(crate) fn button_name_of(button: &str) -> &'static str {
 fn game_icon(button: &str) -> (&'static str, &'static str) {
     match (game_button(button), button) {
         (Some(sdl), _) => (sdl, "playstation"),
-        (None, left_stick) if left_stick.starts_with("move_") || left_stick.starts_with("wheel_") => {
+        (None, left_stick)
+            if left_stick.starts_with("move_") || left_stick.starts_with("wheel_") =>
+        {
             ("leftstick", "xbox")
         }
         _ => ("rightstick", "xbox"),
@@ -750,21 +750,19 @@ pub struct KeyRow {
 pub fn key_rows(state: &State, lang: &str) -> Vec<KeyRow> {
     table_rows(Kind::Key)
         .into_iter()
-        .map(|row| {
-            KeyRow {
-                button: row.button,
-                title: tr(lang, button_name(row.button)),
-                input: key_box_text(state, lang, row.button, Slot::Main),
-                has_input: !matches!(
-                    state.controls.key.get(row.button).map(String::as_str),
-                    None | Some("" | "None")
-                ),
-                alternative: key_box_text(state, lang, row.button, Slot::Alternative),
-                has_alternative: state.controls.key_alt.contains_key(row.button),
-                second_alternative: key_box_text(state, lang, row.button, Slot::SecondAlternative),
-                has_second_alternative: state.controls.key_alt2.contains_key(row.button),
-                enabled: true,
-            }
+        .map(|row| KeyRow {
+            button: row.button,
+            title: tr(lang, button_name(row.button)),
+            input: key_box_text(state, lang, row.button, Slot::Main),
+            has_input: !matches!(
+                state.controls.key.get(row.button).map(String::as_str),
+                None | Some("" | "None")
+            ),
+            alternative: key_box_text(state, lang, row.button, Slot::Alternative),
+            has_alternative: state.controls.key_alt.contains_key(row.button),
+            second_alternative: key_box_text(state, lang, row.button, Slot::SecondAlternative),
+            has_second_alternative: state.controls.key_alt2.contains_key(row.button),
+            enabled: true,
         })
         .collect()
 }
@@ -985,13 +983,14 @@ fn key_line<'a>(row: KeyRow) -> Element<'a, Message> {
     }
     // Each box is followed by its ×, shown only while there is something to empty; the third box
     // appears once the second is filled. Empty slots keep their width so the columns line up.
-    let slot_x = |shown: bool, clear: Element<'a, Message>, id: iced::widget::Id| -> Element<'a, Message> {
-        if shown {
-            container(clear).id(id).width(CLEAR_WIDTH).into()
-        } else {
-            space().width(CLEAR_WIDTH).into()
-        }
-    };
+    let slot_x =
+        |shown: bool, clear: Element<'a, Message>, id: iced::widget::Id| -> Element<'a, Message> {
+            if shown {
+                container(clear).id(id).width(CLEAR_WIDTH).into()
+            } else {
+                space().width(CLEAR_WIDTH).into()
+            }
+        };
     let glyph_or_gap = |glyph: Option<Element<'a, Message>>| -> Element<'a, Message> {
         glyph.unwrap_or_else(|| space().width(28).into())
     };
@@ -1109,19 +1108,28 @@ fn pad_type_row<'a>(state: &State, lang: &str) -> Element<'a, Message> {
     let auto = state.store.flag("pad_style_auto");
     let automatic = tr(lang, "Automatic");
     let options: Vec<String> = std::iter::once(automatic.clone())
-        .chain(PadModel::ALL.into_iter().map(|model| model.name().to_string()))
+        .chain(
+            PadModel::ALL
+                .into_iter()
+                .map(|model| model.name().to_string()),
+        )
         .collect();
     let chosen = if auto {
         automatic.clone()
     } else {
         state.controls.pad_model.name().to_string()
     };
-    let picker = pick_list(options, Some(chosen), move |picked: String| {
-        match PadModel::ALL.into_iter().find(|model| model.name() == picked) {
+    let picker = pick_list(
+        options,
+        Some(chosen),
+        move |picked: String| match PadModel::ALL
+            .into_iter()
+            .find(|model| model.name() == picked)
+        {
             Some(model) => Message::Controls(ControlsMessage::PadModel(model)),
             None => Message::Controls(ControlsMessage::PadStyleAuto),
-        }
-    })
+        },
+    )
     .text_size(SELECT_TEXT)
     .style(theme::pick_list_dark);
     row(
@@ -1221,7 +1229,11 @@ fn glyph_row<'a>(state: &State, lang: &str) -> Element<'a, Message> {
         state.rtl,
         &tr(lang, "In-game button icons"),
         select("glyph_style", D3_GLYPH_STYLES, &d3_glyph_style(state), lang),
-        Some(&format!("{} {}", tr(lang, D3_GLYPHS_HINT), tr(lang, D3_KEY_GLYPHS_HINT))),
+        Some(&format!(
+            "{} {}",
+            tr(lang, D3_GLYPHS_HINT),
+            tr(lang, D3_KEY_GLYPHS_HINT)
+        )),
     )
 }
 
@@ -1233,6 +1245,9 @@ const D3_GLYPHS_HINT: &str = "Shows Xbox buttons (A, B, X, Y, LB, RT, Menu, View
 
 fn d3_glyph_style(state: &State) -> String {
     let style = state.store.text("glyph_style");
-    if D3_GLYPH_STYLES.iter().any(|c| c.value == style) { style } else { "off".into() }
+    if D3_GLYPH_STYLES.iter().any(|c| c.value == style) {
+        style
+    } else {
+        "off".into()
+    }
 }
-

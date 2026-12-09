@@ -380,11 +380,16 @@ fn veil<'a>() -> Element<'a, Message> {
     use iced::gradient::Linear;
     use iced::{Background, Degrees, Length};
     let fill = |background: Background| {
-        move |_: &Theme| container::Style { background: Some(background), ..container::Style::default() }
+        move |_: &Theme| container::Style {
+            background: Some(background),
+            ..container::Style::default()
+        }
     };
-    let left = LEFT_VEIL_STOPS.iter().fold(Linear::new(Degrees(90.0)), |line, (share, alpha)| {
-        line.add_stop(share / LEFT_VEIL_REACH, bg(*alpha))
-    });
+    let left = LEFT_VEIL_STOPS
+        .iter()
+        .fold(Linear::new(Degrees(90.0)), |line, (share, alpha)| {
+            line.add_stop(share / LEFT_VEIL_REACH, bg(*alpha))
+        });
     let red = |a| rgba(BOTTOM_RED, a);
     let floor = Linear::new(Degrees(180.0))
         .add_stop(0.0, bg(0.6))
@@ -394,7 +399,10 @@ fn veil<'a>() -> Element<'a, Message> {
         .add_stop(1.0, bg(0.98));
     let reach = (LEFT_VEIL_REACH * 1000.0) as u16;
     stack![
-        container(iced::widget::space()).width(Fill).height(Fill).style(fill(bg(VEIL_ALPHA).into())),
+        container(iced::widget::space())
+            .width(Fill)
+            .height(Fill)
+            .style(fill(bg(VEIL_ALPHA).into())),
         row![
             container(iced::widget::space())
                 .width(Length::FillPortion(reach))
@@ -402,7 +410,10 @@ fn veil<'a>() -> Element<'a, Message> {
                 .style(fill(left.into())),
             iced::widget::space().width(Length::FillPortion(1000 - reach)),
         ],
-        container(iced::widget::space()).width(Fill).height(Fill).style(fill(floor.into())),
+        container(iced::widget::space())
+            .width(Fill)
+            .height(Fill)
+            .style(fill(floor.into())),
     ]
     .into()
 }
@@ -447,19 +458,28 @@ fn game_art(game_dir: &str) -> Option<Art> {
             return art.clone();
         }
     }
-    let file = std::path::Path::new(game_dir).join("sce_sys").join("pic1.png");
+    let file = std::path::Path::new(game_dir)
+        .join("sce_sys")
+        .join("pic1.png");
     let art = std::fs::read(&file).ok().and_then(|bytes| {
         let picture = ::image::load_from_memory(&bytes).ok()?;
         // At most 1280 wide: a 1920x1080 picture is split into fragments in wgpu's atlas, and
         // on some drivers (Radeon 780M, Mesa) the fragments show as lighter and darker blocks.
         let picture = if picture.width() > 1280 {
-            picture.resize(1280, 1280 * picture.height() / picture.width(), ::image::imageops::FilterType::Triangle)
+            picture.resize(
+                1280,
+                1280 * picture.height() / picture.width(),
+                ::image::imageops::FilterType::Triangle,
+            )
         } else {
             picture
         };
         let rgba = picture.to_rgba8();
         let size = (rgba.width(), rgba.height());
-        Some(Art { handle: Handle::from_rgba(size.0, size.1, rgba.into_raw()), size })
+        Some(Art {
+            handle: Handle::from_rgba(size.0, size.1, rgba.into_raw()),
+            size,
+        })
     });
     *cache = Some((game_dir.to_string(), art.clone()));
     art

@@ -16,18 +16,16 @@ mod windows;
 #[cfg(not(windows))]
 pub use unix::{
     attach_parent_console, catch_interrupt, close_std_streams, create_junction, dark_title_bar,
-    desktop_folder, shell_open,
-    has_console, hide_console_window, hide_window, interrupted, is_executable, make_executable,
-    physical_memory_mb, prepare, show_error, steam_path_from_registry, user_default_ui_language,
-    wait_for_process, Job,
+    desktop_folder, has_console, hide_console_window, hide_window, interrupted, is_executable,
+    make_executable, physical_memory_mb, prepare, shell_open, show_error, steam_path_from_registry,
+    user_default_ui_language, wait_for_process, Job,
 };
 #[cfg(windows)]
 pub use windows::{
     attach_parent_console, catch_interrupt, close_std_streams, create_junction, dark_title_bar,
-    desktop_folder, process_running, shell_open,
-    has_console, hide_console_window, hide_window, interrupted, is_executable, make_executable,
-    physical_memory_mb, prepare, show_error, steam_path_from_registry, user_default_ui_language,
-    wait_for_process, Job,
+    desktop_folder, has_console, hide_console_window, hide_window, interrupted, is_executable,
+    make_executable, physical_memory_mb, prepare, process_running, shell_open, show_error,
+    steam_path_from_registry, user_default_ui_language, wait_for_process, Job,
 };
 
 /// The user's home folder as `env` names it (`USERPROFILE` on Windows, `HOME` elsewhere), like

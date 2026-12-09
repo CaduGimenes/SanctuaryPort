@@ -5,7 +5,6 @@
 //! The Aspect ratio box is not saved: it follows the render resolution, and choosing another
 //! aspect moves the resolution to that aspect's closest size.
 
-
 use iced::Element;
 use serde_json::Value;
 
@@ -13,7 +12,7 @@ use crate::core::gpu::{no_msaa_decision, MsaaDecision};
 use crate::core::i18n::{tr, tr_fmt};
 use crate::core::options::{
     aspect_of, aspects, closest_resolution, resolution_label, resolutions_for, DRAW_PIPE,
-    FPS_LIMITS, FRAME_RATES, FRAMES_QUEUED, NO_MSAA, READBACKS, RESOLUTIONS, STREAM_MEMORY,
+    FPS_LIMITS, FRAMES_QUEUED, FRAME_RATES, NO_MSAA, READBACKS, RESOLUTIONS, STREAM_MEMORY,
 };
 use crate::ui::app::{Message, State};
 use crate::ui::widgets::{choice_pairs, select_pairs};
@@ -21,8 +20,8 @@ use crate::ui::widgets::{choice_pairs, select_pairs};
 /// Suffix of the labels of the sizes a mod adds.
 const MOD_SUFFIX: &str = " (mod)";
 
-pub const NO_MSAA_HINT: &str = "The game's own smoothing; Automatic turns it off on AMD and Intel on Windows.";
-
+pub const NO_MSAA_HINT: &str =
+    "The game's own smoothing; Automatic turns it off on AMD and Intel on Windows.";
 
 /// A built-in render resolution's label in `lang`, as the Python's `_()` of it: the whole label
 /// when the tables have it, else the English label with its "Native" word translated.
@@ -38,10 +37,21 @@ fn shown_label(lang: &str, name: &str, aspect: bool) -> String {
 /// The render resolutions to choose from: the built-in ones and those of the enabled mods.
 /// The render resolutions Diablo III has a patch for (patches/Diablo_III.xml), and native.
 pub const DIABLO_III_RESOLUTIONS: [&str; 14] = [
-    "native", "480p", "720p", "900p", "1440p", "1800p", "4K", "2560x1080", "3440x1440", "3840x1600",
+    "native",
+    "480p",
+    "720p",
+    "900p",
+    "1440p",
+    "1800p",
+    "4K",
+    "2560x1080",
+    "3440x1440",
+    "3840x1600",
     "5120x1440",
     // 16:10 (GitHub #46): the Steam Deck's 1280x800, and 1920x1200 / 2560x1600.
-    "1280x800", "1920x1200", "2560x1600",
+    "1280x800",
+    "1920x1200",
+    "2560x1600",
 ];
 
 pub fn resolution_options(state: &State) -> Vec<(String, String)> {

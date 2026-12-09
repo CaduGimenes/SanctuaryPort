@@ -132,9 +132,16 @@ pub fn list_gpus(tools: &dyn Tools, paths: &Paths) -> Vec<GpuRow> {
         return Vec::new();
     };
     let env = bundle_env(&|key| std::env::var(key).ok());
-    run(tools, tool, &["--list"], env.as_ref(), Duration::from_secs(5), true)
-        .map(|out| parse_gpu_list(&out))
-        .unwrap_or_default()
+    run(
+        tools,
+        tool,
+        &["--list"],
+        env.as_ref(),
+        Duration::from_secs(5),
+        true,
+    )
+    .map(|out| parse_gpu_list(&out))
+    .unwrap_or_default()
 }
 
 /// One monitor per line of `sanctuary-probe --displays`: index, name, primary, x, y, width,

@@ -232,7 +232,10 @@ mod tests {
         assert_eq!(paths.ini_path(), repo.join("sanctuary.ini"));
         let both = Paths::from_env(
             Path::new("exe"),
-            &env_of(&[("SANCTUARY_PORT_DIR", "repo"), ("SANCTUARY_DATA_DIR", "data")]),
+            &env_of(&[
+                ("SANCTUARY_PORT_DIR", "repo"),
+                ("SANCTUARY_DATA_DIR", "data"),
+            ]),
         );
         assert_eq!(both.port_dir, repo);
         assert_eq!(both.data_dir, Path::new("data"));
@@ -322,10 +325,7 @@ mod tests {
     #[test]
     fn ini_path_follows_spartan_config() {
         let default = Paths::from_env(Path::new("exe"), &env_of(&[("SANCTUARY_DATA_DIR", "data")]));
-        assert_eq!(
-            default.ini_path(),
-            Path::new("data").join("sanctuary.ini")
-        );
+        assert_eq!(default.ini_path(), Path::new("data").join("sanctuary.ini"));
         let custom = Paths::from_env(Path::new("exe"), &env_of(&[("SANCTUARY_CONFIG", "my.ini")]));
         assert_eq!(custom.ini_path(), Path::new("my.ini"));
     }

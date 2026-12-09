@@ -704,7 +704,9 @@ mod tests {
         let shortcuts = shortcuts_of(&f.root, "2222");
         let ours = shortcuts
             .values()
-            .filter(|v| matches!(v, Vdf::Map(m) if m["AppName"] == Vdf::Str("SanctuaryPort".into())))
+            .filter(
+                |v| matches!(v, Vdf::Map(m) if m["AppName"] == Vdf::Str("SanctuaryPort".into())),
+            )
             .count();
         assert_eq!(ours, 1);
     }

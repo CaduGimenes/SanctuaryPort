@@ -149,7 +149,10 @@ impl Installation {
             return Vec::new();
         }
         let update = (!self.update.is_empty()).then(|| PathBuf::from(&self.update));
-        update.into_iter().chain([PathBuf::from(&self.game)]).collect()
+        update
+            .into_iter()
+            .chain([PathBuf::from(&self.game)])
+            .collect()
     }
 
     pub fn trophy_package(&self) -> Option<PathBuf> {

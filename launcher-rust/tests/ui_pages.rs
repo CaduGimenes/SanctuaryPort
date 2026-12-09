@@ -4,8 +4,8 @@
 mod common;
 
 use common::{
-    browsed, click, dump_with_patches, gpu_rows, load_trophies, messages,
-    open, state, state_with_trophies, two_displays, ARC_LAPTOP,
+    browsed, click, dump_with_patches, gpu_rows, load_trophies, messages, open, state,
+    state_with_trophies, two_displays, ARC_LAPTOP,
 };
 use sanctuaryport_launcher::core::env::game_environment;
 use sanctuaryport_launcher::core::gpu::{display_label, parse_display_list};
@@ -125,7 +125,9 @@ fn the_smooth_motion_switch_picks_its_patch() {
         &indexmap::IndexMap::new(),
         true,
     );
-    assert!(env["SANCTUARY_PATCHES"].split(';').any(|name| name == SMOOTH_PATCH));
+    assert!(env["SANCTUARY_PATCHES"]
+        .split(';')
+        .any(|name| name == SMOOTH_PATCH));
 }
 
 #[test]
@@ -159,7 +161,9 @@ fn graphics_more_options_toggles_the_target_outline_patch() {
                 true,
             );
             assert_eq!(
-                env["SANCTUARY_PATCHES"].split(';').any(|name| name == patch),
+                env["SANCTUARY_PATCHES"]
+                    .split(';')
+                    .any(|name| name == patch),
                 enabled,
             );
         }
@@ -209,10 +213,14 @@ fn the_mystic_switch_picks_its_patch() {
         &indexmap::IndexMap::new(),
         true,
     );
-    assert!(env["SANCTUARY_PATCHES"].split(';').any(|name| name == MYSTIC_PATCH));
+    assert!(env["SANCTUARY_PATCHES"]
+        .split(';')
+        .any(|name| name == MYSTIC_PATCH));
     // Translated, with its hint, in every language of the launcher.
     use sanctuaryport_launcher::core::i18n::tr;
-    for lang in ["pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs", "ru"] {
+    for lang in [
+        "pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs", "ru",
+    ] {
         for en in [MYSTIC_PATCH, MYSTIC_HINT, "Story"] {
             assert_ne!(tr(lang, en), en, "{lang}: {en}");
         }
@@ -242,7 +250,10 @@ fn graphics_more_options_start_closed() {
         let _ = app::update(&mut state, message);
     }
     assert!(state.open_sections.contains(&MORE_OPTIONS));
-    page_has(&state, &["Dynamic resolution  ↻", "FXAA", "Anisotropic filtering  ↻"]);
+    page_has(
+        &state,
+        &["Dynamic resolution  ↻", "FXAA", "Anisotropic filtering  ↻"],
+    );
 }
 
 #[test]
@@ -443,14 +454,13 @@ fn a_drop_down_keeps_the_width_of_its_longest_option() {
     let mut ui = settled(&mut state, Page::Graphics, 1280.0, 800.0);
     // Mockup `.sel { font-size: 12.5px }` (R98).
     let size = 12.5;
-    for (key, name, hint) in [
-        // The longest option of the page (the stream memory row of the screenshot is gone).
-        (
-            "no_msaa",
-            restart("Game MSAA (2x)"),
-            tr(performance::NO_MSAA_HINT),
-        ),
-    ] {
+    // The longest option of the page (the stream memory row of the screenshot is gone).
+    let (key, name, hint) = (
+        "no_msaa",
+        restart("Game MSAA (2x)"),
+        tr(performance::NO_MSAA_HINT),
+    );
+    {
         let row = rows.iter().find(|row| row.key == key).unwrap();
         let longest = row
             .pairs
@@ -593,7 +603,10 @@ fn aspect_follows_and_filters_the_render_resolution() {
     let mut state = state(dir.path());
     assert_eq!(state.store.text("render_resolution"), "native");
     assert_eq!(state.aspect, "16:9");
-    assert_eq!(performance::aspect_options(&state), ["16:9", "16:10", "21:9", "32:9"]);
+    assert_eq!(
+        performance::aspect_options(&state),
+        ["16:9", "16:10", "21:9", "32:9"]
+    );
     assert_eq!(
         values(&performance::aspect_resolution_options(&state)),
         ["native", "480p", "720p", "900p", "1440p", "1800p", "4K"]
@@ -784,13 +797,25 @@ fn anti_aliasing_section_says_what_the_choices_do() {
     open(&mut state, Page::Graphics);
     // NVIDIA chosen automatically: its MSAA stays on.
     state.store.set("gpu_id", "1".into());
-    assert_eq!(graphics::anti_aliasing_now(&state), "Now: only MSAA smooths edges.");
+    assert_eq!(
+        graphics::anti_aliasing_now(&state),
+        "Now: only MSAA smooths edges."
+    );
     state.store.set("no_msaa", "1".into());
-    assert_eq!(graphics::anti_aliasing_now(&state), "Now: no edge smoothing.");
+    assert_eq!(
+        graphics::anti_aliasing_now(&state),
+        "Now: no edge smoothing."
+    );
     state.store.set("fxaa", true.into());
-    assert_eq!(graphics::anti_aliasing_now(&state), "Now: FXAA smooths edges.");
+    assert_eq!(
+        graphics::anti_aliasing_now(&state),
+        "Now: FXAA smooths edges."
+    );
     state.store.set("no_msaa", "0".into());
-    assert_eq!(graphics::anti_aliasing_now(&state), "Now: MSAA and FXAA smooth edges.");
+    assert_eq!(
+        graphics::anti_aliasing_now(&state),
+        "Now: MSAA and FXAA smooth edges."
+    );
     assert_eq!(graphics::upscaling_now(&state), "off");
     // One Upscaling choice sets both settings; FSR 3 turns the FXAA box off.
     let _ = app::update(&mut state, Message::Upscaling("fsr1".into()));
@@ -799,14 +824,14 @@ fn anti_aliasing_section_says_what_the_choices_do() {
     let _ = app::update(&mut state, Message::Upscaling("fsr3".into()));
     assert_eq!(state.store.text("temporal_aa"), "fsr3");
     assert_eq!(graphics::upscaling_now(&state), "fsr3");
-    assert_eq!(graphics::anti_aliasing_now(&state), "Now: FSR 3 smooths edges.");
+    assert_eq!(
+        graphics::anti_aliasing_now(&state),
+        "Now: FSR 3 smooths edges."
+    );
     state.store.set("rcas", false.into());
     page_has(
         &state,
-        &[
-            "Now: FSR 3 smooths edges.",
-            graphics::FXAA_OFF_HINT,
-        ],
+        &["Now: FSR 3 smooths edges.", graphics::FXAA_OFF_HINT],
     );
     // The strength only while Sharpening is on.
     let mut ui = settled(&mut state, Page::Graphics, 1280.0, 4000.0);
@@ -831,15 +856,24 @@ fn fsr4_fidelityfx_choice_is_windows_only_and_kept() {
         state.store.set("temporal_aa", id.into());
         if cfg!(windows) {
             assert_eq!(graphics::upscaling_now(&state), id);
-            assert_eq!(graphics::anti_aliasing_now(&state), "Now: FSR 4 smooths edges.");
+            assert_eq!(
+                graphics::anti_aliasing_now(&state),
+                "Now: FSR 4 smooths edges."
+            );
         } else {
             // Shown as the FSR 3 the game falls back to; the stored value stays.
             assert_eq!(graphics::upscaling_now(&state), "fsr3");
-            assert_eq!(graphics::anti_aliasing_now(&state), "Now: FSR 3 smooths edges.");
+            assert_eq!(
+                graphics::anti_aliasing_now(&state),
+                "Now: FSR 3 smooths edges."
+            );
         }
         assert_eq!(state.store.text("temporal_aa"), id);
         let _ = app::update(&mut state, Message::Upscaling(id.into()));
-        assert_eq!(state.store.text("temporal_aa"), if cfg!(windows) { id } else { "off" });
+        assert_eq!(
+            state.store.text("temporal_aa"),
+            if cfg!(windows) { id } else { "off" }
+        );
     }
     // Every language has the new strings.
     for en in [
@@ -848,7 +882,9 @@ fn fsr4_fidelityfx_choice_is_windows_only_and_kept() {
         graphics::FXAA_OFF_HINT_FSR4,
         "Now: FSR 4 smooths edges.",
     ] {
-        for lang in ["pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs", "ru"] {
+        for lang in [
+            "pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs", "ru",
+        ] {
             assert_ne!(tr(lang, en), en, "{lang}: {en}");
         }
     }
@@ -1094,9 +1130,15 @@ fn trophies_page_lists_35_cards_from_a_test_package() {
     assert!(!state.trophies.loading);
     assert!(tall_has(&state, "2 of 35 unlocked"));
     // Names and descriptions from the built-in Diablo III list (ids 0 and 34 of 0..35).
-    assert!(tall_has(&state, "Diablo III: Reaper of Souls Platinum Trophy"));
+    assert!(tall_has(
+        &state,
+        "Diablo III: Reaper of Souls Platinum Trophy"
+    ));
     assert!(tall_has(&state, "Demolition Derby"));
-    assert!(tall_has(&state, "Get a destruction callout for breaking 50 objects."));
+    assert!(tall_has(
+        &state,
+        "Get a destruction callout for breaking 50 objects."
+    ));
     assert!(tall_has(&state, "Diablo III: Reaper of Souls"));
     assert!(tall_has(
         &state,
@@ -1117,11 +1159,17 @@ fn trophies_page_shows_the_game_language_texts_of_the_dump() {
     let cpks = dir.path().join("game/CPKs");
     std::fs::create_dir_all(&cpks).unwrap();
     std::fs::write(cpks.join("ruRU_Common.cpk"), cpk(&[("x", b"x".to_vec())])).unwrap();
-    let achievements = stl(&[(hash(&info.name_label), "Тестовый трофей"), (hash(&info.description_label), "Тестовое описание")]);
+    let achievements = stl(&[
+        (hash(&info.name_label), "Тестовый трофей"),
+        (hash(&info.description_label), "Тестовое описание"),
+    ]);
     let console = stl(&[(hash(group), "Тестовая группа")]);
     std::fs::write(
         cpks.join("ruRU_CoreCommon.cpk"),
-        cpk(&[("StringList\\Achievements.stl", achievements), ("StringList\\ConsoleAchievements.stl", console)]),
+        cpk(&[
+            ("StringList\\Achievements.stl", achievements),
+            ("StringList\\ConsoleAchievements.stl", console),
+        ]),
     )
     .unwrap();
     let _ = app::update(&mut state, Message::Set("language".into(), "8".into()));
@@ -1132,7 +1180,10 @@ fn trophies_page_shows_the_game_language_texts_of_the_dump() {
     assert!(tall_has(&state, "Тестовая группа"));
     assert!(!tall_has(&state, "Demolition Derby"));
     // A trophy the pack does not name keeps the built-in English text.
-    assert!(tall_has(&state, "Diablo III: Reaper of Souls Platinum Trophy"));
+    assert!(tall_has(
+        &state,
+        "Diablo III: Reaper of Souls Platinum Trophy"
+    ));
 }
 
 #[test]
@@ -2206,7 +2257,14 @@ fn performance_page_has_the_shader_cache_rows() {
     state.lang = "en".into();
     // Advanced > Troubleshooting.
     open(&mut state, Page::Advanced);
-    page_has(&state, &["Shader cache", "Delete shader cache", "Load shaders while playing"]);
+    page_has(
+        &state,
+        &[
+            "Shader cache",
+            "Delete shader cache",
+            "Load shaders while playing",
+        ],
+    );
     // SanctuaryPort: the cache switches the runtime does not read are not offered.
     let mut ui = settled(&mut state, Page::Advanced, 1280.0, 4000.0);
     assert!(ui.find("Reuse compiled shaders from disk  ↻").is_err());
@@ -2400,7 +2458,13 @@ fn diagnostics_are_not_shown_and_are_turned_off() {
     let mut state = state(dir.path());
     state.lang = "en".into();
     assert!(!state.store.flag("frame_stats"));
-    for key in ["frame_stats", "gpu_profile", "perf_diag", "frame_capture_key", "vk_validation"] {
+    for key in [
+        "frame_stats",
+        "gpu_profile",
+        "perf_diag",
+        "frame_capture_key",
+        "vk_validation",
+    ] {
         assert!(!advanced::check_keys(&state).contains(&key), "{key}");
     }
     open(&mut state, Page::Advanced);
@@ -2949,13 +3013,18 @@ mod update_flow {
         let dir = tempfile::tempdir().unwrap();
         let mut state = state(dir.path());
         let newer = release("999.0.0", None, false);
-        let list = vec![newer.clone(), release(&ReleaseId::this().version, None, false)];
+        let list = vec![
+            newer.clone(),
+            release(&ReleaseId::this().version, None, false),
+        ];
         for _ in 0..3 {
             state.modal = None;
             let _ = app::update(&mut state, checked(true, Ok(list.clone())));
             let modal = state.modal.as_ref().expect("the offer");
             assert!(
-                modal.text.starts_with("Version 999.0.0 is available.\nInstall version 999.0.0 now?"),
+                modal
+                    .text
+                    .starts_with("Version 999.0.0 is available.\nInstall version 999.0.0 now?"),
                 "{}",
                 modal.text
             );
@@ -3022,9 +3091,7 @@ mod update_flow {
         assert_eq!(next_call(&calls), Call::List);
         drop(task);
     }
-
 }
-
 
 // --- SanctuaryPort: Diablo III's languages and shared saves ---
 
@@ -3055,11 +3122,24 @@ fn the_language_list_follows_the_packs_of_the_dump() {
 #[test]
 fn diablo_iii_releases_share_their_saves() {
     use std::collections::BTreeSet;
-    let titles = |ids: &[&str]| ids.iter().map(|s| s.to_string()).collect::<BTreeSet<String>>();
+    let titles = |ids: &[&str]| {
+        ids.iter()
+            .map(|s| s.to_string())
+            .collect::<BTreeSet<String>>()
+    };
     // The Brazilian release reads the saves the game keeps under the US title id.
-    assert!(!game::backup_is_for_another_game("CUSA00243", &titles(&["CUSA00242"])));
-    assert!(!game::backup_is_for_another_game("CUSA00242", &titles(&["CUSA00242"])));
-    assert!(game::backup_is_for_another_game("CUSA00243", &titles(&["CUSA12345"])));
+    assert!(!game::backup_is_for_another_game(
+        "CUSA00243",
+        &titles(&["CUSA00242"])
+    ));
+    assert!(!game::backup_is_for_another_game(
+        "CUSA00242",
+        &titles(&["CUSA00242"])
+    ));
+    assert!(game::backup_is_for_another_game(
+        "CUSA00243",
+        &titles(&["CUSA12345"])
+    ));
     // A backup without a title id says nothing either way.
     assert!(!game::backup_is_for_another_game("CUSA00243", &titles(&[])));
 }
@@ -3080,7 +3160,10 @@ fn game_cheats_start_closed_and_tick_one_patch_each() {
         enabled_by_default: false,
     };
     state.patches.title_id = Some("CUSA00243".into());
-    state.patches.selectable = vec![meta("Cheat: Auto pickup"), meta("Cheat: Unlock all difficulties")];
+    state.patches.selectable = vec![
+        meta("Cheat: Auto pickup"),
+        meta("Cheat: Unlock all difficulties"),
+    ];
     assert!(!state.open_sections.contains(&CHEATS));
     let mut ui = iced_test::simulator::Simulator::with_size(
         iced::Settings::default(),
@@ -3113,5 +3196,8 @@ fn game_cheats_start_closed_and_tick_one_patch_each() {
         let _ = app::update(&mut state, message);
     }
     assert!(state.patches.chosen.contains("Cheat: Auto pickup"));
-    assert!(!state.patches.chosen.contains("Cheat: Unlock all difficulties"));
+    assert!(!state
+        .patches
+        .chosen
+        .contains("Cheat: Unlock all difficulties"));
 }

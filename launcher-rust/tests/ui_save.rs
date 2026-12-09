@@ -8,7 +8,6 @@ use std::time::Duration;
 
 use iced::time::Instant;
 use iced_test::simulator::{simulator, Simulator};
-use serde_json::{json, Value};
 use sanctuaryport_launcher::core::catalog;
 use sanctuaryport_launcher::core::controls::Slot;
 use sanctuaryport_launcher::core::gpu::parse_display_list;
@@ -26,6 +25,7 @@ use sanctuaryport_launcher::ui::persist::{dirty, gather, SHOWN_INI_KEYS};
 use sanctuaryport_launcher::ui::play::GameState;
 use sanctuaryport_launcher::ui::update::UpdateMessage;
 use sanctuaryport_launcher::ui::widgets::modal::ModalKind;
+use serde_json::{json, Value};
 
 const SAVE_FAILED: &str =
     "Could not save all settings. Check write permissions and free disk space, then try again.";
@@ -580,8 +580,14 @@ fn every_setting_lights_save_persists_and_comes_back() {
         if key == "pad_style"
             || !(default.is_boolean() || default.is_string())
             || catalog::ini_setting(key).is_some()
-            || ["frame_stats", "gpu_profile", "perf_diag", "frame_capture_key", "vk_validation"]
-                .contains(&key.as_str())
+            || [
+                "frame_stats",
+                "gpu_profile",
+                "perf_diag",
+                "frame_capture_key",
+                "vk_validation",
+            ]
+            .contains(&key.as_str())
         {
             continue;
         }

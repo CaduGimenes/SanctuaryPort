@@ -3,11 +3,11 @@
 //! runner assumes when a direct `--run` leaves a variable out.
 
 use indexmap::IndexMap;
-use serde_json::{json, Value};
 use sanctuaryport_launcher::core::catalog::{self, File, Kind, Setting, SETTINGS};
 use sanctuaryport_launcher::core::env::{environment, game_environment};
 use sanctuaryport_launcher::core::paths::Paths;
 use sanctuaryport_launcher::core::settings::{app_defaults, Settings};
+use serde_json::{json, Value};
 
 /// Variables built from more than one setting, or from a setting's content, so the catalog rows
 /// (`game_patches`, `controls`) carry no `env`; they are not a 1:1 encoding.
@@ -141,7 +141,7 @@ fn runner_defaults_are_run_pys() {
     let expected = [
         ("SANCTUARY_MODS_ENABLED", "1"), // run.py: env.get('SANCTUARY_MODS_ENABLED', '1')
         ("SANCTUARY_STREAM_MEMORY", "cached"), // run.py: env.get('SANCTUARY_STREAM_MEMORY', 'cached')
-        ("SANCTUARY_LANGUAGE", "1"),     // the English text and voice, as the game assumes
+        ("SANCTUARY_LANGUAGE", "1"),           // the English text and voice, as the game assumes
     ];
     for (name, literal) in expected {
         assert_eq!(catalog::run_default(name), Some(literal), "{name}");

@@ -79,7 +79,10 @@ pub fn option_value<S: AsRef<OsStr>>(args: &[S], flag: &str) -> Option<String> {
 /// the Game page's codes (#119); an unknown code is left out.
 pub fn apply_game_options<S: AsRef<OsStr>>(settings: &mut Settings, args: &[S]) {
     if let Some(code) = option_value(args, "--language") {
-        if crate::core::options::LANGUAGES.iter().any(|choice| choice.value == code) {
+        if crate::core::options::LANGUAGES
+            .iter()
+            .any(|choice| choice.value == code)
+        {
             settings.set("language", Value::String(code));
         } else {
             eprintln!("--language {code}: not a game language code, ignored");
@@ -255,7 +258,8 @@ pub fn adopt_old_data(old: &Path, new: &Path) -> bool {
         (Ok(a), Ok(b)) => a == b,
         _ => a == b,
     };
-    let had_data = old.join("settings.json").is_file() || old.join("user").join("savedata").is_dir();
+    let had_data =
+        old.join("settings.json").is_file() || old.join("user").join("savedata").is_dir();
     let no_saves = |dir: &Path| {
         std::fs::read_dir(dir.join("user").join("savedata"))
             .map_or(true, |mut entries| entries.next().is_none())
@@ -367,7 +371,11 @@ Usage: SanctuaryPort [options]
 /// The `sanctuary.ini` edits the command line asks for: `--set key=value` (repeatable) and the
 /// display mode switches. A key the ini does not have is an error, so a typo is not saved.
 pub fn cli_ini_edits<S: AsRef<OsStr>>(args: &[S]) -> Result<IndexMap<String, String>, String> {
-    let known = |key: &str| crate::core::ini::INI_DEFAULTS.iter().any(|(k, _)| *k == key);
+    let known = |key: &str| {
+        crate::core::ini::INI_DEFAULTS
+            .iter()
+            .any(|(k, _)| *k == key)
+    };
     let mut edits = IndexMap::new();
     let mut i = 0;
     while i < args.len() {
@@ -430,12 +438,21 @@ mod cli_tests {
 
     #[test]
     fn the_command_line_edits_the_ini() {
-        let args = ["--play", "--fullscreen", "--set", "frame_rate=120", "--set", "vertical_sync=1"];
+        let args = [
+            "--play",
+            "--fullscreen",
+            "--set",
+            "frame_rate=120",
+            "--set",
+            "vertical_sync=1",
+        ];
         let edits = cli_ini_edits(&args).unwrap();
         assert_eq!(edits["display_mode"], "fullscreen");
         assert_eq!(edits["frame_rate"], "120");
         assert_eq!(edits["vertical_sync"], "1");
-        assert!(cli_ini_edits(&["--set", "frame_rat=120"]).unwrap_err().contains("frame_rat"));
+        assert!(cli_ini_edits(&["--set", "frame_rat=120"])
+            .unwrap_err()
+            .contains("frame_rat"));
         assert!(cli_ini_edits(&["--set"]).is_err());
         assert!(cli_ini_edits(&["--set", "novalue"]).is_err());
         let dir = tempfile::tempdir().unwrap();
@@ -445,7 +462,10 @@ mod cli_tests {
         let text = std::fs::read_to_string(&ini).unwrap();
         assert!(text.starts_with("# mine\nframe_rate=120\nfxaa=1\n"));
         assert!(text.contains("display_mode=fullscreen") && text.contains("vertical_sync=1"));
-        assert_eq!(cli_data_dir(&["--data-dir", "/tmp/x"]), Some(PathBuf::from("/tmp/x")));
+        assert_eq!(
+            cli_data_dir(&["--data-dir", "/tmp/x"]),
+            Some(PathBuf::from("/tmp/x"))
+        );
     }
 
     #[test]
@@ -463,7 +483,12 @@ mod cli_tests {
         // second finds them there and copies nothing.
         std::fs::write(dir.path().join("settings.json"), "{}").unwrap();
         std::fs::write(dir.path().join("sanctuary.ini"), "frame_rate=60\n").unwrap();
-        let slot = dir.path().join("user").join("savedata").join("1").join("slot");
+        let slot = dir
+            .path()
+            .join("user")
+            .join("savedata")
+            .join("1")
+            .join("slot");
         std::fs::create_dir_all(&slot).unwrap();
         std::fs::write(slot.join("hero.dat"), "hero").unwrap();
         assert!(adopt_old_data(dir.path(), &portable));

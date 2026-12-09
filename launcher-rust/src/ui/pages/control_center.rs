@@ -35,8 +35,8 @@ use crate::ui::pages::controls::{self, ini_number, ControlsMessage, Device as Sh
 use crate::ui::pages::Page;
 use crate::ui::theme::{self, palette};
 use crate::ui::widgets::pad_diagram::{
-    game_icon, input_icon, pad_diagram, pad_icon, parts, picture_height_for_width, picture_width, Live, Picture,
-    Shown as ShownInput,
+    game_icon, input_icon, pad_diagram, pad_icon, parts, picture_height_for_width, picture_width,
+    Live, Picture, Shown as ShownInput,
 };
 use crate::ui::widgets::SELECT_TEXT;
 
@@ -922,7 +922,8 @@ fn picture_height(state: &State, picture: Picture) -> Length {
     // than it is drawn, or empty space opens above and under it.
     let height = match picture {
         Picture::Pad(_) => {
-            let room = crate::ui::drawer::drawer_width(state) - DRAWER_MARGINS
+            let room = crate::ui::drawer::drawer_width(state)
+                - DRAWER_MARGINS
                 - 2.0 * (SIDE_WIDTH + SIDE_GAP);
             height.min(picture_height_for_width(picture, room.max(120.0)))
         }

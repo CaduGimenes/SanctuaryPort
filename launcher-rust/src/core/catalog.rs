@@ -2,11 +2,10 @@
 //! Only the table; reading and writing live in `settings` and `store`.
 
 use crate::core::options::{
-    Choice, AIM_STYLES, ANISOTROPY, AUDIO_CHANNELS, DISPLAY_MODES, DRAW_PIPE,
-    ENGINE_FPS_CHOICES, FPS_LIMITS, FRAME_RATES, FRAMES_QUEUED, FRAME_GENERATION, GAME_MSAA,
-    GLYPH_STYLES, GTAO_MODES, LANGUAGES, LIVE_RESOLUTION, MENU_CONFIRM_STYLES, NO_MSAA,
-    OUTPUTS, PRESETS, READBACKS, STREAM_MEMORY, TEMPORAL_AA, UI_LANGUAGES, UI_SCALES, UPSCALERS,
-    VIDEO_BACKENDS,
+    Choice, AIM_STYLES, ANISOTROPY, AUDIO_CHANNELS, DISPLAY_MODES, DRAW_PIPE, ENGINE_FPS_CHOICES,
+    FPS_LIMITS, FRAMES_QUEUED, FRAME_GENERATION, FRAME_RATES, GAME_MSAA, GLYPH_STYLES, GTAO_MODES,
+    LANGUAGES, LIVE_RESOLUTION, MENU_CONFIRM_STYLES, NO_MSAA, OUTPUTS, PRESETS, READBACKS,
+    STREAM_MEMORY, TEMPORAL_AA, UI_LANGUAGES, UI_SCALES, UPSCALERS, VIDEO_BACKENDS,
 };
 
 /// The file a setting lives in.
@@ -232,7 +231,12 @@ pub static SETTINGS: &[Setting] = &[
         env("SANCTUARY_STREAM_MEMORY", "cached"),
     ),
     app("gpu_id", Kind::Text, Text(""), env("SANCTUARY_GPU_ID", "")),
-    app("monitor", Kind::Text, Text(""), env("SANCTUARY_MONITOR", "")),
+    app(
+        "monitor",
+        Kind::Text,
+        Text(""),
+        env("SANCTUARY_MONITOR", ""),
+    ),
     app(
         "partial_height_views",
         Flag,
@@ -275,7 +279,12 @@ pub static SETTINGS: &[Setting] = &[
         Bool(true),
         env("SANCTUARY_PIPELINE_BINARIES", ""),
     ),
-    app("perf_diag", Flag, Bool(false), env("SANCTUARY_PERF_DIAG", "")),
+    app(
+        "perf_diag",
+        Flag,
+        Bool(false),
+        env("SANCTUARY_PERF_DIAG", ""),
+    ),
     app(
         "frame_capture_key",
         Flag,
@@ -303,7 +312,12 @@ pub static SETTINGS: &[Setting] = &[
     app("close_on_play", Flag, Bool(false), None),
     // Discord Rich Presence (PR #152): off unless the player turns it on. A new key, so the old
     // `discord_rpc` (on by default while the port had no Discord application) is not inherited.
-    app("discord_presence", Flag, Bool(false), env("SANCTUARY_DISCORD", "")),
+    app(
+        "discord_presence",
+        Flag,
+        Bool(false),
+        env("SANCTUARY_DISCORD", ""),
+    ),
     app("check_updates", Flag, Bool(false), None),
     // SanctuaryPort: Advanced > Troubleshooting > Save a log of each start. Off by default: the
     // game's output stays in memory (Log page) and only a failed start writes last_crash.log.
@@ -313,7 +327,12 @@ pub static SETTINGS: &[Setting] = &[
     app("perf_log", Flag, Bool(false), None),
     // SanctuaryPort: the name player 1 had before profiles (GitHub #23); it names profile 1 when
     // the profile list is first made (`core::profiles`).
-    app("player_name", Kind::Text, Text(""), env("SANCTUARY_PLAYER_NAME", "")),
+    app(
+        "player_name",
+        Kind::Text,
+        Text(""),
+        env("SANCTUARY_PLAYER_NAME", ""),
+    ),
     // SanctuaryPort: Game > Player > LAN play (experimental): the game's own LAN Play network mode (src/runtime_net.c).
     // Off is sent as "0", so an inherited SANCTUARY_LAN never turns it on.
     app("lan_play", Flag, Bool(false), env("SANCTUARY_LAN", "")),
@@ -655,10 +674,7 @@ mod tests {
 
     #[test]
     fn the_unwritten_rows_stay_out_of_a_new_settings_file() {
-        for key in [
-            "launcher_effects",
-            "controls_device",
-        ] {
+        for key in ["launcher_effects", "controls_device"] {
             let row = setting(key).unwrap();
             assert!(!row.written, "{key}");
             assert!(!app_defaults(&|_| None).contains_key(key), "{key}");

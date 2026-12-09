@@ -262,7 +262,6 @@ pub fn make_mod(state: &State, name: &str, file: &str) {
     std::fs::write(folder.join(file), b"data").unwrap();
 }
 
-
 // --- Trophies ---
 
 /// A 4x4 solid PNG.

@@ -17,9 +17,7 @@ use crate::core::env::{environment_of, game_environment};
 use crate::core::game::{adopt_system_files, system_files_beside, FileState, GameFolder};
 use crate::core::i18n::{tr, tr_fmt};
 use crate::core::installation::{Installation, SEPARATE_FOLDERS};
-use crate::core::launch::{
-    spawn_game, Exit, GameEvent, GameHandle, Group, Launch, LaunchError,
-};
+use crate::core::launch::{spawn_game, Exit, GameEvent, GameHandle, Group, Launch, LaunchError};
 use crate::core::log::{line_status, LineStatus, RunLog};
 use crate::core::paths::Paths;
 use crate::ui::app::{refresh_installation, show_page, Message, State};

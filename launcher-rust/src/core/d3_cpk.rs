@@ -45,7 +45,10 @@ impl Bits<'_> {
     fn read(&mut self, width: u32) -> io::Result<u64> {
         let mut value = 0u64;
         for _ in 0..width {
-            let byte = *self.data.get(self.bit >> 3).ok_or_else(|| bad("tables cut short"))?;
+            let byte = *self
+                .data
+                .get(self.bit >> 3)
+                .ok_or_else(|| bad("tables cut short"))?;
             value = value << 1 | u64::from(byte >> (7 - (self.bit & 7)) & 1);
             self.bit += 1;
         }
@@ -81,18 +84,29 @@ impl Archive {
         let length = file.metadata()?.len();
         let mut head = [0u8; HEADER_SIZE];
         file.read_exact(&mut head)?;
-        let u32_at = |at: usize| u32::from_le_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
+        let u32_at =
+            |at: usize| u32::from_le_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
         let field = |index: usize| u32_at(16 + 4 * index);
         if u32_at(0) != MAGIC || u32_at(4) != 7 {
             return Err(bad("not a version 7 Diablo III archive"));
         }
         let decomp_size = u64::from(u32_at(8)) | u64::from(u32_at(12)) << 32;
-        let (layout, files, location_count, header_sector) = (field(0), field(1), field(2), field(3));
-        let (size_bits, count_bits, index_bits, location_bits) = (field(4), field(5), field(6), field(7));
-        let (cs2do_bits, ds2cs_bits, read_sector, sector_size) = (field(8), field(9), field(11), field(12));
-        if [size_bits, count_bits, index_bits, location_bits, cs2do_bits, ds2cs_bits]
-            .iter()
-            .any(|&bits| bits > 64)
+        let (layout, files, location_count, header_sector) =
+            (field(0), field(1), field(2), field(3));
+        let (size_bits, count_bits, index_bits, location_bits) =
+            (field(4), field(5), field(6), field(7));
+        let (cs2do_bits, ds2cs_bits, read_sector, sector_size) =
+            (field(8), field(9), field(11), field(12));
+        if [
+            size_bits,
+            count_bits,
+            index_bits,
+            location_bits,
+            cs2do_bits,
+            ds2cs_bits,
+        ]
+        .iter()
+        .any(|&bits| bits > 64)
             || sector_size == 0
         {
             return Err(bad("odd archive header"));
@@ -111,7 +125,10 @@ impl Archive {
         file.read_exact(&mut data)?;
 
         let files = files as usize;
-        let mut bits = Bits { data: &data, bit: HEADER_SIZE * 8 };
+        let mut bits = Bits {
+            data: &data,
+            bit: HEADER_SIZE * 8,
+        };
         let mut entries = Vec::with_capacity(files.min(1 << 20));
         for _ in 0..files {
             let hash = bits.read(64)?;
@@ -120,25 +137,41 @@ impl Archive {
             let index = bits.read(index_bits)? as usize;
             entries.push((hash, size, index));
         }
-        let mut bits = Bits { data: &data, bit: bits.end() * 8 };
+        let mut bits = Bits {
+            data: &data,
+            bit: bits.end() * 8,
+        };
         let locations = bits.table(location_count as usize, location_bits)?;
         let sectors = ((length - first) / sector_size) as usize;
-        let mut bits = Bits { data: &data, bit: bits.end() * 8 };
+        let mut bits = Bits {
+            data: &data,
+            bit: bits.end() * 8,
+        };
         let cs2do = bits.table(sectors, cs2do_bits)?;
-        let mut bits = Bits { data: &data, bit: bits.end() * 8 };
+        let mut bits = Bits {
+            data: &data,
+            bit: bits.end() * 8,
+        };
         let ds2cs = bits.table(decomp_size.div_ceil(sector_size) as usize, ds2cs_bits)?;
         let mut pos = bits.end();
         let mut offsets = Vec::with_capacity(files.min(1 << 20));
         for _ in 0..files {
-            let raw = data.get(pos..pos + 4).ok_or_else(|| bad("names cut short"))?;
+            let raw = data
+                .get(pos..pos + 4)
+                .ok_or_else(|| bad("names cut short"))?;
             offsets.push(u32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]) as usize);
             pos += 4;
         }
         let mut names = HashMap::with_capacity(files);
         for (index, offset) in offsets.into_iter().enumerate() {
-            let start = pos.checked_add(offset).ok_or_else(|| bad("names cut short"))?;
+            let start = pos
+                .checked_add(offset)
+                .ok_or_else(|| bad("names cut short"))?;
             let tail = data.get(start..).ok_or_else(|| bad("names cut short"))?;
-            let end = tail.iter().position(|&b| b == 0).ok_or_else(|| bad("names cut short"))?;
+            let end = tail
+                .iter()
+                .position(|&b| b == 0)
+                .ok_or_else(|| bad("names cut short"))?;
             // Latin-1, as the Python reader decodes them.
             names.insert(tail[..end].iter().map(|&b| char::from(b)).collect(), index);
         }
@@ -160,8 +193,9 @@ impl Archive {
 
     fn sector(&mut self, index: usize) -> io::Result<Vec<u8>> {
         let mut blob = vec![0u8; self.sector_size as usize];
-        self.file
-            .seek(SeekFrom::Start(self.first + index as u64 * self.sector_size))?;
+        self.file.seek(SeekFrom::Start(
+            self.first + index as u64 * self.sector_size,
+        ))?;
         let got = read_up_to(&mut self.file, &mut blob)?;
         blob.truncate(got);
         let mut out = Vec::new();
@@ -193,7 +227,10 @@ impl Archive {
 
     fn read_at(&mut self, offset: u64, size: u64) -> io::Result<Vec<u8>> {
         let lookup = (offset / self.sector_size) as usize;
-        let mut sector = *self.ds2cs.get(lookup).ok_or_else(|| bad("offset past the end"))? as usize;
+        let mut sector = *self
+            .ds2cs
+            .get(lookup)
+            .ok_or_else(|| bad("offset past the end"))? as usize;
         if sector >= self.cs2do.len() {
             return Err(bad("offset past the end"));
         }
@@ -235,14 +272,20 @@ impl Archive {
             .names
             .get(name)
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, name.to_string()))?;
-        let (hash, size, location) = *self.entries.get(index).ok_or_else(|| bad("odd file index"))?;
+        let (hash, size, location) = *self
+            .entries
+            .get(index)
+            .ok_or_else(|| bad("odd file index"))?;
         if hash != fnv1a64(name) {
             return Err(bad("hash mismatch"));
         }
         if size > MAX_FILE {
             return Err(bad("file too big"));
         }
-        let offset = *self.locations.get(location).ok_or_else(|| bad("odd location"))?;
+        let offset = *self
+            .locations
+            .get(location)
+            .ok_or_else(|| bad("odd location"))?;
         self.read_at(offset, size)
     }
 }
@@ -341,7 +384,8 @@ pub mod fixtures {
             sector.resize(SECTOR, 0);
             sectors.push(sector);
         }
-        let (size_bits, count_bits, index_bits, location_bits, cs2do_bits, ds2cs_bits) = (32, 4, 16, 32, 32, 16);
+        let (size_bits, count_bits, index_bits, location_bits, cs2do_bits, ds2cs_bits) =
+            (32, 4, 16, 32, 32, 16);
         let mut bits = BitWriter::default();
         for (index, (name, _, size)) in placed.iter().enumerate() {
             bits.put(fnv1a64(name), 64);
@@ -415,7 +459,11 @@ pub mod fixtures {
             let offset = texts_at + texts.len();
             let mut bytes = text.as_bytes().to_vec();
             bytes.push(0);
-            rows.extend([0u32, 0, offset as u32, bytes.len() as u32, *hash, 0].iter().flat_map(|v| v.to_le_bytes()));
+            rows.extend(
+                [0u32, 0, offset as u32, bytes.len() as u32, *hash, 0]
+                    .iter()
+                    .flat_map(|v| v.to_le_bytes()),
+            );
             texts.extend(bytes);
             while texts.len() % 8 != 0 {
                 texts.push(0);
@@ -450,7 +498,10 @@ mod tests {
         assert_eq!(archive.names().count(), 3);
         assert_eq!(archive.read("StringList\\A.stl").unwrap(), b"first file");
         assert_eq!(archive.read("Data\\Big.bin").unwrap(), big);
-        assert_eq!(archive.read("StringList\\B.stl").unwrap(), b"after the big one");
+        assert_eq!(
+            archive.read("StringList\\B.stl").unwrap(),
+            b"after the big one"
+        );
         let missing = archive.read("StringList\\C.stl").unwrap_err();
         assert_eq!(missing.kind(), io::ErrorKind::NotFound);
     }

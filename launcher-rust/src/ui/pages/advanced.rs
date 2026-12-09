@@ -20,9 +20,9 @@ use crate::core::platform::tool::SystemTools;
 use crate::core::settings::Settings;
 use crate::core::steam::{self, Added, Shortcut, SteamError};
 use crate::core::steam_art;
-use crate::ui::pages::Page;
 use crate::ui::app::{Message, State};
 use crate::ui::pages::performance::SelectRow;
+use crate::ui::pages::Page;
 use crate::ui::persist;
 use crate::ui::play::{refuse_while_live, LiveAction};
 use crate::ui::tasks::blocking;
@@ -50,7 +50,11 @@ pub struct CheckRow {
 
 /// The same marker as the Graphics page (`graphics::RESTART_MARK`).
 fn restart(lang: &str, english: &str) -> String {
-    format!("{}  {}", tr(lang, english), crate::ui::pages::graphics::RESTART_MARK)
+    format!(
+        "{}  {}",
+        tr(lang, english),
+        crate::ui::pages::graphics::RESTART_MARK
+    )
 }
 
 /// The shader warm-up switch under Troubleshooting (GitHub #63).
@@ -59,11 +63,13 @@ pub const WARMUP_HINT: &str = "Off: a slower start that avoids some crashes at l
 
 /// The run log switch under Troubleshooting (off by default).
 pub const SAVE_LOG_LABEL: &str = "Save a log of each start";
-pub const SAVE_LOG_HINT: &str = "For bug reports: writes last_run.log. Off: nothing is written while you play.";
+pub const SAVE_LOG_HINT: &str =
+    "For bug reports: writes last_run.log. Off: nothing is written while you play.";
 
 /// The detailed performance log switch under Troubleshooting (off by default).
 pub const PERF_LOG_LABEL: &str = "Detailed performance log";
-pub const PERF_LOG_HINT: &str = "For stutter reports: frame timing and video memory every 5 s, saved to last_run.log.";
+pub const PERF_LOG_HINT: &str =
+    "For stutter reports: frame timing and video memory every 5 s, saved to last_run.log.";
 
 /// Delete shader cache, held while the game runs.
 fn delete_cache_button<'a>(state: &State, lang: &str) -> Element<'a, Message> {
@@ -209,8 +215,13 @@ pub fn linux_checks(state: &State, lang: &str) -> Vec<CheckRow> {
 
 /// The development switches (frame statistics, GPU profile, captures, validation): no longer shown
 /// (SanctuaryPort keeps the launcher to what players use); Store::load turns them off.
-pub const DIAGNOSTIC_KEYS: [&str; 5] =
-    ["frame_stats", "gpu_profile", "perf_diag", "frame_capture_key", "vk_validation"];
+pub const DIAGNOSTIC_KEYS: [&str; 5] = [
+    "frame_stats",
+    "gpu_profile",
+    "perf_diag",
+    "frame_capture_key",
+    "vk_validation",
+];
 
 #[allow(dead_code)]
 /// The check boxes of the former Diagnostics section.
@@ -368,9 +379,15 @@ pub fn view(state: &State) -> Element<'_, Message> {
             Message::OpenFolder(state.paths.data_dir.clone())
         ),
         flat("sanctuary.ini".to_string(), Message::OpenIni),
-        flat(tr(lang, "Screenshots"), Message::OpenFolder(
-            state.paths.user_dir(&state.store.text("user_dir")).join("screenshots"),
-        )),
+        flat(
+            tr(lang, "Screenshots"),
+            Message::OpenFolder(
+                state
+                    .paths
+                    .user_dir(&state.store.text("user_dir"))
+                    .join("screenshots"),
+            )
+        ),
     ]
     .spacing(6)
     .align_y(Center);

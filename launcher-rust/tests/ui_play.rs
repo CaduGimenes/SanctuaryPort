@@ -15,7 +15,6 @@ use std::sync::Arc;
 use common::releases::{next_call, Call, FakeReleases};
 use common::sfo;
 use iced_test::simulator::simulator;
-use serde_json::json;
 use sanctuaryport_launcher::core::launch::Exit;
 use sanctuaryport_launcher::core::log::ExitHint;
 use sanctuaryport_launcher::core::paths::Paths;
@@ -28,6 +27,7 @@ use sanctuaryport_launcher::ui::pages::Page;
 use sanctuaryport_launcher::ui::play::{self, GameMessage, GameState, LiveAction};
 use sanctuaryport_launcher::ui::update::{Listing, UpdateMessage};
 use sanctuaryport_launcher::ui::widgets::modal::{ModalKind, ModalMessage};
+use serde_json::json;
 
 /// The longest any test waits for the fake game.
 const BOUND: Duration = Duration::from_secs(10);
@@ -1160,7 +1160,10 @@ fn play_runs_the_ports_run_sh() {
     let state = state_in(dir.path());
     assert_eq!(
         state.launch_command,
-        Some(vec!["bash".to_string(), run_sh.to_string_lossy().into_owned()])
+        Some(vec![
+            "bash".to_string(),
+            run_sh.to_string_lossy().into_owned()
+        ])
     );
     let bare = tempfile::tempdir().unwrap();
     assert_eq!(state_in(bare.path()).launch_command, None);
@@ -1201,7 +1204,13 @@ fn a_start_that_ends_in_an_error_keeps_its_log_and_offers_a_report() {
     assert_eq!(state.crash_code, Some(5));
     let modal = state.modal.take().expect("the report question");
     assert!(modal.text.contains("code 5"), "{}", modal.text);
-    assert!(matches!(modal.kind, ModalKind::YesNo { yes: Message::ReportCrash, .. }));
+    assert!(matches!(
+        modal.kind,
+        ModalKind::YesNo {
+            yes: Message::ReportCrash,
+            ..
+        }
+    ));
 
     // STOP is not a crash: no question, the kept log stays the earlier one.
     std::fs::remove_file(&kept).unwrap();

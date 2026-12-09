@@ -14,7 +14,6 @@ use iced::futures::StreamExt;
 use iced::Task;
 use iced_test::runtime::task::into_stream;
 use iced_test::runtime::Action;
-use serde_json::{json, Value};
 use sanctuaryport_launcher::core::launch::Exit;
 use sanctuaryport_launcher::core::paths::Paths;
 use sanctuaryport_launcher::ui::app::{self, Message, State};
@@ -22,6 +21,7 @@ use sanctuaryport_launcher::ui::follow::View;
 use sanctuaryport_launcher::ui::home;
 use sanctuaryport_launcher::ui::pages::game::BackupMessage;
 use sanctuaryport_launcher::ui::play::{GameMessage, GameState};
+use serde_json::{json, Value};
 
 /// Runs what `task` reads in the background and hands each message back to `update`, with what
 /// those start in turn, as the window's runtime does. Each action is taken as it comes; one that
@@ -393,7 +393,6 @@ fn trophies_in(game: &Path) {
     std::fs::write(trophy.join("trophy00.trp"), trp_package(TROPHY_COUNT)).unwrap();
 }
 
-
 fn patch_names(state: &State) -> Vec<&str> {
     state
         .patches
@@ -592,4 +591,3 @@ fn the_start_reads_every_view_but_the_trophies() {
     assert!(state.trophies.icons.is_empty());
     assert!(!state.trophies.loading, "a Trophies read started");
 }
-

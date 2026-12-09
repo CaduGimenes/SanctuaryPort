@@ -83,10 +83,22 @@ pub fn app_defaults(env: &dyn Fn(&str) -> Option<String>) -> Map<String, Value> 
 /// later sticks. ponytail: a fixed list, read the XML defaults if more such patches come.
 const NEW_DEFAULT_PATCHES: &[(&str, &str)] = &[
     ("CUSA00243", "High FPS Wall Seam Fix"),
-    ("CUSA00243", "Experimental: Smooth character motion above 60 FPS"),
-    ("CUSA00242", "Experimental: Smooth character motion above 60 FPS"),
-    ("CUSA00434", "Experimental: Smooth character motion above 60 FPS"),
-    ("CUSA00433", "Experimental: Smooth character motion above 60 FPS"),
+    (
+        "CUSA00243",
+        "Experimental: Smooth character motion above 60 FPS",
+    ),
+    (
+        "CUSA00242",
+        "Experimental: Smooth character motion above 60 FPS",
+    ),
+    (
+        "CUSA00434",
+        "Experimental: Smooth character motion above 60 FPS",
+    ),
+    (
+        "CUSA00433",
+        "Experimental: Smooth character motion above 60 FPS",
+    ),
     ("CUSA00243", "HP Bar First-Frame Shift Fix"),
     ("CUSA00242", "HP Bar First-Frame Shift Fix"),
     ("CUSA00434", "HP Bar First-Frame Shift Fix"),
@@ -163,8 +175,9 @@ pub fn read_app_settings(paths: &Paths) -> (Settings, SettingsFile) {
         Ok(None) => (Map::new(), SettingsFile::Missing),
         Ok(Some(_)) | Err(_) => (Map::new(), SettingsFile::Unreadable),
     };
-    let mut merged =
-        app_defaults(&|k| (k == "SANCTUARY_GAME_DIR").then(|| paths.game_dir_default().to_string()));
+    let mut merged = app_defaults(&|k| {
+        (k == "SANCTUARY_GAME_DIR").then(|| paths.game_dir_default().to_string())
+    });
     for (key, value) in migrate_controls(saved) {
         merged.insert(key, value);
     }

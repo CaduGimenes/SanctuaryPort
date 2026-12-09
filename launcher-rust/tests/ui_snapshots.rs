@@ -30,8 +30,8 @@ use std::sync::Once;
 use std::time::Duration;
 
 use common::{
-    add_trophies, browsed, dump_with_patches, gpu_rows, load_trophies, open,
-    two_displays, ARC_LAPTOP,
+    add_trophies, browsed, dump_with_patches, gpu_rows, load_trophies, open, two_displays,
+    ARC_LAPTOP,
 };
 use iced::widget::image::Handle;
 use iced::Size;

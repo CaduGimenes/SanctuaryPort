@@ -197,8 +197,7 @@ impl State {
         let (store, unreadable) = Store::load(&paths);
         // PLAY runs the port's runner (game profiles, the Diablo III runtime switches): run.sh,
         // or run.py on Windows.
-        let launch_command =
-            crate::core::launch::port_command(&paths.port_dir, cfg!(windows));
+        let launch_command = crate::core::launch::port_command(&paths.port_dir, cfg!(windows));
         // What the load found at `config_file`.
         let config = paths.config_file();
         let settings_file = if unreadable.contains(&config) {
@@ -527,10 +526,14 @@ pub fn update(state: &mut State, message: Message) -> Task<Message> {
                 .unwrap_or_default();
             if game.is_some() || update.is_some() {
                 if let Some(dir) = game {
-                    state.store.set("game_dir", Value::String(dir.display().to_string()));
+                    state
+                        .store
+                        .set("game_dir", Value::String(dir.display().to_string()));
                 }
                 if let Some(dir) = update {
-                    state.store.set("update_dir", Value::String(dir.display().to_string()));
+                    state
+                        .store
+                        .set("update_dir", Value::String(dir.display().to_string()));
                 }
                 return follow(state, Cause::Keys(&["game_dir", "update_dir"]));
             }
@@ -565,7 +568,9 @@ pub fn update(state: &mut State, message: Message) -> Task<Message> {
                 _ => "off",
             };
             let fsr1 = choice == "fsr1" || (temporal != "off" && state.store.flag("fsr1"));
-            let a = state.store.set("temporal_aa", Value::String(temporal.into()));
+            let a = state
+                .store
+                .set("temporal_aa", Value::String(temporal.into()));
             let b = state.store.set("fsr1", Value::Bool(fsr1));
             if a || b {
                 return follow(state, Cause::Keys(&["temporal_aa", "fsr1"]));
@@ -617,7 +622,11 @@ pub fn update(state: &mut State, message: Message) -> Task<Message> {
                 .pick_files();
             return Task::perform(dialog, |files| {
                 Message::InstallPicked(
-                    files.unwrap_or_default().iter().map(|f| f.path().to_path_buf()).collect(),
+                    files
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|f| f.path().to_path_buf())
+                        .collect(),
                 )
             });
         }
@@ -705,7 +714,9 @@ pub fn update(state: &mut State, message: Message) -> Task<Message> {
             let user = state.paths.user_dir(&state.store.text("user_dir"));
             let log = std::fs::read_to_string(user.join(crate::core::crash_report::CRASH_LOG))
                 .unwrap_or_default();
-            let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).ok();
+            let home = std::env::var("HOME")
+                .or_else(|_| std::env::var("USERPROFILE"))
+                .ok();
             let url = crate::core::crash_report::issue_url(
                 env!("CARGO_PKG_VERSION"),
                 state.crash_code.unwrap_or(-1),

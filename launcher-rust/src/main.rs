@@ -176,7 +176,12 @@ fn install_pkg_cli(pkg: &Path, games: &Path) -> i32 {
         }
     };
     let target = pkg_install::target_dir(&info, games);
-    eprintln!("{} ({:#x}) -> {}", info.content_id, info.content_type, target.display());
+    eprintln!(
+        "{} ({:#x}) -> {}",
+        info.content_id,
+        info.content_type,
+        target.display()
+    );
     let mut last = 0u64;
     let mut progress = |done: u64, total: u64, file: &str| {
         let percent = (done * 100).checked_div(total).unwrap_or(100);

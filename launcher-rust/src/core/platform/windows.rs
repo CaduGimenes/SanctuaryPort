@@ -610,12 +610,15 @@ pub fn desktop_folder() -> Option<std::path::PathBuf> {
     use windows_sys::Win32::UI::Shell::{FOLDERID_Desktop, SHGetKnownFolderPath};
     let mut path: windows_sys::core::PWSTR = std::ptr::null_mut();
     // SAFETY: a known folder id, no token; the returned buffer is freed below in every case.
-    let result = unsafe { SHGetKnownFolderPath(&FOLDERID_Desktop, 0, std::ptr::null_mut(), &mut path) };
+    let result =
+        unsafe { SHGetKnownFolderPath(&FOLDERID_Desktop, 0, std::ptr::null_mut(), &mut path) };
     let folder = if result == 0 && !path.is_null() {
         // SAFETY: a NUL-terminated wide string the shell allocated.
         let len = (0..).take_while(|&i| unsafe { *path.add(i) } != 0).count();
         let units = unsafe { std::slice::from_raw_parts(path, len) };
-        Some(std::path::PathBuf::from(std::ffi::OsString::from_wide(units)))
+        Some(std::path::PathBuf::from(std::ffi::OsString::from_wide(
+            units,
+        )))
     } else {
         None
     };
@@ -667,7 +670,11 @@ pub fn process_running(names: &[&str]) -> io::Result<bool> {
     // SAFETY: the entry's size is set; the snapshot is valid.
     let mut more = unsafe { Process32FirstW(snapshot, &mut entry) } != 0;
     while more {
-        let len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
+        let len = entry
+            .szExeFile
+            .iter()
+            .position(|&c| c == 0)
+            .unwrap_or(entry.szExeFile.len());
         let exe = String::from_utf16_lossy(&entry.szExeFile[..len]).to_ascii_lowercase();
         let stem = exe.strip_suffix(".exe").unwrap_or(&exe);
         if names.iter().any(|name| name.eq_ignore_ascii_case(stem)) {

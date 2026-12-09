@@ -34,9 +34,15 @@ pub fn section_fold<'a>(
     name: &'static str,
 ) -> Element<'a, Message> {
     use iced::widget::{button, row};
-    let arrow = text(if open { "▾" } else if rtl { "◂" } else { "▸" })
-        .size(17)
-        .color(palette::RED_HI);
+    let arrow = text(if open {
+        "▾"
+    } else if rtl {
+        "◂"
+    } else {
+        "▸"
+    })
+    .size(17)
+    .color(palette::RED_HI);
     let heading = text(title.to_owned())
         .font(CINZEL_BOLD)
         .size(19)

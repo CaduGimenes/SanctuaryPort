@@ -6,12 +6,12 @@ mod common;
 use iced::{Element, Size};
 use iced_test::core::Settings;
 use iced_test::simulator::{simulator, Simulator};
-use serde_json::{json, Value};
 use sanctuaryport_launcher::core::options::UPSCALERS;
 use sanctuaryport_launcher::ui::app::Message;
 use sanctuaryport_launcher::ui::pages::Page;
 use sanctuaryport_launcher::ui::widgets::modal::ModalMessage;
 use sanctuaryport_launcher::ui::widgets::{self, ModalKind};
+use serde_json::{json, Value};
 
 /// Renders `view`, clicks the widget showing `label` and returns what it emitted.
 fn click(view: Element<'_, Message>, label: &str) -> Vec<Message> {
@@ -76,7 +76,10 @@ fn other_platform_cosmetics_are_one_switch_off_by_default() {
     let view = sanctuaryport_launcher::ui::app::view(&state);
     let mut ui = Simulator::with_size(Settings::default(), Size::new(1280.0, 4000.0), view);
     let below = ui.find(label).unwrap().bounds();
-    let above = ui.find("Unlock all cosmetics and transmogs").unwrap().bounds();
+    let above = ui
+        .find("Unlock all cosmetics and transmogs")
+        .unwrap()
+        .bounds();
     assert!(below.y > above.y, "{below:?} {above:?}");
     ui.click(label).unwrap();
     let sent: Vec<_> = ui.into_messages().collect();
@@ -88,18 +91,29 @@ fn other_platform_cosmetics_are_one_switch_off_by_default() {
     );
     let i18n: Value = serde_json::from_str(include_str!("../assets/i18n.json")).unwrap();
     let keys = i18n["extra"]["pt"].as_object().unwrap().keys();
-    let hints: Vec<_> = keys.filter(|key| key.starts_with("A pet, wings, a portrait frame")).collect();
+    let hints: Vec<_> = keys
+        .filter(|key| key.starts_with("A pet, wings, a portrait frame"))
+        .collect();
     assert_eq!(hints.len(), 1);
     let mut texts = vec![label.to_string(), hints[0].clone()];
     for key in [label, hints[0].as_str()] {
-        for lang in ["pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs"] {
+        for lang in [
+            "pt", "es", "pl", "fr", "de", "it", "tr", "ar", "zh", "ja", "ko", "id", "cs",
+        ] {
             let text = i18n["extra"][lang][key].as_str();
             texts.push(text.unwrap_or_else(|| panic!("{lang}: {key}")).to_string());
         }
-        texts.push(i18n["ru"][key].as_str().unwrap_or_else(|| panic!("ru: {key}")).to_string());
+        texts.push(
+            i18n["ru"][key]
+                .as_str()
+                .unwrap_or_else(|| panic!("ru: {key}"))
+                .to_string(),
+        );
     }
     for text in texts.iter().map(|text| text.to_lowercase()) {
-        for name in ["nintendo", "switch", "zelda", "ganon", "triforce", "cucco", "gerudo", "amiibo"] {
+        for name in [
+            "nintendo", "switch", "zelda", "ganon", "triforce", "cucco", "gerudo", "amiibo",
+        ] {
             assert!(!text.contains(name), "{name} in {text}");
         }
     }

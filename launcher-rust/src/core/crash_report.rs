@@ -80,7 +80,10 @@ fn redact_prefix(text: &str, prefix: &str, separators: &[char], drive: bool) -> 
 /// address-space chatter, each line cut to a sensible length.
 pub fn excerpt(log: &str) -> String {
     let useful = |line: &&str| !line.starts_with("Runtime: reserved virtual range");
-    let gpu = log.lines().find(|line| line.starts_with("GPU: using ")).unwrap_or("");
+    let gpu = log
+        .lines()
+        .find(|line| line.starts_with("GPU: using "))
+        .unwrap_or("");
     let lines: Vec<&str> = log.lines().filter(useful).collect();
     let tail = &lines[lines.len().saturating_sub(TAIL_LINES)..];
     let mut out = String::new();
@@ -197,6 +200,9 @@ mod tests {
         let run = dir.path().join("last_run.log");
         std::fs::write(&run, "boom").unwrap();
         keep_crash_log(&run).unwrap();
-        assert_eq!(std::fs::read_to_string(dir.path().join(CRASH_LOG)).unwrap(), "boom");
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(CRASH_LOG)).unwrap(),
+            "boom"
+        );
     }
 }

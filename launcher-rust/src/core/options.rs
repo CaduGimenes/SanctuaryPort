@@ -94,11 +94,7 @@ pub static GTAO_MODES: &[Choice] = &[
 ];
 
 /// SanctuaryPort: Diablo III runs at 60 frames per second; a limit above it changes nothing.
-pub static FPS_LIMITS: &[Choice] = &[
-    c("30", "30"),
-    c("60", "60"),
-    c("0", "Unlimited"),
-];
+pub static FPS_LIMITS: &[Choice] = &[c("30", "30"), c("60", "60"), c("0", "Unlimited")];
 
 /// SanctuaryPort: Diablo III's frame rate, its own frame limiter (run.py: patches/Diablo_III.xml
 /// "Frame Limiter"); 60 is the game's own. The game's clock follows real time, so only the
@@ -190,7 +186,6 @@ pub static UPSCALERS: &[Choice] = &[
     ),
 ];
 
-
 /// sanctuary.ini frame_generation; the game reads the same values (frame_generation_policy.h).
 pub static FRAME_GENERATION: &[Choice] = &[
     cr("off", "Off", "Выключен"),
@@ -233,7 +228,11 @@ pub static LIVE_RESOLUTION: &[Choice] = &[
 pub static LANGUAGES: &[Choice] = &[
     cr("1", "English", "Английский"),
     cr("2", "French", "Французский"),
-    cr("20", "Spanish (Latin America)", "Испанский (Латинская Америка)"),
+    cr(
+        "20",
+        "Spanish (Latin America)",
+        "Испанский (Латинская Америка)",
+    ),
     cr("17", "Portuguese (Brazil)", "Португальский (Бразилия)"),
     cr("16", "Polish", "Польский"),
     cr("8", "Russian", "Русский"),

@@ -137,9 +137,18 @@ const DIABLO_EBOOT_SIZES: [(u64, &str); 2] = [(19_773_126, "01.00"), (22_646_255
 /// Diablo III eboots known by their SHA-256, for builds whose size is not in the list above: the
 /// European 1.46 merged into the base package (CUSA00433, GitHub #38, whose param.sfo says 01.00).
 const DIABLO_EBOOT_HASHES: [(&str, &str); 3] = [
-    ("2696c9a49fd3cece23664b2570cb5635742af0d0a1f1f250cff2f06047d97373", "01.00"),
-    ("a2bd5058a887f624b596b4d640771162fb9c4afdfad812d59e7a58c29f7c744b", "01.46"),
-    ("680387c887625dbeaef0c46fac54a893fcb45eac428c85632acb06e6062a3176", "01.47"),
+    (
+        "2696c9a49fd3cece23664b2570cb5635742af0d0a1f1f250cff2f06047d97373",
+        "01.00",
+    ),
+    (
+        "a2bd5058a887f624b596b4d640771162fb9c4afdfad812d59e7a58c29f7c744b",
+        "01.46",
+    ),
+    (
+        "680387c887625dbeaef0c46fac54a893fcb45eac428c85632acb06e6062a3176",
+        "01.47",
+    ),
 ];
 
 /// Only eboots of a Diablo III's size range are hashed (about 20 MB, once per file and change).
@@ -155,7 +164,10 @@ fn eboot_version(eboot: &Path) -> Option<&'static str> {
         return None;
     }
     let hash = eboot_hash(eboot, size, meta.modified().ok())?;
-    DIABLO_EBOOT_HASHES.iter().find(|(h, _)| *h == hash).map(|(_, v)| *v)
+    DIABLO_EBOOT_HASHES
+        .iter()
+        .find(|(h, _)| *h == hash)
+        .map(|(_, v)| *v)
 }
 
 /// The eboot's SHA-256 in hex, cached by path, size and modification time: the folder is read
@@ -173,7 +185,11 @@ fn eboot_hash(eboot: &Path, size: u64, modified: Option<std::time::SystemTime>) 
     let mut hasher = Sha256::new();
     let mut file = std::fs::File::open(eboot).ok()?;
     std::io::copy(&mut file, &mut hasher).ok()?;
-    let hash: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    let hash: String = hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     let mut cache = cache.lock().ok()?;
     if cache.len() > 16 {
         cache.remove(0);
@@ -291,7 +307,12 @@ pub fn has_addons(game_folder: &Path, port_dir: &Path, pkg_dir: &str) -> bool {
         roots.push(parent.join("addcont"));
     }
     if let Some(home) = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")) {
-        roots.push(PathBuf::from(home).join("Games").join("PS4").join("addcont"));
+        roots.push(
+            PathBuf::from(home)
+                .join("Games")
+                .join("PS4")
+                .join("addcont"),
+        );
     }
     any_addon(&roots) || inline_addons(game_folder)
 }
@@ -300,9 +321,9 @@ pub fn has_addons(game_folder: &Path, port_dir: &Path, pkg_dir: &str) -> bool {
 /// a folder named by a 16-character entitlement label with its own `sce_sys`.
 fn inline_addons(game_folder: &Path) -> bool {
     std::fs::read_dir(game_folder).is_ok_and(|entries| {
-        entries.flatten().any(|entry| {
-            entry.file_name().len() == 16 && entry.path().join("sce_sys").is_dir()
-        })
+        entries
+            .flatten()
+            .any(|entry| entry.file_name().len() == 16 && entry.path().join("sce_sys").is_dir())
     })
 }
 
@@ -573,7 +594,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let eboot = fs::File::create(dir.path().join("eboot.bin")).unwrap();
         eboot.set_len(22_646_255).unwrap();
-        put(dir.path(), "sce_sys/param.sfo", &sfo(&[("TITLE_ID", "CUSA00434"), ("APP_VER", "01.00")]));
+        put(
+            dir.path(),
+            "sce_sys/param.sfo",
+            &sfo(&[("TITLE_ID", "CUSA00434"), ("APP_VER", "01.00")]),
+        );
         let folder = GameFolder::read(dir.path());
         assert_eq!(folder.app_version(), Some("01.47"));
         assert_eq!(folder.info().map(|info| info.version), Some("01.47".into()));
@@ -596,9 +621,17 @@ mod tests {
         let hash = eboot_hash(&eboot, meta.len(), meta.modified().ok()).unwrap();
         // sha256 of 20,000,000 zero bytes.
         assert_eq!(hash.len(), 64);
-        assert_eq!(eboot_hash(&eboot, meta.len(), meta.modified().ok()).unwrap(), hash, "cached");
+        assert_eq!(
+            eboot_hash(&eboot, meta.len(), meta.modified().ok()).unwrap(),
+            hash,
+            "cached"
+        );
         assert_eq!(eboot_version(&eboot), None);
-        put(dir.path(), "sce_sys/param.sfo", &sfo(&[("TITLE_ID", "CUSA00433"), ("APP_VER", "01.00")]));
+        put(
+            dir.path(),
+            "sce_sys/param.sfo",
+            &sfo(&[("TITLE_ID", "CUSA00433"), ("APP_VER", "01.00")]),
+        );
         assert_eq!(GameFolder::read(dir.path()).app_version(), Some("01.00"));
         assert!(DIABLO_EBOOT_HASHES.iter().any(|(_, v)| *v == "01.46"));
     }
@@ -773,7 +806,11 @@ mod addon_tests {
         assert!(!any_addon(&roots));
         std::fs::create_dir_all(dir.path().join("addcont").join("CUSA00433")).unwrap();
         assert!(!any_addon(&roots), "an empty title folder holds no add-on");
-        let label = dir.path().join("addcont").join("CUSA00433").join("NECROMANCERPACK0");
+        let label = dir
+            .path()
+            .join("addcont")
+            .join("CUSA00433")
+            .join("NECROMANCERPACK0");
         std::fs::create_dir_all(&label).unwrap();
         assert!(any_addon(&roots));
     }
@@ -786,7 +823,10 @@ mod addon_tests {
         std::fs::create_dir_all(game.join("sce_module")).unwrap();
         assert!(!inline_addons(&game));
         std::fs::create_dir_all(game.join("NECROMANCERPACK0")).unwrap();
-        assert!(!inline_addons(&game), "a label folder needs its own sce_sys");
+        assert!(
+            !inline_addons(&game),
+            "a label folder needs its own sce_sys"
+        );
         std::fs::create_dir_all(game.join("NECROMANCERPACK0").join("sce_sys")).unwrap();
         assert!(inline_addons(&game));
         assert!(has_addons(&game, &dir.path().join("port"), ""));
@@ -799,7 +839,13 @@ mod addon_tests {
         let game = dir.path().join("elsewhere").join("CUSA00433");
         std::fs::create_dir_all(&game).unwrap();
         let chosen = dir.path().join("h");
-        std::fs::create_dir_all(chosen.join("addcont").join("CUSA00433").join("NECROMANCERPACK0")).unwrap();
+        std::fs::create_dir_all(
+            chosen
+                .join("addcont")
+                .join("CUSA00433")
+                .join("NECROMANCERPACK0"),
+        )
+        .unwrap();
         let port = dir.path().join("port");
         assert!(has_addons(&game, &port, &chosen.display().to_string()));
     }

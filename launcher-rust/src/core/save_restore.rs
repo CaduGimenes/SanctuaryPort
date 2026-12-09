@@ -297,8 +297,9 @@ pub fn ensure_game_closed() -> io::Result<()> {
     #[cfg(windows)]
     {
         // The process list itself (no PowerShell, which antivirus programs flag in a launcher).
-        let running = crate::core::platform::process_running(&["spartanport-probe", "sanctuary-probe"])
-            .map_err(|e| invalid(format!("Could not check the game process: {e}")))?;
+        let running =
+            crate::core::platform::process_running(&["spartanport-probe", "sanctuary-probe"])
+                .map_err(|e| invalid(format!("Could not check the game process: {e}")))?;
         if running {
             return Err(invalid("Close the game before restoring saves."));
         }

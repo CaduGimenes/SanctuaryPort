@@ -31,7 +31,9 @@ impl ReleaseId {
         let start = if tag.starts_with('v') && digit_at(1) {
             1
         } else {
-            tag.match_indices("-v").map(|(at, _)| at + 2).find(|&at| digit_at(at))?
+            tag.match_indices("-v")
+                .map(|(at, _)| at + 2)
+                .find(|&at| digit_at(at))?
         };
         let rest = &tag[start..];
         let end = rest
@@ -310,7 +312,10 @@ mod tests {
 
     #[test]
     fn sanctuaryport_tags_parse() {
-        assert_eq!(ReleaseId::parse("v0.6.7", false), Some(id(Channel::Release, "0.6.7", None)));
+        assert_eq!(
+            ReleaseId::parse("v0.6.7", false),
+            Some(id(Channel::Release, "0.6.7", None))
+        );
         assert_eq!(
             ReleaseId::parse("v0.7.0-test1", true),
             Some(id(Channel::PreRelease, "0.7.0", Some("test1")))
@@ -334,7 +339,10 @@ mod tests {
         assert_eq!(windows.len(), 1, "0.6.6 is below the floor");
         assert_eq!(windows[0].url, "https://x.test/SanctuaryPort-windows.zip");
         let linux = parse_releases(&body, false).unwrap();
-        assert_eq!(linux[0].url, "https://x.test/SanctuaryPort-linux-x86_64.AppImage");
+        assert_eq!(
+            linux[0].url,
+            "https://x.test/SanctuaryPort-linux-x86_64.AppImage"
+        );
         let installed = ReleaseId::parse("v0.6.7", false).unwrap();
         assert_eq!(newer(&linux, &installed).unwrap().id.version, "0.6.8");
     }

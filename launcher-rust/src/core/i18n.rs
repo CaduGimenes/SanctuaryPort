@@ -1072,7 +1072,11 @@ fn note_missing(lang: &str, en: &str) {
     }
     let file = FILE.get_or_init(|| {
         let path = std::env::var_os("SANCTUARY_I18N_MISSING")?;
-        let file = std::fs::OpenOptions::new().create(true).append(true).open(path).ok()?;
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+            .ok()?;
         Some(std::sync::Mutex::new(file))
     });
     if let Some(file) = file {

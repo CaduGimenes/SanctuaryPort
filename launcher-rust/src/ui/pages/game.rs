@@ -19,8 +19,8 @@ use crate::core::profiles::{self, PadRecord, Profile, ASK, KEYBOARD, PADS_KEY};
 use crate::core::save_backup::{list_backups, restore, KEEP};
 use crate::core::save_restore;
 use crate::core::seasons::{
-    apply_mode, apply_tristram, days_left, event_window, rotated_season, rotation_days, today, SeasonMode,
-    Window, EVENT_PREFIX, ROTATION_LENGTHS, SEASON_PREFIX, TRISTRAM_PATCH,
+    apply_mode, apply_tristram, days_left, event_window, rotated_season, rotation_days, today,
+    SeasonMode, Window, EVENT_PREFIX, ROTATION_LENGTHS, SEASON_PREFIX, TRISTRAM_PATCH,
 };
 use crate::core::settings::mark_default_patches_offered;
 use crate::ui::app::{Message, State};
@@ -28,8 +28,8 @@ use crate::ui::follow::{follow, Cause};
 use crate::ui::play::{refuse_while_live, LiveAction};
 use crate::ui::theme;
 use crate::ui::widgets::{
-    checkbox, choice_pairs, folder, min_width, row, section, section_fold, select_pairs, toggle_row, Modal,
-    SELECT_MIN, SELECT_TEXT,
+    checkbox, choice_pairs, folder, min_width, row, section, section_fold, select_pairs,
+    toggle_row, Modal, SELECT_MIN, SELECT_TEXT,
 };
 
 /// The note under the Game language row; the translation tables key on this text.
@@ -66,14 +66,23 @@ pub const MYSTIC_HINT: &str = "Myriam joins in Act V, as before; Adventure Mode 
 /// The Mystic switch: the game patch, ticked like the offline events; nothing when the patch file
 /// does not have it.
 fn mystic_rows<'a>(state: &State, lang: &str) -> Element<'a, Message> {
-    if !state.patches.selectable.iter().any(|m| m.name == MYSTIC_PATCH) {
+    if !state
+        .patches
+        .selectable
+        .iter()
+        .any(|m| m.name == MYSTIC_PATCH)
+    {
         return column![].into();
     }
     column![
         section(state.rtl, &tr(lang, "Story")),
         toggle_row(
             state.rtl,
-            &format!("{}  {}", tr(lang, MYSTIC_PATCH), crate::ui::pages::graphics::RESTART_MARK),
+            &format!(
+                "{}  {}",
+                tr(lang, MYSTIC_PATCH),
+                crate::ui::pages::graphics::RESTART_MARK
+            ),
             state.patches.chosen.contains(MYSTIC_PATCH),
             Some(|on| Message::PatchToggled(MYSTIC_PATCH.to_string(), on)),
             Some(&tr(lang, MYSTIC_HINT)),
@@ -296,7 +305,9 @@ fn players_section<'a>(state: &State, lang: &str) -> Element<'a, Message> {
                 pick_choices
                     .iter()
                     .find(|(_, l)| *l == chosen)
-                    .map(|(value, _)| Message::Profile(ProfileMessage::Assign(pick_key.clone(), value.clone())))
+                    .map(|(value, _)| {
+                        Message::Profile(ProfileMessage::Assign(pick_key.clone(), value.clone()))
+                    })
                     .unwrap_or(Message::Noop)
             })
             .text_size(SELECT_TEXT)
@@ -315,9 +326,14 @@ fn players_section<'a>(state: &State, lang: &str) -> Element<'a, Message> {
             notes.push(tr(lang, "Another controller of this model has no serial number either: the two may be taken for each other."));
         }
         if record.profile != ASK
-            && records[..i].iter().any(|(_, r)| r.profile == record.profile)
+            && records[..i]
+                .iter()
+                .any(|(_, r)| r.profile == record.profile)
         {
-            notes.push(tr(lang, "Another controller has this profile: the later one to join asks."));
+            notes.push(tr(
+                lang,
+                "Another controller has this profile: the later one to join asks.",
+            ));
         }
         if i == last {
             notes.push(tr(lang, PADS_NOTE));
@@ -556,7 +572,10 @@ pub fn patch_toggled(state: &mut State, name: &str, on: bool) {
         // The steps of one cheat ("Cheat: Monster density x2", "... x3") are one patch with different
         // values: ticking one unticks the others.
         if let Some(stem) = cheat_step_stem(name) {
-            state.patches.chosen.retain(|other| cheat_step_stem(other) != Some(stem));
+            state
+                .patches
+                .chosen
+                .retain(|other| cheat_step_stem(other) != Some(stem));
         }
         state.patches.chosen.insert(name.to_string());
     } else {
@@ -758,7 +777,11 @@ pub fn view(state: &State) -> Element<'_, Message> {
         let open = state.open_sections.contains(&CHEATS);
         page = page.push(section_fold(state.rtl, &tr(lang, "Cheats"), open, CHEATS));
         if open {
-            page = page.push(text(tr(lang, CHEATS_HINT)).size(12).style(theme::text_muted));
+            page = page.push(
+                text(tr(lang, CHEATS_HINT))
+                    .size(12)
+                    .style(theme::text_muted),
+            );
             for meta in cheats {
                 let name = meta.name.clone();
                 let label = tr(lang, name.strip_prefix(CHEAT_PREFIX).unwrap_or(&name));
@@ -783,7 +806,8 @@ pub const CHEATS: &str = "game_cheats";
 const CHEATS_HINT: &str = "Changes the game. Seasonal heroes keep them in their saves.";
 
 /// The note under the first offline event; the translation tables key on this text.
-const OFFLINE_EVENTS_HINT: &str = "They need a season: Altar of Rites from Season 28, Visions of Enmity from 29.";
+const OFFLINE_EVENTS_HINT: &str =
+    "They need a season: Altar of Rites from Season 28, Visions of Enmity from 29.";
 
 /// The note under the offline season row; the translation tables key on this text.
 const OFFLINE_SEASON_HINT: &str = "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.";
@@ -812,7 +836,10 @@ fn season_numbers<'a>(names: impl Iterator<Item = &'a str>) -> Vec<String> {
 
 /// The drop-down entries: Off, then one per season.
 fn season_choices(numbers: &[String], lang: &str) -> Vec<SeasonChoice> {
-    let mut choices = vec![SeasonChoice { number: None, label: tr(lang, "Off") }];
+    let mut choices = vec![SeasonChoice {
+        number: None,
+        label: tr(lang, "Off"),
+    }];
     choices.extend(numbers.iter().map(|n| SeasonChoice {
         number: Some(n.clone()),
         label: format!("{} {n}", tr(lang, "Season")),
@@ -839,7 +866,12 @@ fn season_row(state: &State) -> Element<'_, Message> {
         .chosen
         .iter()
         .find_map(|n| n.strip_prefix(SEASON_PREFIX))
-        .and_then(|n| choices.iter().find(|c| c.number.as_deref() == Some(n)).cloned())
+        .and_then(|n| {
+            choices
+                .iter()
+                .find(|c| c.number.as_deref() == Some(n))
+                .cloned()
+        })
         .or_else(|| choices.first().cloned());
     let list = pick_list(choices, current, Message::SeasonPicked)
         .text_size(SELECT_TEXT)
@@ -870,7 +902,11 @@ pub fn seasons_view(state: &State) -> Element<'_, Message> {
             .into();
     }
     let mut page = column![];
-    let seasons = state.patches.selectable.iter().any(|m| m.name.starts_with(SEASON_PREFIX));
+    let seasons = state
+        .patches
+        .selectable
+        .iter()
+        .any(|m| m.name.starts_with(SEASON_PREFIX));
     // The offline season in view; the rest under Details, closed at first.
     if seasons {
         page = page
@@ -878,7 +914,12 @@ pub fn seasons_view(state: &State) -> Element<'_, Message> {
             .push(season_row(state));
     }
     let open = state.open_sections.contains(&SEASON_DETAILS);
-    page = page.push(section_fold(state.rtl, &tr(lang, "Details"), open, SEASON_DETAILS));
+    page = page.push(section_fold(
+        state.rtl,
+        &tr(lang, "Details"),
+        open,
+        SEASON_DETAILS,
+    ));
     if !open {
         return page.spacing(2).into();
     }
@@ -891,7 +932,11 @@ pub fn seasons_view(state: &State) -> Element<'_, Message> {
     // The offline community events ("Event: ..." patches), one check box each, when the player
     // picks them: the other modes choose them with the season.
     let manual = SeasonMode::from_key(&state.store.text("season_mode")) == SeasonMode::Manual
-        || !state.patches.selectable.iter().any(|m| m.name.starts_with(SEASON_PREFIX));
+        || !state
+            .patches
+            .selectable
+            .iter()
+            .any(|m| m.name.starts_with(SEASON_PREFIX));
     let events: Vec<&PatchMeta> = state
         .patches
         .selectable
@@ -916,7 +961,12 @@ pub fn seasons_view(state: &State) -> Element<'_, Message> {
         }
     }
     // The anniversary event is no season's: its own check box and the days it is open.
-    if state.patches.selectable.iter().any(|m| m.name == TRISTRAM_PATCH) {
+    if state
+        .patches
+        .selectable
+        .iter()
+        .any(|m| m.name == TRISTRAM_PATCH)
+    {
         page = page
             .push(section(state.rtl, &tr(lang, "The Darkening of Tristram")))
             .push(checkbox(
@@ -927,7 +977,12 @@ pub fn seasons_view(state: &State) -> Element<'_, Message> {
                 Some(&tr(lang, TRISTRAM_HINT)),
             ))
             .push(date_row(state, "tristram_start", "First day", None))
-            .push(date_row(state, "tristram_end", "Last day", Some(tristram_status(state))));
+            .push(date_row(
+                state,
+                "tristram_end",
+                "Last day",
+                Some(tristram_status(state)),
+            ));
     }
     page.spacing(2).into()
 }
@@ -1054,7 +1109,8 @@ pub fn season_picked(state: &mut State, choice: &SeasonChoice) {
 const SEASON_MODE_HINT: &str = "Which events run with the season.";
 
 /// The note under the rotation row; the translation tables key on this text.
-const SEASON_ROTATE_HINT: &str = "Moves on to the next season when this one ends. Past heroes stay.";
+const SEASON_ROTATE_HINT: &str =
+    "Moves on to the next season when this one ends. Past heroes stay.";
 
 /// The note under the season length row; the translation tables key on this text.
 const SEASON_LENGTH_HINT: &str = "Blizzard's seasons lasted about 3 months.";
@@ -1076,7 +1132,10 @@ fn length_choices(lang: &str) -> Vec<LengthChoice> {
     ROTATION_LENGTHS
         .into_iter()
         .zip(["15 days", "30 days", "60 days", "90 days (about 3 months)"])
-        .map(|(days, label)| LengthChoice { days, label: tr(lang, label) })
+        .map(|(days, label)| LengthChoice {
+            days,
+            label: tr(lang, label),
+        })
         .collect()
 }
 
@@ -1117,7 +1176,10 @@ fn mode_choices(lang: &str) -> Vec<ModeChoice> {
         (SeasonMode::Full, "Full season: all events"),
     ]
     .into_iter()
-    .map(|(mode, label)| ModeChoice { mode, label: tr(lang, label) })
+    .map(|(mode, label)| ModeChoice {
+        mode,
+        label: tr(lang, label),
+    })
     .collect()
 }
 
@@ -1161,9 +1223,14 @@ fn rotate_row(state: &State) -> Element<'_, Message> {
                 .unwrap_or("?");
             column![
                 check,
-                text(format!("{} {now}: {} {}", tr(lang, "Now: Season"), days_left(start, today(), days), tr(lang, "days left")))
-                    .size(13)
-                    .style(theme::text_muted)
+                text(format!(
+                    "{} {now}: {} {}",
+                    tr(lang, "Now: Season"),
+                    days_left(start, today(), days),
+                    tr(lang, "days left")
+                ))
+                .size(13)
+                .style(theme::text_muted)
             ]
             .spacing(2)
             .into()
@@ -1180,19 +1247,25 @@ pub fn parse_rotation(saved: &str) -> Option<(u32, i64)> {
 
 /// The ticked season number.
 pub fn current_season(chosen: &BTreeSet<String>) -> Option<u32> {
-    chosen.iter().find_map(|n| n.strip_prefix(SEASON_PREFIX)).and_then(|n| n.parse().ok())
+    chosen
+        .iter()
+        .find_map(|n| n.strip_prefix(SEASON_PREFIX))
+        .and_then(|n| n.parse().ok())
 }
 
 /// The rotation starts today at `first`.
 fn start_rotation(state: &mut State, first: &str) {
-    state
-        .store
-        .set("season_rotate_start", Value::String(format!("{first}:{}", today())));
+    state.store.set(
+        "season_rotate_start",
+        Value::String(format!("{first}:{}", today())),
+    );
 }
 
 /// Picks the season mode.
 pub fn season_mode_picked(state: &mut State, choice: &ModeChoice) {
-    state.store.set("season_mode", Value::String(choice.mode.key().to_string()));
+    state
+        .store
+        .set("season_mode", Value::String(choice.mode.key().to_string()));
     apply_season_rules(state);
 }
 
@@ -1201,7 +1274,9 @@ pub fn season_mode_picked(state: &mut State, choice: &ModeChoice) {
 /// season back to an earlier one, and a shorter one never skips ahead.
 pub fn season_length_picked(state: &mut State, choice: &LengthChoice) {
     apply_season_rules(state);
-    state.store.set("season_rotate_days", Value::from(choice.days));
+    state
+        .store
+        .set("season_rotate_days", Value::from(choice.days));
     if state.store.flag("season_rotate") {
         if let Some(now) = current_season(&state.patches.chosen) {
             start_rotation(state, &now.to_string());
@@ -1252,8 +1327,12 @@ pub fn apply_season_rules(state: &mut State) {
             }
         }
     }
-    let available: BTreeSet<String> =
-        state.patches.selectable.iter().map(|m| m.name.clone()).collect();
+    let available: BTreeSet<String> = state
+        .patches
+        .selectable
+        .iter()
+        .map(|m| m.name.clone())
+        .collect();
     let mode = SeasonMode::from_key(&state.store.text("season_mode"));
     let season = current_season(&state.patches.chosen);
     apply_mode(&mut state.patches.chosen, &available, mode, season);
@@ -1346,7 +1425,11 @@ pub fn pkg_games_dir() -> std::path::PathBuf {
 /// is chosen, else the home folder's for games and beside the game folder for add-ons.
 pub fn pkg_install_dirs(state: &State) -> (PathBuf, PathBuf) {
     let game = PathBuf::from(state.store.text("game_dir"));
-    crate::core::pkg_install::install_dirs(&state.store.text("pkg_dir"), Some(&game), &pkg_games_dir())
+    crate::core::pkg_install::install_dirs(
+        &state.store.text("pkg_dir"),
+        Some(&game),
+        &pkg_games_dir(),
+    )
 }
 
 /// Installs `files` one after the other in a thread: games first, then add-ons.
@@ -1381,8 +1464,11 @@ pub fn start_pkg_install(state: &mut State, files: Vec<std::path::PathBuf>) {
         let mut addons = false;
         for (n, (file, info)) in jobs.into_iter().enumerate() {
             // GitHub #87: add-ons beside the game just installed, else the game folder set.
-            let game_folder = game_dir.clone().unwrap_or_else(|| PathBuf::from(&current_game));
-            let (games, addcont) = pkg_install::install_dirs(&chosen, Some(&game_folder), &pkg_games_dir());
+            let game_folder = game_dir
+                .clone()
+                .unwrap_or_else(|| PathBuf::from(&current_game));
+            let (games, addcont) =
+                pkg_install::install_dirs(&chosen, Some(&game_folder), &pkg_games_dir());
             let target = pkg_install::target_in(&info, &games, &addcont);
             let name = info.content_id.clone();
             let shared = status.clone();
@@ -1416,9 +1502,15 @@ pub fn start_pkg_install(state: &mut State, files: Vec<std::path::PathBuf>) {
             let version = update_dir
                 .as_ref()
                 .or(game_dir.as_ref())
-                .and_then(|dir| crate::core::game::GameFolder::read(dir).app_version().map(str::to_string))
+                .and_then(|dir| {
+                    crate::core::game::GameFolder::read(dir)
+                        .app_version()
+                        .map(str::to_string)
+                })
                 .or(current_version);
-            if let Some(version) = version.filter(|v| addons && crate::core::game::addons_need_update(v)) {
+            if let Some(version) =
+                version.filter(|v| addons && crate::core::game::addons_need_update(v))
+            {
                 let need = crate::core::game::ADDON_MIN_VERSION.trim_start_matches('0');
                 s.text.push('\n');
                 s.text.push_str(&tr_fmt(
@@ -1475,7 +1567,10 @@ pub fn install_row<'a>(state: &'a State, label: &str) -> Element<'a, Message> {
             &[&games.display().to_string(), &addcont.display().to_string()],
         );
         // GitHub #133: the Necromancer is an add-on; without its PKG the class stays locked.
-        if state.installation.info().is_some() && state.installation.patchable() && !state.home.addons {
+        if state.installation.info().is_some()
+            && state.installation.patchable()
+            && !state.home.addons
+        {
             note.push('\n');
             note.push_str(&tr(lang, NO_ADDONS_NOTE));
         }
@@ -1492,7 +1587,12 @@ mod season_tests {
 
     #[test]
     fn the_drop_down_lists_off_then_the_seasons_of_the_patch_file() {
-        let names = ["Offline Seasons", "Offline Seasons - Season 14", "Event: Pandemonium", "Offline Seasons - Season 30"];
+        let names = [
+            "Offline Seasons",
+            "Offline Seasons - Season 14",
+            "Event: Pandemonium",
+            "Offline Seasons - Season 30",
+        ];
         let numbers = season_numbers(names.into_iter());
         assert_eq!(numbers, ["14", "30"]);
         let choices = season_choices(&numbers, "en");
@@ -1504,8 +1604,14 @@ mod season_tests {
 
     #[test]
     fn the_steps_of_a_cheat_share_its_stem() {
-        assert_eq!(cheat_step_stem("Cheat: Monster density x2"), Some("Monster density"));
-        assert_eq!(cheat_step_stem("Cheat: Monster density x10"), Some("Monster density"));
+        assert_eq!(
+            cheat_step_stem("Cheat: Monster density x2"),
+            Some("Monster density")
+        );
+        assert_eq!(
+            cheat_step_stem("Cheat: Monster density x10"),
+            Some("Monster density")
+        );
         assert_eq!(cheat_step_stem("Cheat: Movement speed +25%"), None);
         assert_eq!(cheat_step_stem("Cheat: Auto pickup"), None);
         assert_eq!(cheat_step_stem("Monster density x2"), None);
@@ -1513,14 +1619,20 @@ mod season_tests {
 
     #[test]
     fn picking_a_season_keeps_exactly_one_season_and_leaves_the_other_patches() {
-        let mut chosen: BTreeSet<String> = ["Event: Pandemonium", "Offline Seasons - Season 14", "Offline: no sign-in warning"]
-            .into_iter()
-            .map(String::from)
-            .collect();
+        let mut chosen: BTreeSet<String> = [
+            "Event: Pandemonium",
+            "Offline Seasons - Season 14",
+            "Offline: no sign-in warning",
+        ]
+        .into_iter()
+        .map(String::from)
+        .collect();
         pick_season(&mut chosen, Some("30"));
         assert!(chosen.contains("Offline Seasons - Season 30"));
         assert!(!chosen.contains("Offline Seasons - Season 14"));
-        assert!(chosen.contains("Event: Pandemonium") && chosen.contains("Offline: no sign-in warning"));
+        assert!(
+            chosen.contains("Event: Pandemonium") && chosen.contains("Offline: no sign-in warning")
+        );
         pick_season(&mut chosen, None);
         assert!(!chosen.iter().any(|n| n.starts_with(SEASON_PREFIX)));
         assert_eq!(chosen.len(), 2);

@@ -337,4 +337,3 @@ fn own_group_has_its_own() {
     handle.terminate();
     collect(&handle);
 }
-

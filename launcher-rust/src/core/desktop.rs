@@ -318,7 +318,8 @@ fn shell_link(target: &str, working_dir: &str, icon: &str) -> Vec<u8> {
     const FILE_ATTRIBUTE_ARCHIVE: u32 = 0x20;
     const SW_SHOWNORMAL: u32 = 1;
     let u32le = |out: &mut Vec<u8>, v: u32| out.extend_from_slice(&v.to_le_bytes());
-    let utf16 = |text: &str| -> Vec<u8> { text.encode_utf16().flat_map(u16::to_le_bytes).collect() };
+    let utf16 =
+        |text: &str| -> Vec<u8> { text.encode_utf16().flat_map(u16::to_le_bytes).collect() };
 
     let mut out = Vec::new();
     // ShellLinkHeader (0x4C bytes) with the shell link CLSID 00021401-0000-0000-C000-000000000046.
@@ -327,7 +328,10 @@ fn shell_link(target: &str, working_dir: &str, icon: &str) -> Vec<u8> {
         0x01, 0x14, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x46,
     ]);
-    u32le(&mut out, HAS_LINK_INFO | HAS_WORKING_DIR | HAS_ICON_LOCATION | IS_UNICODE);
+    u32le(
+        &mut out,
+        HAS_LINK_INFO | HAS_WORKING_DIR | HAS_ICON_LOCATION | IS_UNICODE,
+    );
     u32le(&mut out, FILE_ATTRIBUTE_ARCHIVE);
     out.extend_from_slice(&[0; 24]); // creation, access and write times
     u32le(&mut out, 0); // file size
@@ -488,7 +492,10 @@ pub fn restore_host_library_path() {
     if cfg!(windows) {
         return;
     }
-    let Some(bundle) = std::env::var(BUNDLE_LIBS_VARIABLE).ok().filter(|b| !b.is_empty()) else {
+    let Some(bundle) = std::env::var(BUNDLE_LIBS_VARIABLE)
+        .ok()
+        .filter(|b| !b.is_empty())
+    else {
         return;
     };
     match std::env::var("LD_LIBRARY_PATH")
@@ -599,7 +606,11 @@ mod tests {
         fn other_entry(&self, text: &str, name: &str) -> PathBuf {
             let path = self.applications().join(name);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
-            fs::write(&path, format!("[Desktop Entry]\nName=SanctuaryPort\n{text}")).unwrap();
+            fs::write(
+                &path,
+                format!("[Desktop Entry]\nName=SanctuaryPort\n{text}"),
+            )
+            .unwrap();
             path
         }
 

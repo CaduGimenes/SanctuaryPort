@@ -9,7 +9,6 @@ use common::{open, state};
 use iced::keyboard::key::Named;
 use iced::keyboard::{Key, Location, Modifiers};
 use joysticks::{pad, FakeJoysticks};
-use serde_json::{json, Value};
 use sanctuaryport_launcher::core::control_profiles::{self, MOUSE_SIDE_BUTTONS};
 use sanctuaryport_launcher::core::controls::{control_map, Kind, Slot};
 use sanctuaryport_launcher::core::joysticks::{Device, JoystickThread, Joysticks, PREVIEW_BUTTONS};
@@ -19,6 +18,7 @@ use sanctuaryport_launcher::ui::pages::control_center;
 use sanctuaryport_launcher::ui::pages::controls::{self, ControlsMessage, Device as Shown};
 use sanctuaryport_launcher::ui::pages::Page;
 use sanctuaryport_launcher::ui::persist;
+use serde_json::{json, Value};
 
 const SONY: &str = "030000004c050000e60c000000000000";
 const MICROSOFT: &str = "030000005e040000ea02000000000000";
@@ -569,7 +569,9 @@ fn no_tab_change_under_a_dialog_or_without_the_focus() {
     tap(&mut state, &fake, "R1 / RB");
     assert_eq!(state.page, Page::Home);
     state.focused = true;
-    state.modal = Some(sanctuaryport_launcher::ui::widgets::Modal::info("x".to_string()));
+    state.modal = Some(sanctuaryport_launcher::ui::widgets::Modal::info(
+        "x".to_string(),
+    ));
     tap(&mut state, &fake, "R1 / RB");
     assert_eq!(state.page, Page::Home);
 }

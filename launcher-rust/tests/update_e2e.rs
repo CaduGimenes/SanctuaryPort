@@ -88,7 +88,10 @@ fn the_list_honours_etag_and_githubs_rate_limit() {
         }
     );
     assert_eq!(seen.recv().unwrap(), None);
-    assert_eq!(fetch_list(&url, Some("\"v1\"")).unwrap(), Fetched::NotModified);
+    assert_eq!(
+        fetch_list(&url, Some("\"v1\"")).unwrap(),
+        Fetched::NotModified
+    );
     assert_eq!(seen.recv().unwrap().as_deref(), Some("\"v1\""));
     assert_eq!(
         fetch_list(&url, None).unwrap(),

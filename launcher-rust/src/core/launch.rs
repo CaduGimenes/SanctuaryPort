@@ -212,7 +212,10 @@ mod port_command_tests {
         assert_eq!(port_command(port, true), None);
         std::fs::write(port.join("run.sh"), b"").unwrap();
         let sh = port.join("run.sh").to_string_lossy().into_owned();
-        assert_eq!(port_command(port, false), Some(vec!["bash".to_string(), sh]));
+        assert_eq!(
+            port_command(port, false),
+            Some(vec!["bash".to_string(), sh])
+        );
         assert_eq!(port_command(port, true), None); // Windows needs run.py
         std::fs::write(port.join("run.py"), b"").unwrap();
         let py = port.join("run.py").to_string_lossy().into_owned();
@@ -222,7 +225,11 @@ mod port_command_tests {
         );
         std::fs::create_dir_all(port.join("python")).unwrap();
         std::fs::write(port.join("python").join("python.exe"), b"").unwrap();
-        let shipped = port.join("python").join("python.exe").to_string_lossy().into_owned();
+        let shipped = port
+            .join("python")
+            .join("python.exe")
+            .to_string_lossy()
+            .into_owned();
         assert_eq!(
             port_command(port, true),
             Some(vec![shipped, "-u".to_string(), py])

@@ -934,7 +934,6 @@ mod tests {
         assert!(!apart.contains_key("rage_one_input"));
     }
 
-
     #[test]
     fn stick_directions_are_saved_and_sent_like_other_keyboard_actions() {
         let mut defaults = defaults_of(Kind::Key);
@@ -1036,9 +1035,7 @@ mod tests {
             Some("move_up".to_string())
         );
         assert_eq!(bindings["move_up"], "Space");
-        let spec = keyboard_map(
-            &json!({ "key": control_changes(&bindings, Kind::Key) }),
-        );
+        let spec = keyboard_map(&json!({ "key": control_changes(&bindings, Kind::Key) }));
         assert!(spec.contains("move_up=Space"));
         assert!(spec.contains("cross=W"));
         let invalid = json!({"key": {"move_up": "T,cross=H"}});
@@ -1051,9 +1048,13 @@ mod tests {
         assert!(!keyboard_map(&json!({})).contains("evade_mod"));
         assert!(!keyboard_map(&json!({"key": {"evade_mod": "None"}})).contains("evade_mod"));
         let chosen = json!({"key": {"evade_mod": "Left Alt"}});
-        assert!(keyboard_map(&chosen).split(',').any(|e| e == "evade_mod=Left Alt"));
+        assert!(keyboard_map(&chosen)
+            .split(',')
+            .any(|e| e == "evade_mod=Left Alt"));
         let alternative = json!({"key_alt": {"evade_mod": "V"}});
-        assert!(keyboard_map(&alternative).split(',').any(|e| e == "evade_mod=V"));
+        assert!(keyboard_map(&alternative)
+            .split(',')
+            .any(|e| e == "evade_mod=V"));
     }
 
     #[test]
@@ -1205,10 +1206,7 @@ mod tests {
             "cross": "a,b", "circle": "x=y", "square": "A|B", "triangle": "  ", "l1": 5,
             "l2": "R", "r2": "None", "jump": "K"
         }});
-        assert_eq!(
-            keyboard_map(&controls),
-            keyboard_map(&json!({}))
-        );
+        assert_eq!(keyboard_map(&controls), keyboard_map(&json!({})));
         assert!(!alternative_values(&controls, Slot::Alternative).contains_key("jump"));
         assert!(!alternative_values(&controls, Slot::Alternative).contains_key("r2"));
     }

@@ -114,7 +114,12 @@ pub fn load(paths: &Paths, store: &Store, installation: &Installation, lang: &st
 }
 
 /// `load` without the inputs; runs on a thread.
-fn read(paths: &Paths, settings: &Settings, installation: &Installation, lang: &str) -> TrophiesView {
+fn read(
+    paths: &Paths,
+    settings: &Settings,
+    installation: &Installation,
+    lang: &str,
+) -> TrophiesView {
     let mut view = TrophiesView::default();
     let folders = installation.game_folders();
     if let Some(pack) = game_text_pack(&folders, &settings.get_str("language"), lang) {
@@ -126,12 +131,15 @@ fn read(paths: &Paths, settings: &Settings, installation: &Installation, lang: &
         .unwrap_or_default();
     for (id, png) in pngs {
         // The built-in list knows the tier; the icon's colour is the guess for a trophy it lacks.
-        view.tiers.insert(id, listed_tier(id).or_else(|| trophy_tier(&png)));
+        view.tiers
+            .insert(id, listed_tier(id).or_else(|| trophy_tier(&png)));
         if let Some(locked) = locked_icon(&png) {
             view.locked_icons.insert(id, locked);
         }
-        view.icons
-            .insert(id, unlocked_icon(&png).unwrap_or_else(|| Handle::from_bytes(png)));
+        view.icons.insert(
+            id,
+            unlocked_icon(&png).unwrap_or_else(|| Handle::from_bytes(png)),
+        );
     }
     let user = paths.user_dir(&settings.get_str("user_dir"));
     view.unlocked = read_unlocked_trophies(&user.join(UNLOCKS_FILE));
@@ -364,7 +372,10 @@ pub fn view(state: &State) -> Element<'_, Message> {
             let group = trophy_info(id).and_then(|info| trophy_group(info.group));
             if let Some(group) = group.filter(|group| heading != Some(group.id)) {
                 heading = Some(group.id);
-                let name = view.texts.group(group.id).unwrap_or_else(|| group.name.clone());
+                let name = view
+                    .texts
+                    .group(group.id)
+                    .unwrap_or_else(|| group.name.clone());
                 page = page.push(text(name).size(15).font(theme::CINZEL_BOLD));
             }
             page = page.push(card);

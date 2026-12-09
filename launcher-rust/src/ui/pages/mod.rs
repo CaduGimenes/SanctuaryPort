@@ -82,11 +82,7 @@ impl Page {
     pub fn wide(self) -> bool {
         matches!(
             self,
-            Page::Graphics
-                | Page::Trophies
-                | Page::Controls
-                | Page::Log
-                | Page::Mapper
+            Page::Graphics | Page::Trophies | Page::Controls | Page::Log | Page::Mapper
         )
     }
 

@@ -137,7 +137,10 @@ pub fn fetch_list(api: &str, etag: Option<&str>) -> Result<Fetched, UpdateError>
         200..=299 => {
             let etag = header("etag");
             let mut text = String::new();
-            response.into_body().into_reader().read_to_string(&mut text)?;
+            response
+                .into_body()
+                .into_reader()
+                .read_to_string(&mut text)?;
             Ok(Fetched::List { text, etag })
         }
         304 => Ok(Fetched::NotModified),
@@ -722,19 +725,31 @@ mod tests {
     fn a_stale_list_is_asked_with_its_etag() {
         let mut cache = ReleaseCache::default();
         let start = Instant::now();
-        let first = cache.list(start, |etag| {
-            assert_eq!(etag, None);
-            listed("0.7.6", "\"a\"")
-        }, parse_version);
+        let first = cache.list(
+            start,
+            |etag| {
+                assert_eq!(etag, None);
+                listed("0.7.6", "\"a\"")
+            },
+            parse_version,
+        );
         assert!(first.is_ok());
         let later = start + LIST_FRESH + Duration::from_secs(1);
-        let same = cache.list(later, |etag| {
-            assert_eq!(etag, Some("\"a\""));
-            Ok(Fetched::NotModified)
-        }, parse_version);
+        let same = cache.list(
+            later,
+            |etag| {
+                assert_eq!(etag, Some("\"a\""));
+                Ok(Fetched::NotModified)
+            },
+            parse_version,
+        );
         assert_eq!(same.unwrap(), vec![cache_release("0.7.6")]);
         // The 304 refreshed it: the next check right after asks nothing.
-        let next = cache.list(later + Duration::from_secs(5), |_| panic!("asked"), parse_version);
+        let next = cache.list(
+            later + Duration::from_secs(5),
+            |_| panic!("asked"),
+            parse_version,
+        );
         assert!(next.is_ok());
         let much_later = later + LIST_FRESH * 2;
         let changed = cache.list(much_later, |_| listed("0.7.7", "\"b\""), parse_version);
@@ -780,7 +795,11 @@ mod tests {
     fn a_failed_ask_is_not_kept() {
         let mut cache = ReleaseCache::default();
         let start = Instant::now();
-        let failed = cache.list(start, |_| Err(UpdateError::Http("offline".into())), parse_version);
+        let failed = cache.list(
+            start,
+            |_| Err(UpdateError::Http("offline".into())),
+            parse_version,
+        );
         assert!(failed.is_err());
         let list = cache.list(start, |_| listed("0.7.6", "\"a\""), parse_version);
         assert!(list.is_ok());
@@ -803,7 +822,10 @@ mod tests {
         );
         assert_eq!(
             limit_wait(
-                headers(&[("x-ratelimit-remaining", "0"), ("x-ratelimit-reset", "1000600")]),
+                headers(&[
+                    ("x-ratelimit-remaining", "0"),
+                    ("x-ratelimit-reset", "1000600")
+                ]),
                 now
             ),
             Some(Duration::from_secs(600))
@@ -811,13 +833,19 @@ mod tests {
         // A reset already past still waits a moment.
         assert_eq!(
             limit_wait(
-                headers(&[("x-ratelimit-remaining", "0"), ("x-ratelimit-reset", "999000")]),
+                headers(&[
+                    ("x-ratelimit-remaining", "0"),
+                    ("x-ratelimit-reset", "999000")
+                ]),
                 now
             ),
             Some(Duration::from_secs(1))
         );
         // Requests left: the 403 is not the rate limit.
-        assert_eq!(limit_wait(headers(&[("x-ratelimit-remaining", "12")]), now), None);
+        assert_eq!(
+            limit_wait(headers(&[("x-ratelimit-remaining", "12")]), now),
+            None
+        );
         assert_eq!(limit_wait(headers(&[]), now), None);
         assert_eq!(rate_limited_minutes("rate-limited:3"), Some(3));
         assert_eq!(rate_limited_minutes("http status 403"), None);

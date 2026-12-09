@@ -456,20 +456,41 @@ mod tests {
     fn controllers_are_known_again_as_the_runtime_knows_them() {
         let mut records = pad_records(&serde_json::json!({}));
         assert_eq!(records[0].0, KEYBOARD);
-        assert_eq!(remember(&mut records, "DualSense", "guidA", "SER1", "/dev/a", &[]), (true, 1));
-        assert_eq!(remember(&mut records, "Xbox", "guidB", "", "/dev/hidraw4", &[]), (true, 2));
+        assert_eq!(
+            remember(&mut records, "DualSense", "guidA", "SER1", "/dev/a", &[]),
+            (true, 1)
+        );
+        assert_eq!(
+            remember(&mut records, "Xbox", "guidB", "", "/dev/hidraw4", &[]),
+            (true, 2)
+        );
         // Seen again: by serial on another port, by path; nothing new.
-        assert_eq!(remember(&mut records, "DualSense", "guidA", "SER1", "/dev/b", &[]), (true, 1));
-        assert_eq!(remember(&mut records, "Xbox", "guidB", "", "/dev/hidraw4", &[]), (false, 2));
+        assert_eq!(
+            remember(&mut records, "DualSense", "guidA", "SER1", "/dev/b", &[]),
+            (true, 1)
+        );
+        assert_eq!(
+            remember(&mut records, "Xbox", "guidB", "", "/dev/hidraw4", &[]),
+            (false, 2)
+        );
         assert_eq!(records.len(), 3);
         assert_eq!(records[1].1.path, "/dev/b");
         // Another of that model with its own serial is a new controller.
-        assert_eq!(remember(&mut records, "DualSense", "guidA", "SER9", "/dev/c", &[]).1, 3);
+        assert_eq!(
+            remember(&mut records, "DualSense", "guidA", "SER9", "/dev/c", &[]).1,
+            3
+        );
         // An Xbox pad on another port, no serial: the only one of its model, so the same one.
-        assert_eq!(find_pad(&records, "", "/dev/hidraw7", "guidB", &[]), Some(2));
+        assert_eq!(
+            find_pad(&records, "", "/dev/hidraw7", "guidB", &[]),
+            Some(2)
+        );
         // A second one of that model without a serial, connected beside the first: a new one,
         // and the two may be mixed up on another start.
-        assert_eq!(remember(&mut records, "Xbox", "guidB", "", "/dev/hidraw8", &[2]), (true, 4));
+        assert_eq!(
+            remember(&mut records, "Xbox", "guidB", "", "/dev/hidraw8", &[2]),
+            (true, 4)
+        );
         assert!(may_mix_up(&records, 2) && !may_mix_up(&records, 1));
         assert_eq!(find_pad(&records, "", "/dev/hidraw9", "guidB", &[]), None);
 

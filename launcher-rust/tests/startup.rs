@@ -10,8 +10,8 @@ use sanctuaryport_launcher::core::paths::Paths;
 use sanctuaryport_launcher::core::release::ReleaseId;
 use sanctuaryport_launcher::core::settings::{app_defaults, Settings};
 use sanctuaryport_launcher::startup::{
-    adopt_old_data, apply_game_options, confirm_window, log_failure, prepare_window, route, route_on, start, Route,
-    WINDOW_STATE,
+    adopt_old_data, apply_game_options, confirm_window, log_failure, prepare_window, route,
+    route_on, start, Route, WINDOW_STATE,
 };
 use sanctuaryport_launcher::ui::app::{
     self, centred_position, fitted_window, window_message, Message, State, WINDOW_SIZE,
@@ -549,12 +549,18 @@ fn an_old_gow3_ini_becomes_sanctuary_ini() {
     let paths = Paths::from_env(dir.path(), &|_| None);
     std::fs::write(dir.path().join("gow3.ini"), "vsync=0\n").unwrap();
     sanctuaryport_launcher::startup::migrate_settings_file(&paths);
-    assert_eq!(std::fs::read_to_string(paths.ini_path()).unwrap(), "vsync=0\n");
+    assert_eq!(
+        std::fs::read_to_string(paths.ini_path()).unwrap(),
+        "vsync=0\n"
+    );
     assert!(!dir.path().join("gow3.ini").exists());
     // An existing sanctuary.ini wins: the old file stays where it is.
     std::fs::write(dir.path().join("gow3.ini"), "vsync=1\n").unwrap();
     sanctuaryport_launcher::startup::migrate_settings_file(&paths);
-    assert_eq!(std::fs::read_to_string(paths.ini_path()).unwrap(), "vsync=0\n");
+    assert_eq!(
+        std::fs::read_to_string(paths.ini_path()).unwrap(),
+        "vsync=0\n"
+    );
 }
 
 fn settings_with_saved_folders() -> Settings {
@@ -623,7 +629,11 @@ fn recomplauncher_data_starts_as_a_copy_of_the_old_folder() {
     std::fs::create_dir_all(old.join("user").join("savedata").join("slot")).unwrap();
     std::fs::write(old.join("settings.json"), "{\"language\": \"2\"}").unwrap();
     std::fs::write(old.join("sanctuary.ini"), "old").unwrap();
-    std::fs::write(old.join("user").join("savedata").join("slot").join("save"), "hero").unwrap();
+    std::fs::write(
+        old.join("user").join("savedata").join("slot").join("save"),
+        "hero",
+    )
+    .unwrap();
     // RecompLauncher writes its sanctuary.ini before the start: it is kept.
     std::fs::create_dir_all(&new).unwrap();
     std::fs::write(new.join("sanctuary.ini"), "recomp").unwrap();
@@ -632,15 +642,31 @@ fn recomplauncher_data_starts_as_a_copy_of_the_old_folder() {
     let read = |path: &Path| std::fs::read_to_string(path).unwrap();
     assert_eq!(read(&new.join("sanctuary.ini")), "recomp");
     assert_eq!(read(&new.join("settings.json")), "{\"language\": \"2\"}");
-    assert_eq!(read(&new.join("user").join("savedata").join("slot").join("save")), "hero");
-    assert_eq!(read(&old.join("user").join("savedata").join("slot").join("save")), "hero");
+    assert_eq!(
+        read(&new.join("user").join("savedata").join("slot").join("save")),
+        "hero"
+    );
+    assert_eq!(
+        read(&old.join("user").join("savedata").join("slot").join("save")),
+        "hero"
+    );
 
     // Once the new folder has settings or saves, it is never copied over again.
-    std::fs::write(old.join("user").join("savedata").join("slot").join("save"), "older").unwrap();
+    std::fs::write(
+        old.join("user").join("savedata").join("slot").join("save"),
+        "older",
+    )
+    .unwrap();
     assert!(!adopt_old_data(&old, &new));
-    assert_eq!(read(&new.join("user").join("savedata").join("slot").join("save")), "hero");
+    assert_eq!(
+        read(&new.join("user").join("savedata").join("slot").join("save")),
+        "hero"
+    );
     // Nothing to copy, or the same folder: nothing happens.
-    assert!(!adopt_old_data(&dir.path().join("none"), &dir.path().join("other")));
+    assert!(!adopt_old_data(
+        &dir.path().join("none"),
+        &dir.path().join("other")
+    ));
     assert!(!adopt_old_data(&old, &old));
     assert!(!dir.path().join("other").exists());
 }
