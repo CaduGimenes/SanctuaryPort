@@ -4277,7 +4277,9 @@
    "Season": "Saison",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Héros saisonniers hors ligne : la saison utilisée par le jeu. Prend effet au prochain lancement. Désactivé : aucune saison.",
    "60 FPS (the game's own)": "60 FPS (celui du jeu)",
-   "Unlimited": "Illimité"
+   "Unlimited": "Illimité",
+   "Gamepad works when the game is in the background": "La manette fonctionne quand le jeu est en arrière-plan",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "La manette continue de contrôler le jeu quand une autre fenêtre a le focus, comme un navigateur sur un second écran. Le clavier et la souris ont toujours besoin de la fenêtre du jeu. Aussi dans le menu du jeu."
   },
   "de": {
    "Polish": "Polnisch",
@@ -4527,7 +4529,9 @@
    "Season": "Saison",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Saisonhelden offline: die Saison, mit der das Spiel läuft. Gilt ab dem nächsten Start. Aus: keine Saison.",
    "60 FPS (the game's own)": "60 FPS (Standard des Spiels)",
-   "Unlimited": "Unbegrenzt"
+   "Unlimited": "Unbegrenzt",
+   "Gamepad works when the game is in the background": "Controller funktioniert, wenn das Spiel im Hintergrund ist",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "Der Controller steuert das Spiel weiter, während ein anderes Fenster den Fokus hat, etwa ein Browser auf einem zweiten Monitor. Tastatur und Maus brauchen weiterhin das Spielfenster. Auch im Spielmenü."
   },
   "it": {
    "Polish": "Polacco",
@@ -4775,7 +4779,9 @@
    "Season": "Stagione",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Eroi stagionali offline: la stagione con cui gira il gioco. Ha effetto al prossimo avvio. Disattivo: nessuna stagione.",
    "60 FPS (the game's own)": "60 FPS (quello del gioco)",
-   "Unlimited": "Illimitato"
+   "Unlimited": "Illimitato",
+   "Gamepad works when the game is in the background": "Il controller funziona con il gioco in background",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "Il controller continua a comandare il gioco mentre un'altra finestra ha il focus, come un browser su un secondo monitor. Tastiera e mouse richiedono ancora la finestra del gioco. Anche nel menu di gioco."
   },
   "tr": {
    "Polish": "Lehçe",
@@ -5021,7 +5027,9 @@
    "Season": "Sezon",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "Çevrimdışı sezonluk kahramanlar: oyunun çalıştığı sezon. Bir sonraki açılışta geçerli olur. Kapalı: sezon yok.",
    "60 FPS (the game's own)": "60 FPS (oyunun varsayılanı)",
-   "Unlimited": "Sınırsız"
+   "Unlimited": "Sınırsız",
+   "Gamepad works when the game is in the background": "Oyun arka plandayken oyun kumandası çalışır",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "Başka bir pencere odaktayken, örneğin ikinci monitördeki bir tarayıcı, oyun kumandası oyunu kontrol etmeye devam eder. Klavye ve fare yine oyun penceresine ihtiyaç duyar. Oyun içi menüde de var."
   },
   "ar": {
    "Polish": "البولندية",
@@ -5266,7 +5274,9 @@
    "Season": "الموسم",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "الأبطال الموسميون دون اتصال: الموسم الذي تعمل به اللعبة. يسري عند التشغيل التالي. إيقاف: بلا موسم.",
    "60 FPS (the game's own)": "60 FPS (الافتراضي في اللعبة)",
-   "Unlimited": "غير محدود"
+   "Unlimited": "غير محدود",
+   "Gamepad works when the game is in the background": "تعمل يد التحكم عندما تكون اللعبة في الخلفية",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "تستمر يد التحكم في اللعب بينما تكون نافذة أخرى في المقدمة، مثل متصفح على شاشة ثانية. لا تزال لوحة المفاتيح والفأرة تحتاجان إلى نافذة اللعبة. متوفر أيضًا في قائمة اللعبة."
   },
   "zh": {
    "Polish": "波兰语",
@@ -6143,7 +6153,9 @@
    "Season": "シーズン",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "オフラインのシーズンヒーロー：ゲームが使うシーズンです。次回の起動から有効になります。オフ：シーズンなし。",
    "60 FPS (the game's own)": "60 FPS（ゲーム標準）",
-   "Unlimited": "無制限"
+   "Unlimited": "無制限",
+   "Gamepad works when the game is in the background": "ゲームがバックグラウンドでもコントローラーを使う",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "2 台目のモニターのブラウザーなど、ほかのウィンドウにフォーカスがあってもコントローラーで操作を続けられます。キーボードとマウスは引き続きゲームのウィンドウが必要です。ゲーム内メニューにもあります。"
   },
   "ko": {
    "Polish": "폴란드어",
@@ -6389,7 +6401,9 @@
    "Season": "시즌",
    "Seasonal heroes offline: the season the game runs. Takes effect on the next start. Off: no season.": "오프라인 시즌 영웅: 게임이 사용하는 시즌입니다. 다음 실행부터 적용됩니다. 끔: 시즌 없음.",
    "60 FPS (the game's own)": "60 FPS (게임 기본값)",
-   "Unlimited": "무제한"
+   "Unlimited": "무제한",
+   "Gamepad works when the game is in the background": "게임이 백그라운드일 때도 게임패드 사용",
+   "The gamepad keeps playing while another window has the focus, such as a browser on a second monitor. Keyboard and mouse still need the game window. Also in the in-game menu.": "두 번째 모니터의 브라우저처럼 다른 창에 포커스가 있어도 게임패드로 계속 플레이할 수 있습니다. 키보드와 마우스는 여전히 게임 창이 필요합니다. 게임 내 메뉴에도 있습니다."
   },
   "id": {
    "Polish": "Polandia",
