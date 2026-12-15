@@ -380,7 +380,18 @@ Presenter::Presenter(Frontend::WindowSDL& window_, AmdGpu::Liverpool* liverpool_
     // progress). Otherwise rebuilding them takes up to minutes before the first game frame:
     // show what is happening instead of a black window.
     const char* background_warmup = std::getenv("SANCTUARY_BACKGROUND_WARMUP");
-    if ((!background_warmup || *background_warmup != '0') &&
+    // GitHub #63, #142, #169: AMD's Windows driver dies inside amdvlk64.dll (a read of address
+    // 0x60) while the background warm-up builds pipelines, on three PCs. They load before the
+    // first frame there instead, as with the switch off.
+    bool background_safe = true;
+#ifdef _WIN32
+    if (instance.GetDriverID() == vk::DriverId::eAmdProprietary) {
+        background_safe = false;
+        std::printf("Pipeline warm-up: before the first frame (AMD's Windows driver crashes "
+                    "during the background warm-up)\n");
+    }
+#endif
+    if (background_safe && (!background_warmup || *background_warmup != '0') &&
         rasterizer->GetPipelineCache().StartBackgroundWarmUp()) {
         return;
     }
