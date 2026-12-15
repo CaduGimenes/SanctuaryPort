@@ -47,7 +47,8 @@
       "Skip Intro",
       "High FPS Wall Seam Fix",
       "Experimental: Smooth character motion above 60 FPS",
-      "HP Bar First-Frame Shift Fix"
+      "HP Bar First-Frame Shift Fix",
+      "Offline: no sign-in warning"
     ]
   },
   "season_mode": "manual",
@@ -71,6 +72,7 @@
   "patches_offered": [
     "High FPS Wall Seam Fix",
     "Experimental: Smooth character motion above 60 FPS",
-    "HP Bar First-Frame Shift Fix"
+    "HP Bar First-Frame Shift Fix",
+    "Offline: no sign-in warning"
   ]
 }

@@ -103,6 +103,10 @@ const NEW_DEFAULT_PATCHES: &[(&str, &str)] = &[
     ("CUSA00242", "HP Bar First-Frame Shift Fix"),
     ("CUSA00434", "HP Bar First-Frame Shift Fix"),
     ("CUSA00433", "HP Bar First-Frame Shift Fix"),
+    ("CUSA00243", "Offline: no sign-in warning"),
+    ("CUSA00242", "Offline: no sign-in warning"),
+    ("CUSA00434", "Offline: no sign-in warning"),
+    ("CUSA00433", "Offline: no sign-in warning"),
 ];
 
 fn offered(saved: &Map<String, Value>) -> Vec<Value> {
@@ -368,6 +372,7 @@ mod tests {
                 "High FPS Wall Seam Fix",
                 "Experimental: Smooth character motion above 60 FPS",
                 "HP Bar First-Frame Shift Fix",
+                "Offline: no sign-in warning",
             ]
         );
         assert_eq!(
@@ -376,6 +381,7 @@ mod tests {
                 "High FPS Wall Seam Fix",
                 "Experimental: Smooth character motion above 60 FPS",
                 "HP Bar First-Frame Shift Fix",
+                "Offline: no sign-in warning",
             ])
         );
         // Unticked by the player afterwards: it stays off.

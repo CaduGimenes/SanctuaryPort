@@ -22,6 +22,8 @@ if WINDOWS:
     import ctypes
 
 PORT = Path(__file__).resolve().parent
+# Diablo III's patch that hides the 'not signed in' dialog: offline play only (see main()).
+NO_SIGN_IN_WARNING = 'Offline: no sign-in warning'
 
 
 def fail(message):
@@ -519,6 +521,10 @@ def main():
             if f'{graphics_options.RESOLUTION_PREFIX} - {resolution}' in names and \
                     resolution not in graphics_options.resolutions(extra_resolutions):
                 env['SANCTUARY_EXTRA_RESOLUTIONS'] = ';'.join(extra_resolutions + [resolution])
+            # Online the player is signed in: the sign-in warning is the game's own, and its patch skips
+            # sign-in checks the server needs (#162: on by default for offline play only).
+            if env.get('SANCTUARY_ONLINE') == '1':
+                names = [n for n in names if n != NO_SIGN_IN_WARNING]
             env['SANCTUARY_PATCHES'] = ';'.join(names)
             env['SANCTUARY_PATCHES_ONLY'] = '1'
         # The choices that are one parameterised patch (Diablo III's resolution, frame limiter, reflection
