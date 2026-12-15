@@ -90,6 +90,27 @@
             <Line Type="bytes" Address="0x00d2d49d" Value="0000000e" Pattern="b9 00 00 00 02 41 b8 00 10 00 00 45 31 c9" At="1" If="big_heap"/>
         </PatchList>
     </Metadata>
+    <!-- Wide screen scene loading (GitHub #162). The server side of the game keeps the scenes around each
+         hero loaded (their models, lights, the map) within a box: 0x735530 reads its size from game data
+         (the record of registered SNO 0x42c, +0x30..+0x38: 51.3, 51.3, 65.8 world units), times a factor
+         its caller passes (2.0 from 0x735e90, 0x735ea4). The box is made for a 16:9 view: at 32:9 the sides
+         of the screen show scenes that load in only as the hero comes near (buildings appear at the edge,
+         the map stops short of it). With the factor at 0, only the hero's own scene loads; at 2x, a 32:9
+         view gets the sides loaded. The patch jumps from the load of the factor (0x7355be) to a cave that
+         also multiplies it by the screen's width over 16:9's, at least 1: the aspect ratio the game keeps
+         at [[0x14a6e40]+0x258] (0x233330 reads it, the ultrawide Resolution Patch sizes set it), times 9/16.
+         At 16:9 and narrower (16:10) the box is the game's. Applied always (patches.py ALWAYS_ON). -->
+    <Metadata Title="Diablo III" Name="Bug Fix - Wide Screen Scene Loading" Note="Wider than 16:9 (21:9, 32:9), the scenes at the sides of the screen are loaded too, so buildings and the map no longer appear only as you come near. Nothing changes at 16:9." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="true">
+        <PatchList>
+            <Line Type="bytes" Value="c5fa104584 488b05{rel:screen_settings:0} c5fa108858020000 c5f2590d{rel:nine_sixteenths:0} c5f25f0d{rel:scene_one:0} c5fa59c1 c5f96ec9 e9{rel:scene_box_rest:0} 0000103f 0000803f" Target="scene_box_cave"/>
+            <Line Type="bytes" Address="0x00b355be" Value="e9{rel:scene_box_cave:0} 0f1f4000" Pattern="8b 78 40 89 7d bc 8b 40 44 89 45 c0 c5 fa 10 45 84 c5 f9 6e c9" At="12"/>
+        </PatchList>
+        <Cave Name="scene_box_cave" Size="57"/>
+        <Target Name="nine_sixteenths" Cave="scene_box_cave" At="49"/>
+        <Target Name="scene_one" Cave="scene_box_cave" At="53"/>
+        <Target Name="scene_box_rest" Address="0x00b355c7" Pattern="8b 78 40 89 7d bc 8b 40 44 89 45 c0 c5 fa 10 45 84 c5 f9 6e c9" At="21"/>
+        <Target Name="screen_settings" Address="0x018a6e40" Pattern="48 8d 05 ?? ?? ?? ?? 48 8b 00 c5 fa 10 80 58 02 00 00 c3" At="3" Ref="1" Tail="0"/>
+    </Metadata>
     <!-- Max Foreground FPS: what the Frame Limiter patch that does not wait (Unlimited) stops at.
          After the frame limiter of the header comment, the game's end-of-frame code (1.47 eboot
          0x234190) runs a second one, the PC game's "Max Foreground FPS" setting. When

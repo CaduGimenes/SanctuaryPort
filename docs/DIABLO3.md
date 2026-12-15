@@ -89,6 +89,13 @@ minimap at the right corner) and centres its menus. Checked at 2560x1080 (world,
 inventory). The 16:10 sizes (1280x800 for the Steam Deck, 1920x1200, 2560x1600) write it the same
 way.
 
+The scenes around the hero are loaded (models, lights, the map) within a box made for a 16:9 view, so
+at 32:9 the sides showed scenes loading in only as the hero came near (GitHub #162). The always-on
+"Bug Fix - Wide Screen Scene Loading" makes that box wider by the screen's width over 16:9's (2x at
+32:9, about 1.34x at 21:9); nothing changes at 16:9 or 16:10. Details in the patch's comment in
+`patches/Diablo_III.xml`. Seen at 5120x1440 on the road into New Tristram (lights at the right edge
+loaded with the fix, missing without it); monsters and objects at the edges were not checked.
+
 Text below 1080 lines: the game picks a font set by screen height (1.47: eboot 0x2015c1 and three
 more sites, `>2159 -> 0x10, >1079 -> 8, >899 -> 0x20, >719 -> 2`, else 1 or 4 at 576; 1.00 has the
 8/2/1/4 part only, 0x17b47c and three more), but the PS4 build only ships the 1080p and 2160p sets:

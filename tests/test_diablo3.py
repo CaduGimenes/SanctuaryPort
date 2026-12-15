@@ -278,6 +278,32 @@ class Diablo3PatchTests(unittest.TestCase):
         del run
         memory.close()
 
+    def test_wide_screen_scene_loading(self):
+        # The load of the scene box's factor (vmovss -0x7c(%rbp),%xmm0 at 0x7355be) jumps to a cave that
+        # multiplies it by max(1, aspect * 9/16), the aspect at [[0x14a6e40]+0x258], does the vmovd it
+        # replaced and goes on at 0x7355c7 (GitHub #162). Always on: the launcher's list leaves it in.
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        name = 'Bug Fix - Wide Screen Scene Loading'
+        self.assertIn(name, patches.selected_patches(xml, '01.47', 'Skip Intro', True))
+        caves = {}
+        writes = {offset + patches.EBOOT_BASE: data for offset, data in patches.compile_patches(
+            xml, [name], '01.47', [(0, 0x1800000)], caves=caves)}
+        cave = caves['scene_box_cave'] + patches.EBOOT_BASE
+        self.assertEqual(set(writes), {0xb355be, cave})
+        site = writes[0xb355be]
+        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e9 0f1f4000'))
+        self.assertEqual(0xb355be + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        code = writes[cave]
+        self.assertEqual(code[:8], bytes.fromhex('c5fa104584 488b05'))
+        self.assertEqual(cave + 12 + int.from_bytes(code[8:12], 'little', signed=True), 0x18a6e40)
+        self.assertEqual(code[12:24], bytes.fromhex('c5fa108858020000 c5f2590d'))
+        self.assertEqual(cave + 28 + int.from_bytes(code[24:28], 'little', signed=True), cave + 49)
+        self.assertEqual(code[28:32], bytes.fromhex('c5f25f0d'))
+        self.assertEqual(cave + 36 + int.from_bytes(code[32:36], 'little', signed=True), cave + 53)
+        self.assertEqual(code[36:45], bytes.fromhex('c5fa59c1 c5f96ec9 e9'))
+        self.assertEqual(cave + 49 + int.from_bytes(code[45:49], 'little', signed=True), 0xb355c7)
+        self.assertEqual(struct.unpack('<2f', code[49:57]), (9 / 16, 1.0))
+
     def test_cheat_auto_pickup(self):
         # 0x583940's item branch jumps (0x58396b) to its last test, the item's No_AutoPickup (0x583b29).
         writes = self.cheat('Cheat: Auto pickup')
@@ -896,7 +922,8 @@ class Diablo3PatchTests(unittest.TestCase):
             'Disable target outline', 'Disable hit flash',  # Graphics > More (PR #124)
             'Quit Game in Main Menu',  # GitHub #129
             'A New Dawn after Act IV',  # GitHub #108
-            'HP Bar First-Frame Shift Fix'}  # PR #149
+            'HP Bar First-Frame Shift Fix',  # PR #149
+            'Bug Fix - Wide Screen Scene Loading'}  # GitHub #162
         self.assertEqual(names, expected)
         # The sizes, frame limits and reflection sizes are Presets of parameterised patches: each is
         # checked as the entries (1.47, 1.00) it stands for.
@@ -908,7 +935,8 @@ class Diablo3PatchTests(unittest.TestCase):
                        graphics_options.FOREGROUND_CAP_PATCH, graphics_options.FAST_FOREGROUND_CAP_PATCH,
                        graphics_options.CLOTH_STEP_PATCH, graphics_options.FAR_CAMERA_ZOOM, *self.TEXT_PATCHES,
                        'Quit Game in Main Menu', 'A New Dawn after Act IV',
-                       'HP Bar First-Frame Shift Fix'}  # PR #149
+                       'HP Bar First-Frame Shift Fix',  # PR #149
+            'Bug Fix - Wide Screen Scene Loading'}  # GitHub #162
                     or meta.get('Name').startswith(graphics_options.MSAA_PREFIX)):
                 continue
             if meta.get('Name') in ('Disable target outline', 'Disable hit flash'):

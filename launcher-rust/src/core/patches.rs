@@ -20,7 +20,10 @@ use super::paths::Paths;
 pub const CHEAT_PREFIX: &str = "Cheat: ";
 
 /// Fixes with nothing to choose: not offered in the launcher and always applied.
-const ALWAYS_ON: &[&str] = &["Bug Fix - Startup Black Screen"];
+const ALWAYS_ON: &[&str] = &[
+    "Bug Fix - Startup Black Screen",
+    "Bug Fix - Wide Screen Scene Loading",
+];
 
 #[derive(Debug, thiserror::Error)]
 pub enum PatchError {
