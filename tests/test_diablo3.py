@@ -296,7 +296,19 @@ class Diablo3PatchTests(unittest.TestCase):
             xml, ['Cheat: Permanent Nephalem Glory'], '01.47', [(0, 0x1800000)], caves=caves)}
         self.cheat('Cheat: Permanent Nephalem Glory')
         cave = caves['glory_cave'] + patches.EBOOT_BASE
-        self.assertEqual(set(writes), {0xed9cfb, cave})
+        add_cave = caves['glory_add_cave'] + patches.EBOOT_BASE
+        self.assertEqual(set(writes), {0xed9cfb, cave, 0xede477, add_cave})
+        # A globe while the buff is on adds to its length (0xade3e0: add r12d,[r14+r13+0x70]; cmovs
+        # r12d,ecx; mov [r14+r13+0x70],r12d at 0xade477): that site jumps to a second cave, which does the
+        # three and writes 0x20000000 again for the glory power (the record's +0x20), then 0xade485.
+        site = writes[0xede477]
+        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e9 660f1f840000000000'))
+        self.assertEqual(0xede477 + 5 + int.from_bytes(site[1:5], 'little', signed=True), add_cave)
+        code = writes[add_cave]
+        self.assertEqual(code[:31], bytes.fromhex('4703642e70 440f48e1 43817c2e20') + (365919).to_bytes(4, 'little') +
+                         bytes.fromhex('7506 41bc00000020 4789642e70'))
+        self.assertEqual(code[31:32], b'\xe9')
+        self.assertEqual(add_cave + 36 + int.from_bytes(code[32:36], 'little', signed=True), 0xede485)
         site = writes[0xed9cfb]
         self.assertEqual(site[:1] + site[5:], bytes.fromhex('e9 0f1f4000'))
         self.assertEqual(0xed9cfb + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
@@ -326,6 +338,31 @@ class Diablo3PatchTests(unittest.TestCase):
         request[1] = 97435
         self.assertEqual(run(ctypes.addressof(request), ctypes.addressof(record), 1800), 1234)
         self.assertEqual(record[0x70 // 4], 1800)
+        del run
+        memory.close()
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_glory_add_cave_keeps_the_length(self):
+        # The wrapper: r14 = the record (rdi), r13 = 0, r12d = the change (esi), ecx = 0 (the site's
+        # xor), jump to the cave, whose jump back is aimed at the wrapper's 0x16: return r12d (the
+        # length the rest of 0xade3e0 uses).
+        import ctypes
+        wrapper = bytes.fromhex('4154 4155 4156 4989fe 4531ed 4189f4 31c9 e9') + \
+            (0x40 - 0x16).to_bytes(4, 'little', signed=True) + bytes.fromhex('4489e0 415e 415d 415c c3')
+        run, memory = self.run_cave('Cheat: Permanent Nephalem Glory', 'glory_add_cave', wrapper,
+                                    ctypes.c_int, [ctypes.c_void_p, ctypes.c_int])
+        memory[0x40 + 32:0x40 + 36] = (0x16 - (0x40 + 36)).to_bytes(4, 'little', signed=True)
+        record = (ctypes.c_int * 64)()
+        record[0x20 // 4] = 365919
+        record[0x70 // 4] = 0x20000000
+        self.assertEqual(run(ctypes.addressof(record), -0x1fffd5c0), 0x20000000)
+        self.assertEqual(record[0x70 // 4], 0x20000000)
+        record[0x20 // 4] = 97435
+        record[0x70 // 4] = 1800
+        self.assertEqual(run(ctypes.addressof(record), 600), 2400)
+        self.assertEqual(record[0x70 // 4], 2400)
+        self.assertEqual(run(ctypes.addressof(record), -5000), 0)
+        self.assertEqual(record[0x70 // 4], 0)
         del run
         memory.close()
 
