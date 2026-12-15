@@ -243,6 +243,49 @@ static void many_regions_unmapped_at_once(void) {
     runtime_memory_set_gpu_hooks(NULL,NULL,NULL);
     assert(release((uint64_t)phys,piece*pieces)==0);
 }
+/* GPU copies read guest memory through the backing view: a reserved gap and an unmapped range read
+ * as zero instead of faulting (GitHub #161, #171), and a split flexible mapping keeps the pages of
+ * each part. */
+static void guest_copies(void) {
+    typedef int32_t (ABI *Reserve)(void **, uint64_t, int, uint64_t);
+    typedef int32_t (ABI *MapFlexible)(void **, uint64_t, int, int);
+    typedef int32_t (ABI *Protect)(const void *, uint64_t, int);
+    Allocate alloc=GET(Allocate,"rTXw65xmLIA#libkernel");
+    Map map=GET(Map,"L-Q3LEjIbgA#libkernel");
+    Unmap unmap=GET(Unmap,"cQke9UuBQOk#libkernel");
+    Release release=GET(Release,"MBuItvba6z8#libkernel");
+    const uint64_t page=16384;
+    void *range=NULL;
+    assert(GET(Reserve,"7oxv3PPCumo#libkernel")(&range,4*page,0,0)==0);
+    int64_t phys=-1;
+    assert(alloc(0,536870912,page,0,0,&phys)==0);
+    void *at=range;
+    assert(map(&at,page,3,0x10,phys,0)==0 && at==range);
+    memset(range,0x5a,page);
+    static unsigned char copy[4*16384];
+    memset(copy,0xff,sizeof(copy));
+    runtime_memory_copy_guest((uintptr_t)range+page-8,copy,16);
+    for (int i=0;i<8;++i) assert(copy[i]==0x5a && copy[8+i]==0);
+    assert(unmap(range,page)==0);
+    memset(copy,0xff,sizeof(copy));
+    runtime_memory_copy_guest((uintptr_t)range,copy,4*page);
+    for (uint64_t i=0;i<4*page;++i) assert(copy[i]==0);
+    assert(unmap(range,4*page)==0);
+    assert(release((uint64_t)phys,page)==0);
+
+    void *flex=NULL;
+    assert(GET(MapFlexible,"IWIBBdTHit4#libkernel")(&flex,2*page,3,0)==0);
+    unsigned char *f=flex;
+    memset(f,1,page); memset(f+page,2,page);
+    assert(GET(Protect,"vSMAm3cxYTY#libkernel")(f+page,page,1)==0); /* splits the mapping */
+    runtime_memory_copy_guest((uintptr_t)f+page-1,copy,2);
+    assert(copy[0]==1 && copy[1]==2);
+    assert(unmap(f,page)==0); /* frees the first part's pages only */
+    assert(f[page]==2 && f[2*page-1]==2);
+    runtime_memory_copy_guest((uintptr_t)f+page,copy,page);
+    for (uint64_t i=0;i<page;++i) assert(copy[i]==2);
+    assert(unmap(f+page,page)==0);
+}
 static void memory_primitives(void) {
     typedef void *(ABI *Set)(void *,int,size_t);
     typedef void *(ABI *Copy)(void *,const void *,size_t);
@@ -431,6 +474,7 @@ int main(int argc,char **argv) {
     libc_support(); posix_mutexes(); wall_time(); exit_handlers(); guards(); mutexes(); direct_memory(); memory_primitives();
     rw_lifecycle(); rw_concurrency(); rw_timeouts();
     many_regions_unmapped_at_once();
+    guest_copies();
     save_busy_while_mounted_for_writing();
     puts("PASS: callback lifecycle, guard ABI, mutex errors, shared direct memory, memory primitives, resolver scope");
     return 0;

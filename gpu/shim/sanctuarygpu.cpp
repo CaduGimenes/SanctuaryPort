@@ -39,7 +39,7 @@ extern "C" {
 int runtime_memory_is_mapped(uintptr_t address, uint64_t size);
 int runtime_memory_write_backing(uintptr_t address, const void* data, uint64_t size);
 uint64_t runtime_memory_clamp(uintptr_t address, uint64_t size);
-int runtime_memory_region(uintptr_t address, uintptr_t* start, uintptr_t* end, int* mapped);
+void runtime_memory_copy_guest(uintptr_t source, void* dest, uint64_t size);
 void runtime_memory_gpu_protect(uintptr_t address, uint64_t size, int read, int write);
 typedef void (*RuntimeGpuRange)(uintptr_t address, uint64_t size);
 // runtime_kernel.c: one clock for guest and GPU timestamps
@@ -112,19 +112,8 @@ void MemoryManager::InvalidateMemory(VAddr address, u64 size) {
 u64 MemoryManager::ClampRangeSize(VAddr virtual_addr, u64 size) {
     return runtime_memory_clamp(virtual_addr, size);
 }
-static void CopySparseSerial(VAddr source, u8* dest, u64 size) {
-    while (size) {
-        uintptr_t start = 0, end = 0;
-        int mapped = 0;
-        if (!runtime_memory_region(source, &start, &end, &mapped)) {
-            end = source + size;
-        }
-        const u64 n = std::min<u64>(size, end - source);
-        if (mapped) std::memcpy(dest, reinterpret_cast<const void*>(source), n);
-        else std::memset(dest, 0, n);
-        source += n; dest += n; size -= n;
-    }
-}
+// The runtime reads through its backing view, so an unmap racing with the copy can't fault it.
+static void CopySparseSerial(VAddr source, u8* dest, u64 size) { runtime_memory_copy_guest(source, dest, size); }
 void MemoryManager::CopySparseMemory(VAddr source, u8* dest, u64 size) {
     // sanctuary: large uploads (streaming) are split across the copy threads.
     constexpr u64 Chunk = 512 * 1024;

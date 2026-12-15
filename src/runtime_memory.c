@@ -344,7 +344,7 @@ static int split_at(uintptr_t a) {
     if (i==vma_count || vmas[i].start>=a) return 0;
     Vma right=vmas[i];
     right.start=a;
-    if (right.kind==KIND_DIRECT) right.phys+=a-vmas[i].start;
+    if (right.kind!=KIND_RESERVED) right.phys+=a-vmas[i].start; /* flexible memory is linear in the pool too */
     vmas[i].end=a;
     return vma_insert(i+1,right);
 }
@@ -810,7 +810,7 @@ int runtime_memory_write_backing(uintptr_t address, const void *data, uint64_t s
 }
 /* Per-thread cache of recently found regions for the GPU's per-draw queries:
  * entries hold for as long as the table generation they were read at. */
-typedef struct { uint64_t generation; uintptr_t start, end; int kind; } CachedRegion;
+typedef struct { uint64_t generation; uintptr_t start, end; int kind; uint64_t phys; } CachedRegion;
 static __thread CachedRegion region_cache[8];
 static __thread unsigned region_cache_next;
 static const CachedRegion *cached_region(uintptr_t address) {
@@ -826,7 +826,7 @@ static const CachedRegion *cached_region(uintptr_t address) {
 static void cache_region(size_t i) {
     uint64_t generation=__atomic_load_n(&table_generation,__ATOMIC_ACQUIRE);
     if (i==vma_count || (generation & 1)) return;
-    region_cache[region_cache_next++ % 8]=(CachedRegion){generation,vmas[i].start,vmas[i].end,vmas[i].kind};
+    region_cache[region_cache_next++ % 8]=(CachedRegion){generation,vmas[i].start,vmas[i].end,vmas[i].kind,vmas[i].phys};
 }
 /* Mapped length from address, up to size, across adjacent mappings. */
 uint64_t runtime_memory_clamp(uintptr_t address, uint64_t size) {
@@ -842,21 +842,32 @@ uint64_t runtime_memory_clamp(uintptr_t address, uint64_t size) {
     read_unlock();
     return length<size ? length : size;
 }
-/* Region around address: [start,end) mapped or a gap; 0 past the last mapping. */
-int runtime_memory_region(uintptr_t address, uintptr_t *start, uintptr_t *end, int *mapped) {
-    const CachedRegion *c=(runtime_disabled_optimizations & 1) ? NULL : cached_region(address);
-    if (c) { *start=c->start; *end=c->end; *mapped=c->kind!=KIND_RESERVED; return 1; }
-    read_lock();
-    size_t i=vma_index(address);
-    int found=i<vma_count;
-    if (found && vmas[i].start<=address) {
-        cache_region(i);
-        *start=vmas[i].start; *end=vmas[i].end; *mapped=vmas[i].kind!=KIND_RESERVED;
-    } else if (found) {
-        *start=i ? vmas[i-1].end : 0; *end=vmas[i].start; *mapped=0;
+/* Copies guest memory for the GPU, reading the backing view: reserved parts and gaps read as zero.
+ * The backing view stays mapped for the whole run, so a guest unmap racing with the copy (the
+ * recorder thread runs copies queued earlier) can't fault it, as it did through the guest
+ * addresses (GitHub #161, #171). The copy then reads the freed pages, which the GPU drops anyway. */
+void runtime_memory_copy_guest(uintptr_t source, void *dest, uint64_t size) {
+    unsigned char *out=dest;
+    while (size) {
+        uintptr_t start, end; int kind; uint64_t phys;
+        const CachedRegion *c=(runtime_disabled_optimizations & 1) ? NULL : cached_region(source);
+        if (c) { start=c->start; end=c->end; kind=c->kind; phys=c->phys; }
+        else {
+            read_lock();
+            size_t i=vma_index(source);
+            if (i<vma_count && vmas[i].start<=source) {
+                cache_region(i);
+                start=vmas[i].start; end=vmas[i].end; kind=vmas[i].kind; phys=vmas[i].phys;
+            } else {
+                start=source; end=i<vma_count ? vmas[i].start : source+size; kind=KIND_RESERVED; phys=0;
+            }
+            read_unlock();
+        }
+        uint64_t n=end-source<size ? end-source : size;
+        if (kind!=KIND_RESERVED) memcpy(out,backing_base+phys+(source-start),n);
+        else memset(out,0,n);
+        source+=n; out+=n; size-=n;
     }
-    read_unlock();
-    return found;
 }
 /* GPU page tracking: restrict host access, never beyond the guest's own protection. */
 void runtime_memory_gpu_protect(uintptr_t address, uint64_t size, int read, int write) {
