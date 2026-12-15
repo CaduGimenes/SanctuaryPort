@@ -138,7 +138,7 @@ shortcut uses `Play SanctuaryPort.exe`, which starts the game without a console 
 | 🧪 Cheats | optional, off by default: movement speed +25%, auto pickup, Kanai's Cube keeps materials, all difficulties, infinite health and resource, no durability loss, gold never spent, monster density x2/x3/x5, legendary drop rate x2/x5/x10, permanent Nephalem Glory, Development Hell and Quality Well |
 | 🧪 LAN play | the game's own local network mode; nothing goes online |
 | 🧪 Discord Rich Presence | off by default (**Advanced → Launcher**): shows friends your class, level, difficulty and map; recognised builds only, otherwise the game and the time played |
-| ❌ Online play / PSN | no internet play |
+| 🧪 Online play on a private server | off by default (**Game → Players**): signs in to a community server, [SanctuaryServer](https://github.com/liamwilliams93/SanctuaryServer) by liamwilliams93 (Windows build with a setup launcher: [SanctuaryServerWindows](https://github.com/Pudricion/SanctuaryServerWindows) by Pudricion); not Blizzard's or Sony's servers ([details](docs/DIABLO3.md#online-play-on-a-private-server-experimental-sanctuary_online1)) |
 
 Tested by the community on Windows 10/11, Linux and SteamOS, with NVIDIA, AMD and Intel graphics,
 the Steam Deck, Steam Machine and ROG Ally.

@@ -683,7 +683,9 @@ join that fails, `SANCTUARY_NET_TRACE=1` also logs every socket call and the fir
 
 With `SANCTUARY_ONLINE_SERVER=<host>` and `SANCTUARY_ONLINE_NAME=<name>` the game signs in to a private
 PSN master and Demonware server ([SanctuaryServer](https://github.com/liamwilliams93/SanctuaryServer),
-by liamwilliams93; not part of this repository) and runs its own matchmaking and co-op. In the launcher: Game > Players > Online play on
+by liamwilliams93; not part of this repository. A Windows build with a launcher that sets up the
+network and firewall is [SanctuaryServerWindows](https://github.com/Pudricion/SanctuaryServerWindows),
+by Pudricion, played with 0.7.9 between two PCs) and runs its own matchmaking and co-op. In the launcher: Game > Players > Online play on
 a private server (experimental), with the server and the online name below it; the launcher sends
 the three variables, and the two fields only while the switch is on. `src/runtime_online.c` answers the 30 PSN,
 HTTP and resolver calls the game was traced making; sockets are `runtime_net.c`'s.
