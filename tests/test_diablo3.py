@@ -191,6 +191,26 @@ class Diablo3PatchTests(unittest.TestCase):
             to = lea + 7 + int.from_bytes(cave[lea + 3:lea + 7], 'little', signed=True)
             self.assertEqual(cave[to:to + len(text)], text)
 
+    def test_challenge_rifts_box_takes_a_reward_with_no_season(self):
+        # GitHub #126: in a seasonal game the town box (0x8a4e90) hands out only a pending reward whose
+        # season (+0x48) is the current one (0x8250f0); a Challenge Rift's reward has season 0. The
+        # compare (0x8a4ed9) jumps to a cave that also takes season 0, then goes on as before.
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        caves = {}
+        writes = {offset + patches.EBOOT_BASE: data for offset, data in
+                  patches.compile_patches(xml, ['Event: Challenge Rifts'], '01.47', [(0, 0x1800000)], caves=caves)}
+        cave = caves['cr_claim_cave'] + patches.EBOOT_BASE
+        site = writes[0xca4ed9]
+        self.assertEqual(site[:1] + site[5:], bytes.fromhex('e9 0f1f840000000000'))
+        self.assertEqual(0xca4ed9 + 5 + int.from_bytes(site[1:5], 'little', signed=True), cave)
+        code = writes[cave]
+
+        def target(at):
+            return cave + at + 4 + int.from_bytes(code[at:at + 4], 'little', signed=True)
+        self.assertEqual(code[:8] + code[12:13] + code[17:21] + code[25:26],
+                         bytes.fromhex('418b5e48 85db 0f84 e8 39c3 0f84 e9'))
+        self.assertEqual([target(at) for at in (8, 13, 21, 26)], [0xca4ef4, 0xc250f0, 0xca4ef4, 0xca4ee6])
+
     def test_challenge_rifts_cave_runs_and_gives_the_config_this_weeks_number_and_dates(self):
         # GitHub #105: the game refuses a challenge whose end (ChallengeData field 4,
         # challenge_end_unix_time_console) has passed, "Challenge Rift N has ended" (0x49bc3a; before
