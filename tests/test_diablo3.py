@@ -556,6 +556,60 @@ class Diablo3PatchTests(unittest.TestCase):
             self.assertEqual(code[:16], bytes.fromhex('c5fa5905080000004883c4085b5dc3cc'))
             self.assertEqual(struct.unpack('<f', code[16:20])[0], float(factor))
 
+    def test_blood_shards_up_to_the_limit(self):
+        # The currency pickup 0x50a770 jumps at its limit check (0x50a853) to a cave that takes the part
+        # that fits, and where the pile is taken off the ground (0x50aa02) to one that leaves the rest
+        # there with its new quantity (GitHub #162).
+        xml = ROOT / 'patches' / 'Diablo_III.xml'
+        name = 'Bug Fix - Blood Shards up to the Limit'
+        self.assertIn(name, patches.selected_patches(xml, '01.47', '', False))
+        caves = {}
+        writes = {offset + patches.EBOOT_BASE: data for offset, data in patches.compile_patches(
+            xml, [name], '01.47', [(0, 0x1800000)], caves=caves)}
+        pick, leave = (caves[n] + patches.EBOOT_BASE for n in ('shard_pick_cave', 'shard_leave_cave'))
+        rest = caves['shard_rest'] + patches.EBOOT_BASE
+        self.assertEqual(set(writes), {0x90a853, 0x90aa02, pick, leave})
+
+        def target(at, data, offset):  # where the rel32 at data[offset:offset + 4] (at `at`) leads
+            return at + offset + 4 + int.from_bytes(data[offset:offset + 4], 'little', signed=True)
+        self.assertEqual(writes[0x90a853][:1] + writes[0x90a853][5:], bytes.fromhex('e9 0f1f8000000000 0f1f8000000000'))
+        self.assertEqual(target(0x90a853, writes[0x90a853], 1), pick)
+        self.assertEqual(writes[0x90aa02][:1] + writes[0x90aa02][5:], bytes.fromhex('e9 0f1f440000'))
+        self.assertEqual(target(0x90aa02, writes[0x90aa02], 1), leave)
+        code = writes[pick]
+        self.assertEqual([target(pick, code, at) for at in (12, 27, 37, 46)], [0x90a866, 0x90aa8e, rest, 0x90a866])
+        code = writes[leave]
+        self.assertEqual(code[:3] + code[7:23], bytes.fromhex('488b0d 4885c9 750f 418b5d00 41beffffffff e9'))
+        self.assertEqual(target(leave, code, 3), rest)
+        self.assertEqual(target(leave, code, 23), 0x90aa0c)
+        self.assertEqual(code[27:30], bytes.fromhex('48c705'))
+        self.assertEqual(target(leave, code, 30) + 4, rest)  # 4 bytes of zero after the disp32
+        self.assertEqual([target(leave, code, at) for at in (52, 69, 84, 96, 107)],
+                         [0xb67530, 0x8e8a20, 0xb67530, 0x8e8a20, 0x90aa8e])
+        self.assertEqual(code[41:51] + code[73:83], bytes.fromhex('bf90010000 beffffffff bf91010000 beffffffff'))
+
+    @unittest.skipUnless(sys.platform.startswith('linux') and os.uname().machine == 'x86_64', 'runs x86-64 code')
+    def test_shard_pick_cave_takes_what_fits(self):
+        # The wrapper: rax = what you have (rdi), -0x58(%rbp) = the pile (rsi), r14 = the limit (rdx),
+        # jump to the cave. Its jumps to 0x50a866 come back to 0x1b (return the amount picked up), its
+        # jump to 0x50aa8e to 0x21 (return -1: refused); the rest is written at 0x200.
+        import ctypes
+        wrapper = bytes.fromhex('55 4889e5 4156 4157 4883ec60 488975a8 4889f8 4989d6 e9') + \
+            (0x40 - 0x1b).to_bytes(4, 'little', signed=True) + \
+            bytes.fromhex('488b45a8 eb07 48c7c0ffffffff 488d65f0 415f 415e 5d c3')
+        run, memory = self.run_cave('Bug Fix - Blood Shards up to the Limit', 'shard_pick_cave', wrapper,
+                                    ctypes.c_int64, [ctypes.c_int64, ctypes.c_int64, ctypes.c_int64])
+        for at, to in ((12, 0x1b), (27, 0x21), (37, 0x200), (46, 0x1b)):
+            memory[0x40 + at:0x40 + at + 4] = (to - (0x40 + at + 4)).to_bytes(4, 'little', signed=True)
+        rest = ctypes.c_int64.from_buffer(memory, 0x200)
+        self.assertEqual((run(900, 110, 1000), rest.value), (100, 10))   # 100 taken, 10 stay
+        rest.value = 0
+        self.assertEqual((run(900, 100, 1000), rest.value), (100, 0))    # it all fits: as before
+        self.assertEqual((run(0, 1000, 1000), rest.value), (1000, 0))
+        self.assertEqual((run(1000, 5, 1000), rest.value), (-1, 0))      # full: refused, as before
+        del run, rest
+        memory.close()
+
     @staticmethod
     def run_cave(name, cave_name, wrapper, restype, argtypes):
         """The cave of cheat `name`, compiled into executable memory after a wrapper (machine code that
@@ -923,7 +977,8 @@ class Diablo3PatchTests(unittest.TestCase):
             'Quit Game in Main Menu',  # GitHub #129
             'A New Dawn after Act IV',  # GitHub #108
             'HP Bar First-Frame Shift Fix',  # PR #149
-            'Bug Fix - Wide Screen Scene Loading'}  # GitHub #162
+            'Bug Fix - Wide Screen Scene Loading',  # GitHub #162
+            'Bug Fix - Blood Shards up to the Limit'}  # GitHub #162
         self.assertEqual(names, expected)
         # The sizes, frame limits and reflection sizes are Presets of parameterised patches: each is
         # checked as the entries (1.47, 1.00) it stands for.
@@ -936,7 +991,8 @@ class Diablo3PatchTests(unittest.TestCase):
                        graphics_options.CLOTH_STEP_PATCH, graphics_options.FAR_CAMERA_ZOOM, *self.TEXT_PATCHES,
                        'Quit Game in Main Menu', 'A New Dawn after Act IV',
                        'HP Bar First-Frame Shift Fix',  # PR #149
-            'Bug Fix - Wide Screen Scene Loading'}  # GitHub #162
+            'Bug Fix - Wide Screen Scene Loading',  # GitHub #162
+            'Bug Fix - Blood Shards up to the Limit'}  # GitHub #162
                     or meta.get('Name').startswith(graphics_options.MSAA_PREFIX)):
                 continue
             if meta.get('Name') in ('Disable target outline', 'Disable hit flash'):

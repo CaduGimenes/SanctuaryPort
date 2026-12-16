@@ -48,7 +48,8 @@
       "High FPS Wall Seam Fix",
       "Experimental: Smooth character motion above 60 FPS",
       "HP Bar First-Frame Shift Fix",
-      "Offline: no sign-in warning"
+      "Offline: no sign-in warning",
+      "Bug Fix - Blood Shards up to the Limit"
     ]
   },
   "season_mode": "manual",
@@ -73,6 +74,7 @@
     "High FPS Wall Seam Fix",
     "Experimental: Smooth character motion above 60 FPS",
     "HP Bar First-Frame Shift Fix",
-    "Offline: no sign-in warning"
+    "Offline: no sign-in warning",
+    "Bug Fix - Blood Shards up to the Limit"
   ]
 }

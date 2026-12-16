@@ -111,6 +111,30 @@
         <Target Name="scene_box_rest" Address="0x00b355c7" Pattern="8b 78 40 89 7d bc 8b 40 44 89 45 c0 c5 fa 10 45 84 c5 f9 6e c9" At="21"/>
         <Target Name="screen_settings" Address="0x018a6e40" Pattern="48 8d 05 ?? ?? ?? ?? 48 8b 00 c5 fa 10 80 58 02 00 00 c3" At="3" Ref="1" Tail="0"/>
     </Metadata>
+    <!-- Blood shards up to the limit (GitHub #162): picking up a currency (0x50a770: gold, blood shards)
+         is refused when what you have plus the whole pile would pass the limit (0x50a853: return 5), so
+         with 900 of 1000 shards a pile of 110 stayed on the ground. On PC you take 100 and 10 stay.
+         The first cave takes the part that fits: the amount picked up (-0x58(%rbp)) becomes limit - what
+         you have, and the rest is kept in a data variable. At the end, where the pile's actor is taken
+         off the ground (0x50aa02), the second cave sees the rest, writes it as the pile's quantity
+         (attributes 0x190/0x191, as 0x4ffbb0 does), leaves the pile there and returns 5, as for a full
+         purse. Nothing changes when the whole pile fits or the limit is already reached. -->
+    <Metadata Title="Diablo III" Name="Bug Fix - Blood Shards up to the Limit" Note="With almost the most blood shards you can carry, a pile that does not fit is picked up in part, as on PC: you take what fits and the rest stays on the ground." Author="SanctuaryPort" PatchVer="1.0" AppVer="01.47" AppElf="eboot.bin" isEnabled="true">
+        <PatchList>
+            <Line Type="bytes" Value="488b4da8 4801c1 4c39f1 0f8e{rel:shard_fits:0} 41bf05000000 4c39f0 0f8d{rel:shard_full:0} 4c29f1 48890d{rel:shard_rest:0} 48294da8 e9{rel:shard_fits:0}" Target="shard_pick_cave"/>
+            <Line Type="bytes" Address="0x0090a853" Value="e9{rel:shard_pick_cave:0} 0f1f8000000000 0f1f8000000000" Pattern="48 8b 7d 98 8b 75 a4 e8 ?? ?? ?? ?? 4d 85 f6 7e 13 48 03 45 a8 41 bf 05 00 00 00 4c 39 f0 0f 8f ?? ?? ?? ?? 45 8b 7c 24 44" At="17"/>
+            <Line Type="bytes" Value="488b0d{rel:shard_rest:0} 4885c9 750f 418b5d00 41beffffffff e9{rel:shard_leave_rest:0} 48c705{rel:shard_rest:4}00000000 4889cb bf90010000 beffffffff e8{rel:attr_key:0} 4c89ef 89c6 4889da 48c1ea20 e8{rel:attr_set:0} bf91010000 beffffffff e8{rel:attr_key:0} 4c89ef 89c6 89da e8{rel:attr_set:0} 41bf05000000 e9{rel:shard_full:0}" Target="shard_leave_cave"/>
+            <Line Type="bytes" Address="0x0090aa02" Value="e9{rel:shard_leave_cave:0} 0f1f440000" Pattern="4d 85 f6 0f 85 ?? ?? ?? ?? 41 8b 5d 00 41 be ff ff ff ff 83 fb ff 74 6f" At="9"/>
+        </PatchList>
+        <Cave Name="shard_pick_cave" Size="50"/>
+        <Cave Name="shard_leave_cave" Size="111"/>
+        <Cave Name="shard_rest" Size="8" Region="data"/>
+        <Target Name="shard_fits" Address="0x0090a866" Pattern="48 8b 7d 98 8b 75 a4 e8 ?? ?? ?? ?? 4d 85 f6 7e 13 48 03 45 a8 41 bf 05 00 00 00 4c 39 f0 0f 8f ?? ?? ?? ?? 45 8b 7c 24 44" At="36"/>
+        <Target Name="shard_full" Address="0x0090aa8e" Pattern="48 8b 7d 98 8b 75 a4 e8 ?? ?? ?? ?? 4d 85 f6 7e 13 48 03 45 a8 41 bf 05 00 00 00 4c 39 f0 0f 8f ?? ?? ?? ?? 45 8b 7c 24 44" At="32" Ref="1" Tail="0"/>
+        <Target Name="shard_leave_rest" Address="0x0090aa0c" Pattern="4d 85 f6 0f 85 ?? ?? ?? ?? 41 8b 5d 00 41 be ff ff ff ff 83 fb ff 74 6f" At="19"/>
+        <Target Name="attr_key" Address="0x00b67530" Pattern="bf 91 01 00 00 be ff ff ff ff e8 ?? ?? ?? ?? 4c 89 ff 89 c6 44 89 e2 e8" At="11" Ref="1" Tail="0"/>
+        <Target Name="attr_set" Address="0x008e8a20" Pattern="bf 91 01 00 00 be ff ff ff ff e8 ?? ?? ?? ?? 4c 89 ff 89 c6 44 89 e2 e8" At="24" Ref="1" Tail="0"/>
+    </Metadata>
     <!-- Max Foreground FPS: what the Frame Limiter patch that does not wait (Unlimited) stops at.
          After the frame limiter of the header comment, the game's end-of-frame code (1.47 eboot
          0x234190) runs a second one, the PC game's "Max Foreground FPS" setting. When

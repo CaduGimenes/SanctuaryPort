@@ -107,6 +107,10 @@ const NEW_DEFAULT_PATCHES: &[(&str, &str)] = &[
     ("CUSA00242", "Offline: no sign-in warning"),
     ("CUSA00434", "Offline: no sign-in warning"),
     ("CUSA00433", "Offline: no sign-in warning"),
+    ("CUSA00243", "Bug Fix - Blood Shards up to the Limit"),
+    ("CUSA00242", "Bug Fix - Blood Shards up to the Limit"),
+    ("CUSA00434", "Bug Fix - Blood Shards up to the Limit"),
+    ("CUSA00433", "Bug Fix - Blood Shards up to the Limit"),
 ];
 
 fn offered(saved: &Map<String, Value>) -> Vec<Value> {
@@ -373,6 +377,7 @@ mod tests {
                 "Experimental: Smooth character motion above 60 FPS",
                 "HP Bar First-Frame Shift Fix",
                 "Offline: no sign-in warning",
+                "Bug Fix - Blood Shards up to the Limit",
             ]
         );
         assert_eq!(
@@ -382,6 +387,7 @@ mod tests {
                 "Experimental: Smooth character motion above 60 FPS",
                 "HP Bar First-Frame Shift Fix",
                 "Offline: no sign-in warning",
+                "Bug Fix - Blood Shards up to the Limit",
             ])
         );
         // Unticked by the player afterwards: it stays off.
